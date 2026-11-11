@@ -117,6 +117,7 @@ export async function PATCH(request: Request) {
       note,
       courierPartner,
       trackingNumber,
+      trackingUrl,
       adminNotes,
       deliveryAddress,
     } = body;
@@ -139,6 +140,16 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Invalid payment status." }, { status: 400 });
     }
 
+    if (typeof trackingUrl === "string" && trackingUrl.trim()) {
+      const cleanUrl = trackingUrl.trim();
+      if (!/^https?:\/\/\S+$/i.test(cleanUrl)) {
+        return NextResponse.json(
+          { error: "Tracking URL must be a valid link starting with https:// or http://." },
+          { status: 400 }
+        );
+      }
+    }
+
     if (deliveryAddress && typeof deliveryAddress === "object") {
       if (deliveryAddress.pinCode && !/^\d{6}$/.test(String(deliveryAddress.pinCode).trim())) {
         return NextResponse.json(
@@ -154,9 +165,22 @@ export async function PATCH(request: Request) {
       }
     }
 
+    const awbChanged =
+      typeof trackingNumber === "string" &&
+      trackingNumber.trim() !== (existing.trackingNumber || "");
+    const statusChanged = nextStatus !== existing.orderStatus;
+
     const statusNote =
       typeof note === "string" && note.trim()
         ? note.trim()
+        : awbChanged && !statusChanged && trackingNumber.trim()
+        ? `AWB Tracking updated (${trackingNumber.trim()}${
+            typeof courierPartner === "string" && courierPartner.trim()
+              ? ` · ${courierPartner.trim()}`
+              : existing.courierPartner
+              ? ` · ${existing.courierPartner}`
+              : ""
+          })`
         : `Order updated to ${nextStatus} by ${admin.fullName}`;
 
     const updated = await updateOrderStatus(
@@ -168,6 +192,7 @@ export async function PATCH(request: Request) {
       {
         courierPartner: typeof courierPartner === "string" ? courierPartner : undefined,
         trackingNumber: typeof trackingNumber === "string" ? trackingNumber : undefined,
+        trackingUrl: typeof trackingUrl === "string" ? trackingUrl : undefined,
         adminNotes: typeof adminNotes === "string" ? adminNotes : undefined,
         deliveryAddress:
           deliveryAddress && typeof deliveryAddress === "object" ? deliveryAddress : undefined,

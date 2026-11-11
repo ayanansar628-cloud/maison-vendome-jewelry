@@ -33,6 +33,8 @@ const ALL_STATUSES: OrderStatus[] = [
   "OUT FOR DELIVERY",
   "DELIVERED",
   "CANCELLED",
+  "DELIVERY FAILED",
+  "RETURNED",
 ];
 
 export default function AdminOrdersPage() {

@@ -113,20 +113,35 @@ export async function GET(request: Request) {
         getAllOrders(),
       ]);
 
-      const filtered = customers.filter(
-        (c) => c.role !== "admin" && (selectedIds.size === 0 || selectedIds.has(c.id))
+      const bounds = resolveDateBounds(
+        searchParams.get("preset"),
+        searchParams.get("from"),
+        searchParams.get("to")
       );
+      const statusFilter = searchParams.get("status") || "ALL";
+      const marketingFilter = searchParams.get("marketing") || "ALL";
+
+      const filtered = customers.filter((c) => {
+        if (c.role === "admin") return false;
+        if (selectedIds.size > 0 && !selectedIds.has(c.id)) return false;
+        if (statusFilter !== "ALL" && c.status !== statusFilter) return false;
+        if (marketingFilter === "opt_in" && c.marketingOptIn === false) return false;
+        if (marketingFilter === "opt_out" && c.marketingOptIn !== false) return false;
+        if (bounds.preset !== "all" && !isWithinResolvedRange(c.createdAt, bounds)) return false;
+        return true;
+      });
 
       const headers = [
         "CustomerID",
         "FullName",
         "Email",
         "Mobile",
+        "RegistrationDate",
+        "LastLoginDate",
         "Status",
         "MarketingOptIn",
         "OrderCount",
         "TotalSpentUSD",
-        "RegisteredAt",
         "DefaultAddress",
         "District",
         "State",
@@ -145,11 +160,12 @@ export async function GET(request: Request) {
           FullName: c.fullName,
           Email: c.email,
           Mobile: c.mobile,
+          RegistrationDate: c.createdAt.slice(0, 10),
+          LastLoginDate: c.lastLoginAt ? c.lastLoginAt.slice(0, 10) : "",
           Status: c.status,
           MarketingOptIn: c.marketingOptIn !== false ? "true" : "false",
           OrderCount: custOrders.length,
           TotalSpentUSD: validSpend,
-          RegisteredAt: c.createdAt.slice(0, 10),
           DefaultAddress: addr?.fullAddress || "",
           District: addr?.district || "",
           State: addr?.state || "",
@@ -181,6 +197,9 @@ export async function GET(request: Request) {
         searchParams.get("to")
       );
       const status = searchParams.get("status") || "ALL";
+      const paymentStatus = searchParams.get("paymentStatus") || "ALL";
+      const query = (searchParams.get("q") || "").trim().toLowerCase();
+
       const allOrders = await getAllOrders();
       let filtered = allOrders;
       if (bounds.preset !== "all") {
@@ -189,22 +208,39 @@ export async function GET(request: Request) {
       if (status !== "ALL") {
         filtered = filtered.filter((o) => o.orderStatus === status);
       }
+      if (paymentStatus !== "ALL") {
+        filtered = filtered.filter((o) => o.paymentStatus === paymentStatus);
+      }
+      if (query) {
+        filtered = filtered.filter(
+          (o) =>
+            o.id.toLowerCase().includes(query) ||
+            o.customerName.toLowerCase().includes(query) ||
+            o.customerEmail.toLowerCase().includes(query) ||
+            o.customerMobile.includes(query) ||
+            o.deliveryAddress.pinCode.includes(query) ||
+            o.deliveryAddress.district.toLowerCase().includes(query) ||
+            (o.trackingNumber && o.trackingNumber.toLowerCase().includes(query))
+        );
+      }
 
       const headers = [
         "OrderID",
-        "Date",
+        "OrderDate",
         "CustomerName",
         "CustomerEmail",
         "CustomerMobile",
-        "Items",
+        "OrderedProducts",
         "SubtotalUSD",
         "DiscountUSD",
         "PromoCode",
-        "TotalUSD",
-        "OrderStatus",
+        "OrderAmountUSD",
         "PaymentStatus",
+        "PaymentMethod",
+        "DeliveryStatus",
+        "AWBNumber",
         "CourierPartner",
-        "TrackingNumber",
+        "TrackingURL",
         "DeliveryAddress",
         "District",
         "State",
@@ -212,19 +248,21 @@ export async function GET(request: Request) {
       ];
       const rows = filtered.map((o) => ({
         OrderID: o.id,
-        Date: o.createdAt.slice(0, 10),
+        OrderDate: o.createdAt.slice(0, 10),
         CustomerName: o.customerName,
         CustomerEmail: o.customerEmail,
         CustomerMobile: o.customerMobile,
-        Items: o.items.map((i) => `${i.name} (x${i.quantity})`).join(" | "),
+        OrderedProducts: o.items.map((i) => `${i.name} (x${i.quantity})`).join(" | "),
         SubtotalUSD: o.subtotal,
         DiscountUSD: o.discount || 0,
         PromoCode: o.promoCode || "",
-        TotalUSD: o.total,
-        OrderStatus: o.orderStatus,
+        OrderAmountUSD: o.total,
         PaymentStatus: o.paymentStatus,
+        PaymentMethod: o.paymentMethod,
+        DeliveryStatus: o.orderStatus,
+        AWBNumber: o.trackingNumber || "",
         CourierPartner: o.courierPartner || "",
-        TrackingNumber: o.trackingNumber || "",
+        TrackingURL: o.trackingUrl || "",
         DeliveryAddress: o.deliveryAddress.fullAddress,
         District: o.deliveryAddress.district,
         State: o.deliveryAddress.state,

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { X, Check, Clock, Truck } from "lucide-react";
+import { X, Check, Clock, Truck, ExternalLink } from "lucide-react";
 import {
   AdminOrderRow,
   ORDER_STATUS_OPTIONS,
@@ -35,6 +35,7 @@ export function OrderDetailDrawer({
   );
   const [courierPartner, setCourierPartner] = useState(order?.courierPartner || "");
   const [trackingNumber, setTrackingNumber] = useState(order?.trackingNumber || "");
+  const [trackingUrl, setTrackingUrl] = useState(order?.trackingUrl || "");
   const [adminNotes, setAdminNotes] = useState(order?.adminNotes || "");
   const [note, setNote] = useState("");
 
@@ -62,6 +63,7 @@ export function OrderDetailDrawer({
           paymentStatus,
           courierPartner,
           trackingNumber,
+          trackingUrl,
           adminNotes,
           note: note.trim() || undefined,
           deliveryAddress: {
@@ -206,22 +208,55 @@ export function OrderDetailDrawer({
               </select>
             </div>
             <div>
-              <label className="block text-white/60 mb-1">Courier Partner</label>
+              <label className="block text-white/60 mb-1">Courier / Delivery Partner</label>
               <input
                 type="text"
+                list="maison-courier-options"
                 value={courierPartner}
                 onChange={(e) => setCourierPartner(e.target.value)}
-                placeholder="Sequel Logistics / BlueDart Armored"
+                placeholder="Select or type courier (e.g. BlueDart Armored)"
                 className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
               />
+              <datalist id="maison-courier-options">
+                <option value="BlueDart Armored" />
+                <option value="Sequel Logistics" />
+                <option value="Brinks Global Services" />
+                <option value="Delhivery" />
+                <option value="DTDC Express" />
+                <option value="FedEx Priority" />
+                <option value="DHL Express" />
+              </datalist>
             </div>
             <div>
-              <label className="block text-white/60 mb-1">Tracking Number</label>
+              <label className="block text-white/60 mb-1">AWB / Tracking Number</label>
               <input
                 type="text"
                 value={trackingNumber}
                 onChange={(e) => setTrackingNumber(e.target.value)}
-                placeholder="AWB / Tracking Code"
+                placeholder="e.g. AWB884920174"
+                className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-white/60">Courier Tracking URL (Optional)</label>
+                {trackingUrl.trim().match(/^https?:\/\//i) && (
+                  <a
+                    href={trackingUrl.trim()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
+                  >
+                    <span>Test Link</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+              <input
+                type="url"
+                value={trackingUrl}
+                onChange={(e) => setTrackingUrl(e.target.value)}
+                placeholder="https://www.bluedart.com/tracking?awb=..."
                 className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono"
               />
             </div>

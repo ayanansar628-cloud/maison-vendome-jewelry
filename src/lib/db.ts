@@ -97,6 +97,7 @@ export interface Order {
   orderStatus: OrderStatus;
   courierPartner?: string;
   trackingNumber?: string;
+  trackingUrl?: string;
   adminNotes?: string;
   statusTimeline: StatusTimelineEvent[];
   cancellationReason?: string;
@@ -779,6 +780,7 @@ export async function updateOrderStatus(
   logistics?: {
     courierPartner?: string;
     trackingNumber?: string;
+    trackingUrl?: string;
     adminNotes?: string;
     deliveryAddress?: Partial<Order["deliveryAddress"]>;
   }
@@ -799,6 +801,9 @@ export async function updateOrderStatus(
         }
         if (logistics.trackingNumber !== undefined) {
           order.trackingNumber = logistics.trackingNumber.trim() || undefined;
+        }
+        if (logistics.trackingUrl !== undefined) {
+          order.trackingUrl = logistics.trackingUrl.trim() || undefined;
         }
         if (logistics.adminNotes !== undefined) {
           order.adminNotes = logistics.adminNotes.trim() || undefined;

@@ -224,6 +224,28 @@ export const ORDER_STATUS_OPTIONS: OrderStatus[] = [
   "RETURNED",
 ];
 
+export const QUICK_ORDER_STATUS_OPTIONS: OrderStatus[] = [
+  "ORDER PLACED",
+  "CONFIRMED",
+  "PROCESSING",
+  "SHIPPED",
+  "OUT FOR DELIVERY",
+  "DELIVERED",
+  "CANCELLED",
+];
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  "ORDER PLACED": "Order Placed",
+  CONFIRMED: "Order Confirmed",
+  PROCESSING: "Processing",
+  SHIPPED: "Shipped",
+  "OUT FOR DELIVERY": "Out for Delivery",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  "DELIVERY FAILED": "Delivery Failed",
+  RETURNED: "Returned",
+};
+
 export const PAYMENT_STATUS_OPTIONS: PaymentStatus[] = [
   "PENDING",
   "PAID",

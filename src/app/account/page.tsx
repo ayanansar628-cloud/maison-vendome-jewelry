@@ -27,6 +27,7 @@ import {
   Save,
   X,
   Banknote,
+  Truck,
 } from "lucide-react";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
@@ -77,31 +78,42 @@ export default function AccountPage() {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [passwordMessage, setPasswordMessage] = useState("");
 
+  const hydrateSession = (
+    ok: boolean,
+    data: {
+      authenticated?: boolean;
+      customer?: Customer;
+      orders?: Order[];
+      addresses?: CustomerAddress[];
+    } | null
+  ) => {
+    if (ok && data?.authenticated && data.customer) {
+      setCustomer(data.customer);
+      setOrders(data.orders || []);
+      setAddresses(data.addresses || []);
+
+      setEditName(data.customer.fullName || "");
+      setEditMobile(data.customer.mobile || "");
+      setEditMarketingOptIn(data.customer.marketingOptIn !== false);
+
+      const defAddr = (data.addresses || [])[0];
+      if (defAddr) {
+        setEditAddress(defAddr.fullAddress || "");
+        setEditDistrict(defAddr.district || "");
+        setEditState(defAddr.state || "");
+        setEditPinCode(defAddr.pinCode || "");
+      }
+    } else {
+      setCustomer(null);
+    }
+  };
+
   const fetchSession = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/me");
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
       const data = await res.json();
-
-      if (res.ok && data.authenticated && data.customer) {
-        setCustomer(data.customer);
-        setOrders(data.orders || []);
-        setAddresses(data.addresses || []);
-
-        setEditName(data.customer.fullName || "");
-        setEditMobile(data.customer.mobile || "");
-        setEditMarketingOptIn(data.customer.marketingOptIn !== false);
-
-        const defAddr = (data.addresses || [])[0];
-        if (defAddr) {
-          setEditAddress(defAddr.fullAddress || "");
-          setEditDistrict(defAddr.district || "");
-          setEditState(defAddr.state || "");
-          setEditPinCode(defAddr.pinCode || "");
-        }
-      } else {
-        setCustomer(null);
-      }
+      hydrateSession(res.ok, data);
     } catch {
       setCustomer(null);
     } finally {
@@ -110,8 +122,39 @@ export default function AccountPage() {
   };
 
   useEffect(() => {
-    fetchSession();
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (res) => ({ ok: res.ok, data: await res.json() }))
+      .then(({ ok, data }) => {
+        if (active) hydrateSession(ok, data);
+      })
+      .catch(() => {
+        if (active) setCustomer(null);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    const handleFocusRefresh = () => {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.authenticated && Array.isArray(d.orders)) {
+            setOrders(d.orders);
+          }
+        })
+        .catch(() => null);
+    };
+    window.addEventListener("focus", handleFocusRefresh);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", handleFocusRefresh);
+    };
   }, []);
+
+  const activeViewingOrder = viewingOrder
+    ? orders.find((x) => x.id === viewingOrder.id) || viewingOrder
+    : null;
 
   const handleLogout = async () => {
     try {
@@ -650,6 +693,51 @@ export default function AccountPage() {
                       ))}
                     </div>
 
+                    {/* AWB / Shipment Tracking Summary Row */}
+                    {(o.trackingNumber || o.courierPartner || o.trackingUrl) && (
+                      <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                          <div className="flex items-center gap-1.5 text-white/80">
+                            <Truck className="w-3.5 h-3.5 text-[#BFC3C8]" />
+                            <span className="text-white/50">Courier:</span>
+                            <span className="font-medium text-white">
+                              {o.courierPartner || "Armored Transit Partner"}
+                            </span>
+                          </div>
+                          {o.trackingNumber && (
+                            <div className="flex items-center gap-1.5 font-mono">
+                              <span className="text-white/50">AWB:</span>
+                              <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-200 font-semibold">
+                                {o.trackingNumber}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          {o.trackingUrl ? (
+                            <a
+                              href={o.trackingUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
+                            >
+                              <span>Track Order</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          ) : (
+                            <Link
+                              href={`/track-order?orderId=${encodeURIComponent(o.id)}`}
+                              className="px-3.5 py-1.5 rounded-full border border-white/25 hover:bg-white hover:text-black text-white text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 transition-colors"
+                            >
+                              <span>Track Order</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Bottom Summary Bar */}
                     <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-white/60 gap-2">
                       <span>Delivery: {o.deliveryAddress.fullAddress}, {o.deliveryAddress.district} ({o.deliveryAddress.pinCode})</span>
@@ -684,8 +772,25 @@ export default function AccountPage() {
                       <div>
                         <span className="text-[10px] uppercase font-mono text-white/40 block">Order Reference</span>
                         <h3 className="font-mono font-bold text-lg text-white">{o.id}</h3>
+                        {(o.trackingNumber || o.courierPartner) && (
+                          <p className="text-xs text-sky-200 font-mono mt-1">
+                            {o.courierPartner ? `${o.courierPartner} · ` : ""}
+                            {o.trackingNumber ? `AWB #${o.trackingNumber}` : ""}
+                          </p>
+                        )}
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {o.trackingUrl && (
+                          <a
+                            href={o.trackingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-mono uppercase tracking-wider hover:bg-[#BFC3C8] inline-flex items-center gap-1"
+                          >
+                            <span>Track Order</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
                         <Link
                           href={`/track-order?orderId=${encodeURIComponent(o.id)}`}
                           className="px-3.5 py-1.5 rounded-full border border-white/20 text-xs font-mono uppercase tracking-wider hover:bg-white/10 text-white"
@@ -964,13 +1069,13 @@ export default function AccountPage() {
       </div>
 
       {/* Order Details Modal */}
-      {viewingOrder && (
+      {activeViewingOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
           <div className="w-full max-w-2xl bg-[#0c0c10] border border-white/20 rounded-3xl p-6 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.95)] space-y-6 max-h-[90vh] overflow-y-auto animate-in fade-in duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <div>
                 <span className="text-[10px] uppercase font-mono text-white/40 block">Order Summary</span>
-                <h3 className="font-mono font-bold text-lg text-white">{viewingOrder.id}</h3>
+                <h3 className="font-mono font-bold text-lg text-white">{activeViewingOrder.id}</h3>
               </div>
               <button
                 onClick={() => setViewingOrder(null)}
@@ -983,7 +1088,7 @@ export default function AccountPage() {
             {/* Products List */}
             <div className="space-y-3">
               <span className="text-xs font-mono uppercase text-[#BFC3C8] block">Acquired Pieces</span>
-              {viewingOrder.items.map((it, idx) => (
+              {activeViewingOrder.items.map((it, idx) => (
                 <div key={idx} className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="relative w-12 h-12 rounded bg-black border border-white/15 overflow-hidden shrink-0">
@@ -1009,12 +1114,12 @@ export default function AccountPage() {
                 <span className="text-[10px] uppercase font-mono text-white/40 block mb-1">
                   Delivery Destination
                 </span>
-                <p className="font-semibold text-white">{viewingOrder.deliveryAddress.fullName}</p>
-                <p className="text-white/70">{viewingOrder.deliveryAddress.fullAddress}</p>
+                <p className="font-semibold text-white">{activeViewingOrder.deliveryAddress.fullName}</p>
+                <p className="text-white/70">{activeViewingOrder.deliveryAddress.fullAddress}</p>
                 <p className="text-white/70">
-                  {viewingOrder.deliveryAddress.district}, {viewingOrder.deliveryAddress.state} - {viewingOrder.deliveryAddress.pinCode}
+                  {activeViewingOrder.deliveryAddress.district}, {activeViewingOrder.deliveryAddress.state} - {activeViewingOrder.deliveryAddress.pinCode}
                 </p>
-                <p className="text-white/40 font-mono pt-1">+91 {viewingOrder.deliveryAddress.mobile}</p>
+                <p className="text-white/40 font-mono pt-1">+91 {activeViewingOrder.deliveryAddress.mobile}</p>
               </div>
 
               <div>
@@ -1022,33 +1127,94 @@ export default function AccountPage() {
                   Payment Details
                 </span>
                 <p className="font-semibold text-white">Cash on Delivery (COD)</p>
-                <p className="text-white/70">Payment Status: {viewingOrder.paymentStatus}</p>
-                <p className="text-white/70">Order Status: {viewingOrder.orderStatus}</p>
-                <p className="text-white/60 pt-1">Subtotal: {formatPrice(viewingOrder.subtotal)}</p>
-                {viewingOrder.discount && viewingOrder.discount > 0 ? (
+                <p className="text-white/70">Payment Status: {activeViewingOrder.paymentStatus}</p>
+                <p className="text-white/70">Order Status: {activeViewingOrder.orderStatus}</p>
+                <p className="text-white/60 pt-1">Subtotal: {formatPrice(activeViewingOrder.subtotal)}</p>
+                {activeViewingOrder.discount && activeViewingOrder.discount > 0 ? (
                   <p className="text-emerald-300">
-                    Discount {viewingOrder.promoCode ? `(${viewingOrder.promoCode})` : ""}: -{formatPrice(viewingOrder.discount)}
+                    Discount {activeViewingOrder.promoCode ? `(${activeViewingOrder.promoCode})` : ""}: -{formatPrice(activeViewingOrder.discount)}
                   </p>
                 ) : null}
-                {(viewingOrder.courierPartner || viewingOrder.trackingNumber) && (
-                  <p className="text-[#BFC3C8] font-mono text-[11px] pt-1">
-                    {viewingOrder.courierPartner || "Courier"}
-                    {viewingOrder.trackingNumber ? ` · #${viewingOrder.trackingNumber}` : ""}
-                  </p>
-                )}
                 <p className="font-mono font-bold text-white text-sm pt-2">
-                  Total: {formatPrice(viewingOrder.total)}
+                  Total: {formatPrice(activeViewingOrder.total)}
                 </p>
               </div>
             </div>
 
+            {/* AWB & Courier Tracking Details */}
+            {(activeViewingOrder.trackingNumber ||
+              activeViewingOrder.courierPartner ||
+              activeViewingOrder.trackingUrl) && (
+              <div className="p-4 rounded-xl bg-white/[0.04] border border-white/15 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] uppercase font-mono text-[#BFC3C8] flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5" />
+                    <span>Shipment &amp; AWB Tracking</span>
+                  </span>
+                  {activeViewingOrder.trackingUrl && (
+                    <a
+                      href={activeViewingOrder.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
+                    >
+                      <span>Courier Tracking Link</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <div>
+                    <span className="text-white/45 block text-[10px] uppercase">Courier / Partner</span>
+                    <span className="text-white font-medium">
+                      {activeViewingOrder.courierPartner || "Armored Transit Partner"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-white/45 block text-[10px] uppercase">AWB Number</span>
+                    <span className="font-mono text-sky-200 font-semibold">
+                      {activeViewingOrder.trackingNumber || "Pending assignment"}
+                    </span>
+                  </div>
+                </div>
+                {activeViewingOrder.trackingUrl && (
+                  <div className="pt-1 truncate text-[11px] text-white/55 font-mono">
+                    URL:{" "}
+                    <a
+                      href={activeViewingOrder.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sky-300 hover:underline"
+                    >
+                      {activeViewingOrder.trackingUrl}
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Action */}
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex flex-wrap justify-end gap-3 pt-2">
+              {activeViewingOrder.trackingUrl && (
+                <a
+                  href={activeViewingOrder.trackingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2.5 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-wider hover:bg-[#BFC3C8] inline-flex items-center gap-1.5"
+                >
+                  <span>Track Order</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
               <Link
-                href={`/track-order?orderId=${encodeURIComponent(viewingOrder.id)}`}
-                className="px-5 py-2.5 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-wider hover:bg-[#BFC3C8]"
+                href={`/track-order?orderId=${encodeURIComponent(activeViewingOrder.id)}`}
+                className={`px-5 py-2.5 rounded-full font-semibold text-xs uppercase tracking-wider ${
+                  activeViewingOrder.trackingUrl
+                    ? "border border-white/25 text-white hover:bg-white/10"
+                    : "bg-white text-black hover:bg-[#BFC3C8]"
+                }`}
               >
-                Track In Full Timeline
+                {activeViewingOrder.trackingUrl ? "Live Timeline" : "Track Order"}
               </Link>
             </div>
           </div>

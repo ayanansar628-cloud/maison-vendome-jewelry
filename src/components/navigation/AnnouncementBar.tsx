@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import { useCart } from "@/context/CartContext";
 
 interface AnnouncementMessage {
   id: string;
@@ -68,9 +69,34 @@ export function GlossyMetallicOrb({ size = 6 }: { size?: number }) {
 
 export function AnnouncementBar({ id = "announcement-strip" }: { id?: string }) {
   const [isPaused, setIsPaused] = useState(false);
+  const { storeBanner, publicPromos } = useCart();
+
+  const dynamicMessages = useMemo<AnnouncementMessage[]>(() => {
+    const custom: AnnouncementMessage[] = [];
+    if (storeBanner && storeBanner.trim()) {
+      custom.push({
+        id: "store-banner",
+        text: storeBanner.trim().toUpperCase(),
+        link: "/shop",
+      });
+    }
+    if (publicPromos.length > 0) {
+      const topPromo = publicPromos[0];
+      const offerText =
+        topPromo.type === "percentage"
+          ? `SPECIAL DISCOUNT AVAILABLE · USE CODE ${topPromo.code} FOR ${topPromo.value}% OFF`
+          : `SPECIAL PRIVILEGE OFFER · USE CODE ${topPromo.code} ON ORDERS OVER $${topPromo.minOrderValue}`;
+      custom.push({
+        id: `promo-${topPromo.code}`,
+        text: offerText,
+        link: "/shop",
+      });
+    }
+    return [...custom, ...MESSAGES];
+  }, [storeBanner, publicPromos]);
 
   // Each track contains 2 full sets of messages (~4000px) so even on 4K screens there is never an empty gap
-  const trackItems = [...MESSAGES, ...MESSAGES];
+  const trackItems = [...dynamicMessages, ...dynamicMessages];
 
   return (
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 relative z-20">

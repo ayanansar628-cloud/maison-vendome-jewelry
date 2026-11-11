@@ -1,16 +1,19 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Search, Eye, X, Download } from "lucide-react";
+import { Search, Eye, X, Download, Edit3, Check, ExternalLink } from "lucide-react";
 import {
   AdminOrderRow,
   ORDER_STATUS_OPTIONS,
+  QUICK_ORDER_STATUS_OPTIONS,
+  ORDER_STATUS_LABELS,
   PAYMENT_STATUS_OPTIONS,
   ORDER_STATUS_BADGES,
   PAYMENT_STATUS_BADGES,
   DATE_PRESETS,
   DateRangePreset,
 } from "./adminTypes";
+import type { OrderStatus } from "@/lib/db";
 import { OrderDetailDrawer } from "./OrderDetailDrawer";
 
 interface AdminOrdersTabProps {
@@ -37,6 +40,48 @@ export function AdminOrdersTab({
   const [page, setPage] = useState(1);
 
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderRow | null>(null);
+  const [quickStatusOrder, setQuickStatusOrder] = useState<AdminOrderRow | null>(null);
+  const [quickStatusValue, setQuickStatusValue] = useState<OrderStatus>("ORDER PLACED");
+  const [quickStatusNote, setQuickStatusNote] = useState("");
+  const [isUpdatingQuickStatus, setIsUpdatingQuickStatus] = useState(false);
+
+  const openQuickStatusModal = (order: AdminOrderRow) => {
+    setQuickStatusOrder(order);
+    setQuickStatusValue(order.orderStatus);
+    setQuickStatusNote("");
+  };
+
+  const handleSaveQuickStatus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickStatusOrder || isUpdatingQuickStatus) return;
+
+    setIsUpdatingQuickStatus(true);
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: quickStatusOrder.id,
+          orderStatus: quickStatusValue,
+          note: quickStatusNote.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        onToast(data.error || "Failed to update order status.", true);
+        return;
+      }
+      onToast(
+        `Order ${quickStatusOrder.id} updated to ${ORDER_STATUS_LABELS[quickStatusValue] || quickStatusValue}.`
+      );
+      setQuickStatusOrder(null);
+      onRefresh();
+    } catch {
+      onToast("Network error updating order status.", true);
+    } finally {
+      setIsUpdatingQuickStatus(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -89,7 +134,14 @@ export function AdminOrdersTab({
   const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const exportUrl = () => {
-    const params = new URLSearchParams({ type: "orders", format: "csv", status: statusFilter, preset: datePreset });
+    const params = new URLSearchParams({
+      type: "orders",
+      format: "csv",
+      status: statusFilter,
+      paymentStatus: paymentFilter,
+      preset: datePreset,
+    });
+    if (search.trim()) params.set("q", search.trim());
     if (datePreset === "custom") {
       if (fromDate) params.set("from", fromDate);
       if (toDate) params.set("to", toDate);
@@ -247,8 +299,24 @@ export function AdminOrdersTab({
                     <p className="text-white/80 truncate max-w-[200px]">
                       {o.items.map((i) => `${i.name} (x${i.quantity})`).join(", ")}
                     </p>
-                    {o.trackingNumber && (
-                      <p className="text-[10px] text-sky-300 font-mono">Track: {o.trackingNumber}</p>
+                    {(o.trackingNumber || o.courierPartner) && (
+                      <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-sky-300 font-mono">
+                        <span>
+                          {o.trackingNumber ? `AWB: ${o.trackingNumber}` : "AWB pending"}
+                          {o.courierPartner ? ` · ${o.courierPartner}` : ""}
+                        </span>
+                        {o.trackingUrl && (
+                          <a
+                            href={o.trackingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open Courier Tracking Page"
+                            className="text-white/70 hover:text-white inline-flex items-center"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
                     )}
                   </td>
 
@@ -262,11 +330,22 @@ export function AdminOrdersTab({
                   </td>
 
                   <td className="p-3.5">
-                    <span
-                      className={`px-2 py-0.5 rounded border text-[10px] font-mono whitespace-nowrap ${ORDER_STATUS_BADGES[o.orderStatus]}`}
-                    >
-                      {o.orderStatus}
-                    </span>
+                    <div className="inline-flex items-center gap-1.5">
+                      <span
+                        className={`px-2 py-0.5 rounded border text-[10px] font-mono whitespace-nowrap ${ORDER_STATUS_BADGES[o.orderStatus]}`}
+                      >
+                        {ORDER_STATUS_LABELS[o.orderStatus] || o.orderStatus}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => openQuickStatusModal(o)}
+                        title="Update Status"
+                        aria-label={`Update status for ${o.id}`}
+                        className="p-1 rounded-md border border-white/15 bg-white/[0.04] hover:bg-white hover:text-black text-white/75 transition-colors cursor-pointer"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                      </button>
+                    </div>
                   </td>
 
                   <td className="p-3.5">
@@ -340,6 +419,102 @@ export function AdminOrdersTab({
           }}
           onError={(err) => onToast(err, true)}
         />
+      )}
+
+      {/* Lightweight Quick Order Status Modal */}
+      {quickStatusOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          onClick={() => !isUpdatingQuickStatus && setQuickStatusOrder(null)}
+        >
+          <form
+            onSubmit={handleSaveQuickStatus}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-[#0a0a0f] border border-white/15 p-5 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-2 border-b border-white/10 pb-3">
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-widest text-white/45">
+                  Quick Status Update
+                </p>
+                <h3 className="font-mono text-sm font-semibold text-white mt-0.5">
+                  {quickStatusOrder.id}
+                </h3>
+                <p className="text-[11px] text-white/60">{quickStatusOrder.customerName}</p>
+              </div>
+              <button
+                type="button"
+                disabled={isUpdatingQuickStatus}
+                onClick={() => setQuickStatusOrder(null)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-white/60 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[10px] uppercase tracking-wider text-white/50 block">
+                Select Order Status
+              </label>
+              <div className="grid grid-cols-1 gap-1.5">
+                {(
+                  QUICK_ORDER_STATUS_OPTIONS.includes(quickStatusOrder.orderStatus)
+                    ? QUICK_ORDER_STATUS_OPTIONS
+                    : ORDER_STATUS_OPTIONS
+                ).map((st) => {
+                  const selected = quickStatusValue === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setQuickStatusValue(st)}
+                      className={`px-3 py-2 rounded-xl border text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                        selected
+                          ? "bg-white text-black border-white font-semibold"
+                          : "bg-white/[0.03] text-white/80 border-white/10 hover:border-white/25"
+                      }`}
+                    >
+                      <span>{ORDER_STATUS_LABELS[st] || st}</span>
+                      {selected && <Check className="w-3.5 h-3.5" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] uppercase tracking-wider text-white/50 block mb-1">
+                Optional Note (Customer Visible)
+              </label>
+              <input
+                type="text"
+                value={quickStatusNote}
+                onChange={(e) => setQuickStatusNote(e.target.value)}
+                placeholder="e.g. Dispatched with BlueDart AWB..."
+                className="w-full px-3 py-2 rounded-xl bg-black border border-white/15 text-xs text-white placeholder-white/35 focus:outline-none focus:border-white/40"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={isUpdatingQuickStatus}
+                onClick={() => setQuickStatusOrder(null)}
+                className="px-3.5 py-2 rounded-xl border border-white/15 text-xs text-white/75 hover:text-white cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isUpdatingQuickStatus}
+                className="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-[#e5e5e5] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{isUpdatingQuickStatus ? "Saving..." : "Save Status"}</span>
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );

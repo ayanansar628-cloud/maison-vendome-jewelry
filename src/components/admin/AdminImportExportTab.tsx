@@ -2,7 +2,14 @@
 
 import React, { useState } from "react";
 import { Download, Upload, FileSpreadsheet, AlertCircle, CheckCircle2 } from "lucide-react";
-import { SpreadsheetImportReport } from "./adminTypes";
+import {
+  SpreadsheetImportReport,
+  ORDER_STATUS_OPTIONS,
+  ORDER_STATUS_LABELS,
+  PAYMENT_STATUS_OPTIONS,
+  DATE_PRESETS,
+  DateRangePreset,
+} from "./adminTypes";
 
 interface AdminImportExportTabProps {
   selectedCustomerIds: string[];
@@ -24,6 +31,53 @@ export function AdminImportExportTab({
     fileType: string;
     report: SpreadsheetImportReport;
   } | null>(null);
+
+  // Customer Export Filters
+  const [custPreset, setCustPreset] = useState<DateRangePreset>("all");
+  const [custFrom, setCustFrom] = useState("");
+  const [custTo, setCustTo] = useState("");
+  const [custStatus, setCustStatus] = useState("ALL");
+  const [custMarketing, setCustMarketing] = useState("ALL");
+
+  // Order Export Filters
+  const [orderPreset, setOrderPreset] = useState<DateRangePreset>("all");
+  const [orderFrom, setOrderFrom] = useState("");
+  const [orderTo, setOrderTo] = useState("");
+  const [orderStatus, setOrderStatus] = useState("ALL");
+  const [orderPayment, setOrderPayment] = useState("ALL");
+
+  const customerExportHref = (onlySelected = false) => {
+    const params = new URLSearchParams({
+      type: "customers",
+      format: "csv",
+      preset: custPreset,
+      status: custStatus,
+      marketing: custMarketing,
+    });
+    if (custPreset === "custom") {
+      if (custFrom) params.set("from", custFrom);
+      if (custTo) params.set("to", custTo);
+    }
+    if (onlySelected && selectedCustomerIds.length > 0) {
+      params.set("ids", selectedCustomerIds.join(","));
+    }
+    return `/api/admin/import-export?${params.toString()}`;
+  };
+
+  const orderExportHref = () => {
+    const params = new URLSearchParams({
+      type: "orders",
+      format: "csv",
+      preset: orderPreset,
+      status: orderStatus,
+      paymentStatus: orderPayment,
+    });
+    if (orderPreset === "custom") {
+      if (orderFrom) params.set("from", orderFrom);
+      if (orderTo) params.set("to", orderTo);
+    }
+    return `/api/admin/import-export?${params.toString()}`;
+  };
 
   const handleImport = async (type: "customers" | "products", file: File | null) => {
     if (!file) {
@@ -68,24 +122,76 @@ export function AdminImportExportTab({
     <div className="space-y-6 text-xs">
       {/* Export Panels */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl bg-[#0a0a0e] border border-white/12 space-y-3">
-          <div className="flex items-center gap-2 text-white font-serif text-base">
-            <FileSpreadsheet className="w-4 h-4 text-[#BFC3C8]" />
-            <span>Customers Export</span>
+        <div className="p-5 rounded-2xl bg-[#0a0a0e] border border-white/12 flex flex-col justify-between space-y-3">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-white font-serif text-base">
+              <FileSpreadsheet className="w-4 h-4 text-[#BFC3C8]" />
+              <span>Export Customers</span>
+            </div>
+            <p className="text-white/55">
+              Download customer names, emails, mobiles, registration dates, order spend, and addresses.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={custPreset}
+                onChange={(e) => setCustPreset(e.target.value as DateRangePreset)}
+                aria-label="Customer registration date filter"
+                className="bg-black border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"
+              >
+                {DATE_PRESETS.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={custStatus}
+                onChange={(e) => setCustStatus(e.target.value)}
+                aria-label="Customer status filter"
+                className="bg-black border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"
+              >
+                <option value="ALL">All Accounts</option>
+                <option value="active">Active Only</option>
+                <option value="suspended">Suspended Only</option>
+              </select>
+            </div>
+            {custPreset === "custom" && (
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="date"
+                  value={custFrom}
+                  onChange={(e) => setCustFrom(e.target.value)}
+                  className="flex-1 bg-black border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white"
+                />
+                <input
+                  type="date"
+                  value={custTo}
+                  onChange={(e) => setCustTo(e.target.value)}
+                  className="flex-1 bg-black border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white"
+                />
+              </div>
+            )}
+            <select
+              value={custMarketing}
+              onChange={(e) => setCustMarketing(e.target.value)}
+              aria-label="Customer marketing opt-in filter"
+              className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"
+            >
+              <option value="ALL">All Preferences</option>
+              <option value="opt_in">Marketing Opted-In</option>
+              <option value="opt_out">Opted-Out Only</option>
+            </select>
           </div>
-          <p className="text-white/55">
-            Download UTF-8 CSV compatible with Microsoft Excel and Google Sheets.
-          </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <a
-              href="/api/admin/import-export?type=customers&format=csv"
+              href={customerExportHref(false)}
               className="px-3.5 py-2 rounded-xl bg-white text-black font-semibold inline-flex items-center gap-1.5 hover:bg-[#BFC3C8]"
             >
-              <Download className="w-3.5 h-3.5" /> All Customers CSV
+              <Download className="w-3.5 h-3.5" /> Export Customers
             </a>
             {selectedCustomerIds.length > 0 && (
               <a
-                href={`/api/admin/import-export?type=customers&ids=${encodeURIComponent(selectedCustomerIds.join(","))}`}
+                href={customerExportHref(true)}
                 className="px-3.5 py-2 rounded-xl border border-white/20 text-white hover:bg-white/10 inline-flex items-center gap-1.5"
               >
                 Selected ({selectedCustomerIds.length})
@@ -94,44 +200,98 @@ export function AdminImportExportTab({
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#0a0a0e] border border-white/12 space-y-3">
-          <div className="flex items-center gap-2 text-white font-serif text-base">
-            <FileSpreadsheet className="w-4 h-4 text-[#BFC3C8]" />
-            <span>Orders Export</span>
+        <div className="p-5 rounded-2xl bg-[#0a0a0e] border border-white/12 flex flex-col justify-between space-y-3">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-white font-serif text-base">
+              <FileSpreadsheet className="w-4 h-4 text-[#BFC3C8]" />
+              <span>Export Orders</span>
+            </div>
+            <p className="text-white/55">
+              Download Order IDs, products, amounts, AWB numbers, couriers, payment &amp; delivery statuses.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={orderPreset}
+                onChange={(e) => setOrderPreset(e.target.value as DateRangePreset)}
+                aria-label="Order date range filter"
+                className="bg-black border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"
+              >
+                {DATE_PRESETS.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={orderPayment}
+                onChange={(e) => setOrderPayment(e.target.value)}
+                aria-label="Order payment filter"
+                className="bg-black border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"
+              >
+                <option value="ALL">All Payments</option>
+                {PAYMENT_STATUS_OPTIONS.map((ps) => (
+                  <option key={ps} value={ps}>
+                    {ps}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {orderPreset === "custom" && (
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="date"
+                  value={orderFrom}
+                  onChange={(e) => setOrderFrom(e.target.value)}
+                  className="flex-1 bg-black border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white"
+                />
+                <input
+                  type="date"
+                  value={orderTo}
+                  onChange={(e) => setOrderTo(e.target.value)}
+                  className="flex-1 bg-black border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white"
+                />
+              </div>
+            )}
+            <select
+              value={orderStatus}
+              onChange={(e) => setOrderStatus(e.target.value)}
+              aria-label="Order delivery status filter"
+              className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"
+            >
+              <option value="ALL">All Delivery Statuses</option>
+              {ORDER_STATUS_OPTIONS.map((st) => (
+                <option key={st} value={st}>
+                  {ORDER_STATUS_LABELS[st] || st}
+                </option>
+              ))}
+            </select>
           </div>
-          <p className="text-white/55">
-            Export complete or period-scoped orders with item details, discounts, and tracking.
-          </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <a
-              href="/api/admin/import-export?type=orders&format=csv"
+              href={orderExportHref()}
               className="px-3.5 py-2 rounded-xl bg-white text-black font-semibold inline-flex items-center gap-1.5 hover:bg-[#BFC3C8]"
             >
-              <Download className="w-3.5 h-3.5" /> All Orders CSV
-            </a>
-            <a
-              href="/api/admin/import-export?type=orders&preset=30d"
-              className="px-3.5 py-2 rounded-xl border border-white/20 text-white hover:bg-white/10 inline-flex items-center gap-1.5"
-            >
-              Last 30 Days
+              <Download className="w-3.5 h-3.5" /> Export Orders
             </a>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#0a0a0e] border border-white/12 space-y-3">
-          <div className="flex items-center gap-2 text-white font-serif text-base">
-            <FileSpreadsheet className="w-4 h-4 text-[#BFC3C8]" />
-            <span>Products Catalog Export</span>
+        <div className="p-5 rounded-2xl bg-[#0a0a0e] border border-white/12 flex flex-col justify-between space-y-3">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 text-white font-serif text-base">
+              <FileSpreadsheet className="w-4 h-4 text-[#BFC3C8]" />
+              <span>Export Products</span>
+            </div>
+            <p className="text-white/55">
+              Export full SKU catalog, prices, discounts, stock levels, availability, and publish statuses.
+            </p>
           </div>
-          <p className="text-white/55">
-            Export full SKU catalog, prices, discounts, stock levels, and publish statuses.
-          </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <a
               href="/api/admin/import-export?type=products&format=csv"
               className="px-3.5 py-2 rounded-xl bg-white text-black font-semibold inline-flex items-center gap-1.5 hover:bg-[#BFC3C8]"
             >
-              <Download className="w-3.5 h-3.5" /> All Products CSV
+              <Download className="w-3.5 h-3.5" /> Export Products
             </a>
           </div>
         </div>

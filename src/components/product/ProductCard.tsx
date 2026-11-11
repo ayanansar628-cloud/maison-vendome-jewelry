@@ -94,18 +94,18 @@ export function ProductCard({
     >
       {/* Product Image Area */}
       <Link
-        href={`/product/${product.slug}`}
+        href={`/product/${liveProduct.slug}`}
         prefetch={true}
         className={`relative w-full ${aspectClass} overflow-hidden bg-[#000000] block active:scale-[0.985] transition-transform duration-150 cursor-pointer`}
       >
         {/* Primary Image */}
         <Image
-          src={product.primaryImage}
-          alt={product.name}
+          src={liveProduct.primaryImage}
+          alt={liveProduct.name}
           fill
           priority={priority}
           className={`object-cover object-center transition-all duration-700 ease-out ${
-            isHovered && product.secondaryImage
+            isHovered && liveProduct.secondaryImage
               ? "opacity-0 scale-105"
               : "opacity-100 scale-100 group-hover:scale-105"
           }`}
@@ -113,10 +113,10 @@ export function ProductCard({
         />
 
         {/* Secondary Angle Image (Reveals on Hover) */}
-        {product.secondaryImage && (
+        {liveProduct.secondaryImage && (
           <Image
-            src={product.secondaryImage}
-            alt={`${product.name} alternate angle`}
+            src={liveProduct.secondaryImage}
+            alt={`${liveProduct.name} alternate angle`}
             fill
             className={`object-cover object-center transition-all duration-700 ease-out ${
               isHovered ? "opacity-100 scale-105" : "opacity-0 scale-100"
@@ -153,12 +153,12 @@ export function ProductCard({
                 Haute Joaillerie
               </span>
             )}
-            {product.isExclusive && !product.isHauteJoaillerie && (
+            {liveProduct.isExclusive && !liveProduct.isHauteJoaillerie && (
               <span className="px-2 py-0.5 rounded bg-white/15 backdrop-blur-md text-white text-[8px] sm:text-[9px] uppercase tracking-widest font-medium border border-white/20">
                 Piece Unique
               </span>
             )}
-            {product.isNew && (
+            {liveProduct.isNew && (
               <span className="px-2 py-0.5 rounded bg-white/10 backdrop-blur-md text-[#E8E8E8] text-[8px] sm:text-[9px] uppercase tracking-widest font-medium border border-[#BFC3C8]/30">
                 Nouveauté
               </span>
@@ -171,14 +171,14 @@ export function ProductCard({
               onClick={handleToggleWishlist}
               aria-label="Save to Wishlist"
               className={`p-1.5 sm:p-2 rounded-full backdrop-blur-md border transition-all duration-300 cursor-pointer ${
-                isInWishlist(product.id)
+                isInWishlist(liveProduct.id)
                   ? "bg-rose-500/20 border-rose-400 text-rose-400 scale-105"
                   : "bg-black/50 hover:bg-black/80 border-white/15 hover:border-white/40 text-white/80 hover:text-white"
               }`}
             >
               <Heart
                 className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${
-                  isInWishlist(product.id) ? "fill-rose-400" : ""
+                  isInWishlist(liveProduct.id) ? "fill-rose-400" : ""
                 }`}
               />
             </button>
@@ -210,21 +210,21 @@ export function ProductCard({
         <div>
           <div className="flex items-center justify-between">
             <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#BFC3C8] font-medium truncate max-w-[65%]">
-              {product.collection}
+              {liveProduct.collection}
             </span>
             <span className="text-[9px] sm:text-[10px] text-white/40 uppercase tracking-wider font-mono">
-              {product.caratWeight.split(" ")[0]}
+              {liveProduct.caratWeight.split(" ")[0]}
             </span>
           </div>
 
-          <Link href={`/product/${product.slug}`} className="block group/title mt-1">
+          <Link href={`/product/${liveProduct.slug}`} className="block group/title mt-1">
             <h3 className="font-serif text-sm sm:text-lg md:text-xl text-white group-hover/title:text-[#E8E8E8] transition-colors leading-snug line-clamp-1">
-              {product.name}
+              {liveProduct.name}
             </h3>
           </Link>
 
           <p className="text-[10px] sm:text-xs text-white/50 line-clamp-1 mt-0.5 font-sans">
-            {product.gemstone} • {product.metal}
+            {liveProduct.gemstone} • {liveProduct.metal}
           </p>
         </div>
 

@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   AlertCircle,
   ArrowRight,
+  ExternalLink,
 } from "lucide-react";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
@@ -61,9 +62,24 @@ function TrackOrderContent() {
   const [orderIdInput, setOrderIdInput] = useState(initialOrderId);
   const [emailInput, setEmailInput] = useState(initialEmail);
   const [order, setOrder] = useState<Order | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(Boolean(initialOrderId));
   const [errorMessage, setErrorMessage] = useState("");
   const { formatPrice } = useCurrency();
+
+  const buildTrackingUrl = (id: string, email: string) =>
+    email.trim()
+      ? `/api/orders?orderId=${encodeURIComponent(id.trim())}&email=${encodeURIComponent(email.trim())}`
+      : `/api/orders?orderId=${encodeURIComponent(id.trim())}`;
+
+  const applyTrackingPayload = (ok: boolean, data: { order?: Order; error?: string } | null) => {
+    if (ok && data?.order) {
+      setOrder(data.order);
+      setErrorMessage("");
+    } else {
+      setOrder(null);
+      setErrorMessage(data?.error || "No order found matching these credentials.");
+    }
+  };
 
   const fetchTracking = async (id: string, email: string) => {
     if (!id.trim()) return;
@@ -71,19 +87,9 @@ function TrackOrderContent() {
     setErrorMessage("");
 
     try {
-      const url = email.trim()
-        ? `/api/orders?orderId=${encodeURIComponent(id.trim())}&email=${encodeURIComponent(email.trim())}`
-        : `/api/orders?orderId=${encodeURIComponent(id.trim())}`;
-
-      const res = await fetch(url);
+      const res = await fetch(buildTrackingUrl(id, email), { cache: "no-store" });
       const data = await res.json();
-
-      if (res.ok && data.order) {
-        setOrder(data.order);
-      } else {
-        setOrder(null);
-        setErrorMessage(data.error || "No order found matching these credentials.");
-      }
+      applyTrackingPayload(res.ok, data);
     } catch {
       setErrorMessage("Network error. Please try again.");
     } finally {
@@ -92,9 +98,22 @@ function TrackOrderContent() {
   };
 
   useEffect(() => {
-    if (initialOrderId) {
-      fetchTracking(initialOrderId, initialEmail);
-    }
+    if (!initialOrderId.trim()) return;
+    let active = true;
+    fetch(buildTrackingUrl(initialOrderId, initialEmail), { cache: "no-store" })
+      .then(async (res) => ({ ok: res.ok, data: await res.json() }))
+      .then(({ ok, data }) => {
+        if (active) applyTrackingPayload(ok, data);
+      })
+      .catch(() => {
+        if (active) setErrorMessage("Network error. Please try again.");
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [initialOrderId, initialEmail]);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -349,11 +368,39 @@ function TrackOrderContent() {
                 <div className="font-semibold text-white">
                   Total (COD): {formatPrice(order.total)}
                 </div>
-                {(order.courierPartner || order.trackingNumber) && (
-                  <div className="pt-1.5 text-[11px] text-[#BFC3C8] font-mono">
-                    {order.courierPartner ? `Courier: ${order.courierPartner}` : ""}
-                    {order.courierPartner && order.trackingNumber ? " • " : ""}
-                    {order.trackingNumber ? `Tracking ID: ${order.trackingNumber}` : ""}
+                {(order.courierPartner || order.trackingNumber || order.trackingUrl) && (
+                  <div className="mt-2 p-3 rounded-xl bg-white/[0.04] border border-white/10 space-y-1.5 text-[11px] font-mono">
+                    {order.courierPartner && (
+                      <div className="text-white/80">
+                        Courier: <span className="text-white font-semibold">{order.courierPartner}</span>
+                      </div>
+                    )}
+                    {order.trackingNumber && (
+                      <div className="text-sky-200">
+                        AWB Number: <span className="font-semibold">{order.trackingNumber}</span>
+                      </div>
+                    )}
+                    {order.trackingUrl && (
+                      <div className="pt-1 flex flex-wrap items-center gap-2">
+                        <a
+                          href={order.trackingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3.5 py-1.5 rounded-full bg-white text-black font-sans font-semibold text-[11px] uppercase tracking-wider hover:bg-[#BFC3C8] inline-flex items-center gap-1"
+                        >
+                          <span>Track Order</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                        <a
+                          href={order.trackingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sky-300 hover:underline truncate max-w-[220px]"
+                        >
+                          {order.trackingUrl}
+                        </a>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
