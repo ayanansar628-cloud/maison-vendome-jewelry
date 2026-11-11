@@ -1,17 +1,154 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Eye, Phone, ChevronRight, Play, Volume2, VolumeX } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  Phone,
+  ChevronRight,
+  ChevronLeft,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import { CATEGORIES } from "@/data/categories";
 import { VIDEO_CONFIG } from "@/config/videos";
+import { useCurrency } from "@/context/CurrencyContext";
 import { MobileProductCard } from "./MobileProductCard";
 
+// 5 Dedicated Haute Joaillerie Hero Designs worn by Luxury Models
+const HERO_DESIGNS = [
+  {
+    id: "riviere",
+    title: "The Vendôme Royal Rivière",
+    frenchSubtitle: "Rivière Royale de la Place Vendôme",
+    tagline: "Graduated D-Flawless diamond cascade contouring collarbone",
+    gemstoneTag: "38.50 Carats • Platinum 950",
+    product: PRODUCTS[0],
+    videoSrc: "/videos/model-necklace-riviere.mp4",
+    posterSrc: "/images/campaign/model-necklace-riviere.jpg",
+    chipLabel: "01. Diamond Rivière",
+  },
+  {
+    id: "emerald",
+    title: "The Empress Emerald Cascade",
+    frenchSubtitle: "Cascade Impériale d'Émeraudes",
+    tagline: "Untreated royal Colombian emeralds & marquise diamonds",
+    gemstoneTag: "24.60ct Emerald • Marquise Fire",
+    product: PRODUCTS[1],
+    videoSrc: "/videos/model-emerald-cascade.mp4",
+    posterSrc: "/images/campaign/model-emerald-cascade.jpg",
+    chipLabel: "02. Empress Emerald",
+  },
+  {
+    id: "earrings",
+    title: "Imperial Chandelier Drops",
+    frenchSubtitle: "Cascades Scintillantes Impériales",
+    tagline: "Articulated light catchers framing the jawline",
+    gemstoneTag: "12.80 Carats • Platinum 950",
+    product: PRODUCTS[5],
+    videoSrc: "/videos/model-earrings-chandelier.mp4",
+    posterSrc: "/images/campaign/model-earrings-chandelier.jpg",
+    chipLabel: "03. Chandelier Drops",
+  },
+  {
+    id: "solitaire",
+    title: "L'Étoile Solitaire 5.20ct Ring",
+    frenchSubtitle: "Solitaire L'Étoile 5.20 Carats",
+    tagline: "Type IIa Nitrogen-free pure optical carbon brilliance",
+    gemstoneTag: "5.20ct D-FL • Cathedral Talon",
+    product: PRODUCTS[2],
+    videoSrc: "/videos/model-solitaire-ring.mp4",
+    posterSrc: "/images/campaign/model-solitaire-ring.jpg",
+    chipLabel: "04. Solitaire Ring",
+  },
+  {
+    id: "bridal",
+    title: "The Royal Bridal Parure",
+    frenchSubtitle: "Haute Mariage Parure Royale",
+    tagline: "Heirloom wedding tiara & graduated rivière necklace",
+    gemstoneTag: "45.00 Carats • Place Vendôme Seal",
+    product: PRODUCTS[10],
+    videoSrc: "/videos/model-bridal-parure.mp4",
+    posterSrc: "/images/campaign/model-bridal-parure.jpg",
+    chipLabel: "05. Royal Bridal",
+  },
+];
+
 export function MobileHomePage() {
+  const { formatPrice } = useCurrency();
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const cinematicVideoRef = useRef<HTMLVideoElement>(null);
+
+  // Hero Scrolling Design Carousel State
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+  const chipsScrollRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll through model designs every 5 seconds
+  useEffect(() => {
+    if (isPaused) return;
+    const interval = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_DESIGNS.length);
+    }, 5200);
+    return () => clearInterval(interval);
+  }, [isPaused]);
+
+  // Center the active chip in horizontal scroller
+  useEffect(() => {
+    if (chipsScrollRef.current) {
+      const activeEl = chipsScrollRef.current.children[activeSlide] as HTMLElement;
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
+    }
+  }, [activeSlide]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setIsPaused(true);
+    touchStartX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    setIsPaused(false);
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const distance = touchStartX.current - touchEndX.current;
+    if (distance > 40) {
+      // Swiped Left -> Next design
+      setActiveSlide((prev) => (prev + 1) % HERO_DESIGNS.length);
+    } else if (distance < -40) {
+      // Swiped Right -> Prev design
+      setActiveSlide((prev) => (prev - 1 + HERO_DESIGNS.length) % HERO_DESIGNS.length);
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
+  const nextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % HERO_DESIGNS.length);
+  };
+
+  const prevSlide = () => {
+    setActiveSlide((prev) => (prev - 1 + HERO_DESIGNS.length) % HERO_DESIGNS.length);
+  };
+
+  const toggleVideoSound = () => {
+    if (cinematicVideoRef.current) {
+      cinematicVideoRef.current.muted = !isVideoMuted;
+      setIsVideoMuted(!isVideoMuted);
+    }
+  };
+
+  const currentDesign = HERO_DESIGNS[activeSlide];
 
   // Curated product slices for mobile shopping sections
   const recommendedProducts = [
@@ -45,67 +182,158 @@ export function MobileHomePage() {
     { name: "New Arrivals", slug: "new-arrivals", image: "/images/collections/cat-new.jpg" },
   ];
 
-  const toggleVideoSound = () => {
-    if (cinematicVideoRef.current) {
-      cinematicVideoRef.current.muted = !isVideoMuted;
-      setIsVideoMuted(!isVideoMuted);
-    }
-  };
-
   return (
     <div className="w-full bg-[#000000] text-white">
       {/* ===================================================================
-          1. COMPACT MOBILE HERO SECTION
-          - Real video background, minimal text, visible CTAs
+          1. IMMERSIVE MOBILE HERO DESIGN REEL
+          - High fashion models wearing luxury jewellery with razor-sharp focus
+          - Continuously scrolling / sliding designs with interactive touch
       =================================================================== */}
-      <section className="relative w-full h-[85vh] min-h-[560px] max-h-[720px] flex flex-col justify-end p-5 overflow-hidden">
-        {/* Mobile Background Video */}
+      <section
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        className="relative w-full h-[88vh] min-h-[580px] max-h-[740px] flex flex-col justify-between p-4 pb-5 overflow-hidden select-none"
+      >
+        {/* Multi-Slide Video Backgrounds with Cross-Fade */}
         <div className="absolute inset-0 z-0">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster={VIDEO_CONFIG.hero.mobilePoster || VIDEO_CONFIG.hero.poster}
-            className="w-full h-full object-cover object-center filter brightness-[0.85]"
-          >
-            <source
-              src={VIDEO_CONFIG.hero.mobileSrc || VIDEO_CONFIG.hero.src}
-              type="video/mp4"
-            />
-          </video>
-          {/* Subtle contrast gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
+          {HERO_DESIGNS.map((design, idx) => (
+            <div
+              key={design.id}
+              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                idx === activeSlide ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              }`}
+            >
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                poster={design.posterSrc}
+                className="w-full h-full object-cover object-top filter brightness-[0.88]"
+              >
+                <source src={design.videoSrc} type="video/mp4" />
+              </video>
+            </div>
+          ))}
+
+          {/* Deep Chiaroscuro Atmospheric Vignette */}
+          <div className="absolute inset-0 z-10 bg-gradient-to-t from-black via-black/55 via-45% to-black/20 pointer-events-none" />
+          <div className="absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-black/80 to-transparent z-10 pointer-events-none" />
         </div>
 
-        {/* Compact Hero Headline & Quick CTAs */}
-        <div className="relative z-10 space-y-3 pb-3">
-          <div className="inline-flex items-center px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-            <span>12 Place Vendôme • Paris</span>
+        {/* TOP: Segmented Story Progress Bars (5 Design Stages) */}
+        <div className="relative z-20 pt-2 px-1">
+          <div className="flex items-center gap-1.5 w-full">
+            {HERO_DESIGNS.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setActiveSlide(idx)}
+                className="flex-1 h-1 rounded-full bg-white/20 overflow-hidden cursor-pointer"
+                aria-label={`Jump to design ${idx + 1}`}
+              >
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    idx === activeSlide
+                      ? "bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)] w-full"
+                      : idx < activeSlide
+                      ? "bg-white/80 w-full"
+                      : "w-0"
+                  }`}
+                />
+              </button>
+            ))}
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl text-white font-light tracking-tight leading-tight">
-            High Jewellery
-            <br />
-            <span className="italic silver-gradient-text">In Living Motion.</span>
-          </h1>
+          {/* Telemetry pill */}
+          <div className="flex items-center justify-between mt-2.5 text-[9px] font-mono uppercase tracking-[0.22em] text-[#BFC3C8]">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+              <span>Design 0{activeSlide + 1} of 0{HERO_DESIGNS.length}</span>
+            </span>
+            <span className="text-white/60">Place Vendôme • Paris</span>
+          </div>
+        </div>
 
-          <p className="text-xs text-white/70 font-sans max-w-xs line-clamp-2">
-            Rare diamonds and unheated Colombian emeralds sculpted at the pinnacle of French Haute Joaillerie.
-          </p>
+        {/* SIDE THUMB CHEVRONS FOR INSTANT ONE-HAND DESIGN SWITCHING */}
+        <button
+          onClick={prevSlide}
+          aria-label="Previous Design"
+          className="absolute left-2.5 top-[45%] -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center text-white/80 active:scale-90 transition-transform shadow-lg cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
 
-          <div className="flex items-center gap-3 pt-2">
+        <button
+          onClick={nextSlide}
+          aria-label="Next Design"
+          className="absolute right-2.5 top-[45%] -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white/80 active:scale-90 transition-transform shadow-lg cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+
+        {/* BOTTOM: Horizontal Scrolling Design Chips + Creation Editorial + CTAs */}
+        <div className="relative z-20 space-y-3 pt-4">
+          {/* 1. Horizontal Scrolling Design Selector Chips ("dusra design scroll hota rah") */}
+          <div
+            ref={chipsScrollRef}
+            className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none px-0.5"
+          >
+            {HERO_DESIGNS.map((design, idx) => (
+              <button
+                key={design.id}
+                onClick={() => setActiveSlide(idx)}
+                className={`px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-wider whitespace-nowrap transition-all duration-300 cursor-pointer border ${
+                  idx === activeSlide
+                    ? "bg-white text-black font-bold border-white shadow-[0_0_15px_rgba(255,255,255,0.4)] scale-105"
+                    : "bg-black/60 backdrop-blur-md border-white/20 text-white/75 hover:text-white hover:border-white/40"
+                }`}
+              >
+                {design.chipLabel}
+              </button>
+            ))}
+          </div>
+
+          {/* 2. Active Creation Editorial Details */}
+          <div className="space-y-1 animate-in fade-in duration-300">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[9px] uppercase tracking-[0.2em] text-[#BFC3C8] font-mono">
+              <Sparkles className="w-2.5 h-2.5 text-white" />
+              <span>{currentDesign.gemstoneTag}</span>
+            </div>
+
+            <h1 className="font-serif text-2xl sm:text-3xl text-white font-light tracking-tight leading-tight">
+              {currentDesign.title}
+            </h1>
+
+            <p className="text-[11px] text-white/70 font-sans line-clamp-1 leading-snug">
+              {currentDesign.tagline}
+            </p>
+
+            <div className="flex items-baseline gap-2 pt-0.5">
+              <span className="font-sans font-bold text-base text-white">
+                {formatPrice(currentDesign.product.price)}
+              </span>
+              <span className="text-[10px] text-emerald-400 font-mono">
+                Armored Delivery Included
+              </span>
+            </div>
+          </div>
+
+          {/* 3. Primary & Secondary Touch Action Buttons */}
+          <div className="flex items-center gap-2.5 pt-1">
+            <Link
+              href={`/product/${currentDesign.product.slug}`}
+              className="flex-1 py-3 px-4 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-[0.16em] text-center shadow-[0_0_20px_rgba(255,255,255,0.35)] active:scale-95 transition-transform flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Acquire Creation</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+
             <Link
               href="/shop"
-              className="flex-1 py-3 px-5 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-[0.16em] text-center shadow-lg active:scale-95 transition-transform"
+              className="py-3 px-4 rounded-full bg-black/60 backdrop-blur-md border border-white/25 hover:border-white text-white font-medium text-xs uppercase tracking-[0.16em] text-center active:scale-95 transition-transform cursor-pointer"
             >
-              Shop All ({PRODUCTS.length})
-            </Link>
-            <Link
-              href="/shop?category=rings"
-              className="py-3 px-5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white font-medium text-xs uppercase tracking-[0.16em] text-center active:scale-95 transition-transform"
-            >
-              Solitaires
+              All ({PRODUCTS.length})
             </Link>
           </div>
         </div>
