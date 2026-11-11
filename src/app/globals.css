@@ -144,3 +144,64 @@ body {
 .silver-metallic-glow {
   box-shadow: 0 0 20px rgba(191, 195, 200, 0.15);
 }
+
+/* Pedestal 3D Floating Levitation Animations */
+@keyframes pedestalFloat1 {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pedestalFloat2 {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes pedestalFloat3 {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes diamondSheen {
+  0% {
+    transform: translateX(-150%) rotate(35deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(250%) rotate(35deg);
+    opacity: 0;
+  }
+}
+
+.pedestal-float-1 {
+  animation: pedestalFloat1 6s ease-in-out infinite;
+}
+
+.pedestal-float-2 {
+  animation: pedestalFloat2 5s ease-in-out infinite;
+}
+
+.pedestal-float-3 {
+  animation: pedestalFloat3 7s ease-in-out infinite;
+}
+
+.animate-shimmer-sheen {
+  animation: diamondSheen 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
