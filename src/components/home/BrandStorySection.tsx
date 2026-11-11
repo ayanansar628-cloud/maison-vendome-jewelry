@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Sparkles, ArrowRight, Play, Award, Gem, ShieldCheck, Clock } from "lucide-react";
 import { LuxuryVideo } from "@/components/ui/LuxuryVideo";
+import { VIDEO_CONFIG } from "@/config/videos";
 import { CRAFT_STAGES, BRAND_STATS } from "@/data/brandStory";
 
 export function BrandStorySection() {
@@ -13,10 +14,10 @@ export function BrandStorySection() {
   const stage = CRAFT_STAGES[activeStage];
 
   return (
-    <section className="relative w-full py-28 md:py-40 bg-[#070709] text-white overflow-hidden">
+    <section className="relative w-full py-16 md:py-24 bg-[#070709] text-white overflow-hidden border-t border-white/10">
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         {/* Brand Headline */}
-        <div className="max-w-3xl mb-16">
+        <div className="max-w-3xl mb-12">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-[#BFA77A] mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Savoir-Faire • Place Vendôme</span>
@@ -28,7 +29,7 @@ export function BrandStorySection() {
               A LEGACY OF ELEGANCE.
             </span>
           </h2>
-          <p className="mt-6 text-sm sm:text-base text-white/70 font-sans leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-white/70 font-sans leading-relaxed">
             Since 1894, Maison Vendôme has preserved the sacred heritage of French
             Haute Joaillerie. Each jewel is an alchemy of patience, sculptural
             precision, and centuries of handcrafting where gemstones are given
@@ -37,10 +38,10 @@ export function BrandStorySection() {
         </div>
 
         {/* Cinematic Craftsmanship Video Feature */}
-        <div className="relative w-full aspect-16/9 rounded-3xl overflow-hidden border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] mb-20">
+        <div className="relative w-full aspect-16/9 rounded-3xl overflow-hidden border border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] mb-14">
           <LuxuryVideo
-            desktopSrc="/videos/craftsmanship-atelier.mp4"
-            poster="/videos/posters/craftsmanship-poster.jpg"
+            desktopSrc={VIDEO_CONFIG.collection.src}
+            poster={VIDEO_CONFIG.collection.poster}
             alt="Atelier Craftsmanship Film"
             showControls={true}
             overlayOpacity={0.4}
@@ -138,3 +139,4 @@ export function BrandStorySection() {
     </section>
   );
 }
+

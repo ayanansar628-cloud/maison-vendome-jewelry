@@ -67,3 +67,4 @@ export const BRAND_STATS = [
   { value: "Type IIa", label: "Rarest Diamond Quality", subtext: "Less than 1.5% of earth's diamonds qualify" },
   { value: "Bespoke", label: "Private Joaillier Salon", subtext: "One-of-one commissions by appointment" },
 ];
+

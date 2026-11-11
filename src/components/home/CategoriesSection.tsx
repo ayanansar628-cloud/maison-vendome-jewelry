@@ -8,10 +8,10 @@ import { CATEGORIES } from "@/data/categories";
 
 export function CategoriesSection() {
   return (
-    <section className="relative w-full py-28 md:py-36 bg-[#050505] text-white">
+    <section className="relative w-full py-16 md:py-24 bg-[#050505] text-white border-t border-white/10">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-16 gap-6">
+        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-6">
           <div>
             <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFA77A] mb-3">
               <Sparkles className="w-3.5 h-3.5" />
@@ -106,3 +106,4 @@ export function CategoriesSection() {
     </section>
   );
 }
+

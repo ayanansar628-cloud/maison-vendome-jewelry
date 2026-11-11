@@ -19,7 +19,7 @@ export function SignatureShowcase() {
   const earringsPiece = PRODUCTS[5];// Imperial Chandelier Earrings
 
   return (
-    <section className="relative w-full py-28 md:py-40 bg-[#09090c] text-white overflow-hidden">
+    <section className="relative w-full py-16 md:py-24 bg-[#09090c] text-white overflow-hidden border-t border-white/10">
       {/* Background Subtle Watermark */}
       <div className="absolute top-12 right-0 font-display text-[140px] md:text-[220px] text-white/[0.02] tracking-[0.2em] pointer-events-none select-none">
         VENDÔME
@@ -27,7 +27,7 @@ export function SignatureShowcase() {
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         {/* Editorial Top Bar */}
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between border-b border-white/10 pb-8 mb-16 gap-6">
+        <div className="flex flex-col md:flex-row items-start md:items-end justify-between border-b border-white/10 pb-6 mb-10 gap-6">
           <div>
             <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-[#BFA77A] mb-2">
               <Sparkles className="w-3.5 h-3.5" />
@@ -229,3 +229,4 @@ export function SignatureShowcase() {
     </section>
   );
 }
+

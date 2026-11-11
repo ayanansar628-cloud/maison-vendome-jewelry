@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight, ChevronDown } from "lucide-react";
 import { LuxuryVideo } from "@/components/ui/LuxuryVideo";
+import { VIDEO_CONFIG } from "@/config/videos";
 
 export function HeroSection() {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -13,26 +14,26 @@ export function HeroSection() {
   }, []);
 
   const scrollToContent = () => {
-    const target = document.getElementById("scroll-story");
+    const target = document.getElementById("macro-experience");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   return (
-    <section className="relative w-full h-screen min-h-[700px] flex items-center justify-center overflow-hidden bg-[#050505]">
+    <section className="relative w-full h-screen min-h-[640px] flex items-center justify-center overflow-hidden bg-[#050505]">
       {/* Full-Screen Video Background with Poster & Responsive Sources */}
       <div className="absolute inset-0 z-0">
         <LuxuryVideo
-          desktopSrc="/videos/hero-campaign.mp4"
-          webmSrc="/videos/hero-campaign.webm"
-          mobileSrc="/videos/hero-campaign-mobile.mp4"
-          poster="/videos/posters/hero-poster.jpg"
-          mobilePoster="/videos/posters/hero-poster-mobile.jpg"
+          desktopSrc={VIDEO_CONFIG.hero.src}
+          webmSrc={VIDEO_CONFIG.hero.webmSrc}
+          mobileSrc={VIDEO_CONFIG.hero.mobileSrc}
+          poster={VIDEO_CONFIG.hero.poster}
+          mobilePoster={VIDEO_CONFIG.hero.mobilePoster}
           alt="Maison Vendôme Haute Joaillerie Campaign"
           showControls={true}
           priority={true}
-          overlayOpacity={0.5}
+          overlayOpacity={0.45}
         />
       </div>
 

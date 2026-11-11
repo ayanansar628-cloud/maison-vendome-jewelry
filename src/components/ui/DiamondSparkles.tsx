@@ -113,3 +113,4 @@ export function DiamondSparkles({ density = 35 }: { density?: number }) {
     />
   );
 }
+

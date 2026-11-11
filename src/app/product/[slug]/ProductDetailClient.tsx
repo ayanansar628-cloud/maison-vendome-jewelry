@@ -425,3 +425,4 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     </main>
   );
 }
+

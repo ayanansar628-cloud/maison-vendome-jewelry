@@ -1,7 +1,8 @@
 import { Header } from "@/components/navigation/Header";
 import { HeroSection } from "@/components/home/HeroSection";
-import { ScrollStorytelling } from "@/components/home/ScrollStorytelling";
+import { JewelleryMacroSection } from "@/components/home/JewelleryMacroSection";
 import { Layered3DShowcase } from "@/components/home/Layered3DShowcase";
+import { LifestyleModelSection } from "@/components/home/LifestyleModelSection";
 import { CategoriesSection } from "@/components/home/CategoriesSection";
 import { SignatureShowcase } from "@/components/home/SignatureShowcase";
 import { CuratedProductGrid } from "@/components/home/CuratedProductGrid";
@@ -16,8 +17,11 @@ export default function HomePage() {
       <DiamondSparkles density={30} />
       <Header />
       <HeroSection />
-      <ScrollStorytelling />
+      <div id="macro-experience">
+        <JewelleryMacroSection />
+      </div>
       <Layered3DShowcase />
+      <LifestyleModelSection />
       <CategoriesSection />
       <SignatureShowcase />
       <CuratedProductGrid />
