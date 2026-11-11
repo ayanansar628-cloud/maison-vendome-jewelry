@@ -29,7 +29,33 @@ import { Customer, CustomerAddress } from "@/lib/db";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, clearCart, isGiftWrapped, giftMessage } = useCart();
+  const {
+    items,
+    subtotal,
+    discount,
+    total,
+    promoCode,
+    applyPromoCode,
+    removePromoCode,
+    clearCart,
+    isGiftWrapped,
+    giftMessage,
+  } = useCart();
+  const [checkoutPromoInput, setCheckoutPromoInput] = useState("");
+  const [checkoutPromoFeedback, setCheckoutPromoFeedback] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
+
+  const handleApplyCheckoutPromo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!checkoutPromoInput.trim() || isApplyingPromo) return;
+    setIsApplyingPromo(true);
+    const res = await applyPromoCode(checkoutPromoInput);
+    setCheckoutPromoFeedback(res);
+    setIsApplyingPromo(false);
+  };
   const { formatPrice } = useCurrency();
 
   // Authentication & Profile auto-population
@@ -257,6 +283,7 @@ export default function CheckoutPage() {
         pinCode: formData.pinCode.replace(/\D/g, ""),
         giftWrap: isGiftWrapped,
         giftMessage: giftMessage,
+        promoCode: promoCode || undefined,
       };
 
       const res = await fetch("/api/orders", {
@@ -736,12 +763,65 @@ export default function CheckoutPage() {
                   ))}
                 </div>
 
+                {/* Privilege / Promo Code on Checkout */}
+                <div className="pt-4 border-t border-white/10 space-y-2">
+                  {promoCode ? (
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
+                      <span className="text-emerald-300 font-mono">
+                        Privilege <strong className="uppercase">{promoCode}</strong> active
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removePromoCode();
+                          setCheckoutPromoFeedback(null);
+                        }}
+                        className="text-[11px] text-white/60 hover:text-white underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleApplyCheckoutPromo} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={checkoutPromoInput}
+                        onChange={(e) => setCheckoutPromoInput(e.target.value)}
+                        placeholder="VIP Privilege Code (e.g. VENDOMEVIP)"
+                        className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#BFC3C8] focus:outline-none uppercase font-mono"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isApplyingPromo}
+                        className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-50 border border-white/15 text-[11px] text-white uppercase tracking-wider font-semibold transition-colors cursor-pointer"
+                      >
+                        {isApplyingPromo ? "..." : "Apply"}
+                      </button>
+                    </form>
+                  )}
+                  {checkoutPromoFeedback && (
+                    <p
+                      className={`text-[10px] ${
+                        checkoutPromoFeedback.success ? "text-emerald-400" : "text-rose-400"
+                      }`}
+                    >
+                      {checkoutPromoFeedback.message}
+                    </p>
+                  )}
+                </div>
+
                 {/* Pricing Breakdown */}
                 <div className="space-y-2 pt-4 border-t border-white/10 text-xs">
                   <div className="flex justify-between text-white/60">
                     <span>Subtotal</span>
                     <span className="font-mono text-white">{formatPrice(subtotal)}</span>
                   </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-emerald-400">
+                      <span>Privilege Discount ({promoCode})</span>
+                      <span className="font-mono">-{formatPrice(discount)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-white/60">
                     <span>White-Glove Armored Transit</span>
                     <span className="font-mono text-emerald-400">Complimentary (₹0)</span>
@@ -753,7 +833,7 @@ export default function CheckoutPage() {
 
                   <div className="pt-3 border-t border-white/10 flex items-baseline justify-between text-base font-bold text-white">
                     <span>Total Order Value</span>
-                    <span className="font-mono text-lg text-white">{formatPrice(subtotal)}</span>
+                    <span className="font-mono text-lg text-white">{formatPrice(total)}</span>
                   </div>
                   <p className="text-[10px] text-white/40 font-mono text-right">
                     Payable via Cash on Delivery

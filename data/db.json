@@ -14,7 +14,7 @@
     },
     {
       "id": "cust_admin_master",
-      "fullName": "Maison Vendôme Curator",
+      "fullName": "Maison Vend\u00f4me Curator",
       "email": "admin@maisonvendome.com",
       "mobile": "9999999999",
       "passwordHash": "228148c356f80b20cc8039f04f9fec4dc66d9e244360136bd2f5bd4507876904437acd829126bb9c36c688ebfb2a783d3ca42b36bf282a4678ae59294d52f08f",
@@ -22,7 +22,8 @@
       "role": "admin",
       "status": "active",
       "createdAt": "2026-01-01T00:00:00.000Z",
-      "updatedAt": "2026-11-11T13:44:53.051Z"
+      "updatedAt": "2026-11-11T16:37:33.914Z",
+      "lastLoginAt": "2026-11-11T16:37:33.914Z"
     },
     {
       "id": "cust_1794404693106_gg96jv",
@@ -238,7 +239,7 @@
         {
           "productId": "ring-etoile-solitaire",
           "slug": "etoile-solitaire-diamond-ring",
-          "name": "L'Étoile Solitaire 5.20ct Diamond Ring",
+          "name": "L'\u00c9toile Solitaire 5.20ct Diamond Ring",
           "image": "/images/products/ring-001-front.jpg",
           "price": 78000,
           "quantity": 1,
@@ -281,7 +282,7 @@
         {
           "productId": "ring-etoile-solitaire",
           "slug": "etoile-solitaire-diamond-ring",
-          "name": "L'Étoile Solitaire 5.20ct Diamond Ring",
+          "name": "L'\u00c9toile Solitaire 5.20ct Diamond Ring",
           "image": "/images/products/ring-001-front.jpg",
           "price": 78000,
           "quantity": 1,
@@ -327,7 +328,7 @@
           "status": "SHIPPED",
           "timestamp": "2026-11-11T13:46:02.885Z",
           "note": "Sealed in armored transit pouch with GIA certificates. Dispatched via White Glove Armored Courier.",
-          "updatedBy": "Maison Vendôme Curator"
+          "updatedBy": "Maison Vend\u00f4me Curator"
         }
       ],
       "id": "MV-20261111-3634",
@@ -343,7 +344,7 @@
         {
           "productId": "ring-etoile-solitaire",
           "slug": "etoile-solitaire-diamond-ring",
-          "name": "L'Étoile Solitaire 5.20ct Diamond Ring",
+          "name": "L'\u00c9toile Solitaire 5.20ct Diamond Ring",
           "image": "/images/products/ring-001-front.jpg",
           "price": 78000,
           "quantity": 1,
@@ -400,7 +401,7 @@
         {
           "productId": "prod-riviere",
           "slug": "vendome-royal-diamond-riviere",
-          "name": "The Vendôme Royal Rivière Necklace",
+          "name": "The Vend\u00f4me Royal Rivi\u00e8re Necklace",
           "image": "/images/products/necklace-solitaire-1.jpg",
           "price": 94000,
           "quantity": 1,
@@ -429,12 +430,12 @@
         {
           "status": "ORDER PLACED",
           "timestamp": "2026-11-04T10:00:00.000Z",
-          "note": "Order placed via Cash on Delivery. Order allocated to Place Vendôme Atelier."
+          "note": "Order placed via Cash on Delivery. Order allocated to Place Vend\u00f4me Atelier."
         },
         {
           "status": "CONFIRMED",
           "timestamp": "2026-11-04T11:30:00.000Z",
-          "note": "Maison Vendôme Client Concierge confirmed the bespoke order."
+          "note": "Maison Vend\u00f4me Client Concierge confirmed the bespoke order."
         },
         {
           "status": "PROCESSING",
@@ -444,6 +445,212 @@
       ],
       "createdAt": "2026-11-04T10:00:00.000Z",
       "updatedAt": "2026-11-05T09:00:00.000Z"
+    }
+  ],
+  "discounts": [
+    {
+      "id": "disc_vendome_vip",
+      "code": "VENDOMEVIP",
+      "title": "VIP Private Salon Privilege",
+      "description": "10% Maison honorarium across all Haute Joaillerie collections.",
+      "type": "percentage",
+      "value": 10,
+      "minOrderValue": 0,
+      "maxDiscountCap": null,
+      "appliesTo": "all",
+      "usageLimit": null,
+      "usedCount": 0,
+      "expiresAt": null,
+      "isActive": true,
+      "createdAt": "2026-11-01T00:00:00.000Z",
+      "updatedAt": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "id": "disc_etoile_10",
+      "code": "ETOILE10",
+      "title": "Solitaire & \u00c9toile 10% Honorarium",
+      "description": "10% welcome privilege on any signature timepiece or jewel.",
+      "type": "percentage",
+      "value": 10,
+      "minOrderValue": 0,
+      "maxDiscountCap": null,
+      "appliesTo": "all",
+      "usageLimit": 500,
+      "usedCount": 1,
+      "expiresAt": null,
+      "isActive": true,
+      "createdAt": "2026-11-01T00:00:00.000Z",
+      "updatedAt": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "id": "disc_haute_15",
+      "code": "HAUTEJOAILLERIE",
+      "title": "Haute Joaillerie Collector 15% Off",
+      "description": "Exclusive 15% patron reduction on acquisitions above $25,000.",
+      "type": "percentage",
+      "value": 15,
+      "minOrderValue": 25000,
+      "maxDiscountCap": null,
+      "appliesTo": "all",
+      "usageLimit": 100,
+      "usedCount": 0,
+      "expiresAt": null,
+      "isActive": true,
+      "createdAt": "2026-11-01T00:00:00.000Z",
+      "updatedAt": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "id": "disc_bridal_5000",
+      "code": "BRIDAL5000",
+      "title": "Royal Bridal Commission Credit",
+      "description": "$5,000 direct reduction on Bridal Parures & Tiara pieces.",
+      "type": "fixed",
+      "value": 5000,
+      "minOrderValue": 30000,
+      "maxDiscountCap": null,
+      "appliesTo": "bridal",
+      "usageLimit": 50,
+      "usedCount": 0,
+      "expiresAt": null,
+      "isActive": true,
+      "createdAt": "2026-11-01T00:00:00.000Z",
+      "updatedAt": "2026-11-01T00:00:00.000Z"
+    }
+  ],
+  "productOverrides": {},
+  "conciergeRequests": [
+    {
+      "id": "conc_seed_1",
+      "name": "Maharani Gayatri Singhania",
+      "email": "gayatri.singhania@palace.in",
+      "phone": "9811044556",
+      "city": "Mumbai / Delhi Private Suite",
+      "interest": "The Royal Bridal Parure & Bespoke Tiara",
+      "preferredDate": "2026-11-24",
+      "notes": "Requested private viewing with GIA gemologist in South Mumbai.",
+      "status": "SCHEDULED",
+      "createdAt": "2026-11-08T12:15:00.000Z",
+      "updatedAt": "2026-11-09T09:30:00.000Z"
+    },
+    {
+      "id": "conc_seed_2",
+      "name": "Vikramaditya Mehta",
+      "email": "v.mehta@mehtacapital.com",
+      "phone": "9820155667",
+      "city": "Paris - 12 Place Vend\u00f4me",
+      "interest": "Unheated Colombian Emerald Acquisition",
+      "preferredDate": "2026-11-28",
+      "notes": "Inquiring on custom 18K yellow gold claw mounting.",
+      "status": "NEW",
+      "createdAt": "2026-11-10T16:40:00.000Z",
+      "updatedAt": "2026-11-10T16:40:00.000Z"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev-1",
+      "author": "\u00c9l\u00e9onore de Montmirail",
+      "location": "Paris, France",
+      "verified": true,
+      "rating": 5,
+      "date": "February 14, 2026",
+      "title": "An Incomparable Masterpiece of French Goldsmithing",
+      "comment": "Commissioned for our 20th anniversary gala at the Palais Garnier. The fire of the center stone under chandelier light is breathtaking. The platinum setting possesses a delicate weight that contours flawlessly to the collarbone. Truly deserving of the Place Vend\u00f4me heritage.",
+      "productName": "Vend\u00f4me Rivi\u00e8re Diamond Necklace",
+      "productSlug": "vendome-riviere-diamond-necklace",
+      "image": "/images/products/necklace-1.jpg",
+      "helpfulCount": 42,
+      "status": "approved"
+    },
+    {
+      "id": "rev-2",
+      "author": "Lord Julian Sterling",
+      "location": "Mayfair, London",
+      "verified": true,
+      "rating": 5,
+      "date": "January 28, 2026",
+      "title": "The Muzo Green is Hypnotic and Truly Unmatched",
+      "comment": "Acquiring high jewellery online requires immense trust. Maison Vend\u00f4me exceeded every expectation. The hand-delivery by armed courier in a custom leather case, accompanied by full GIA and Swiss Gemmological Institute dossiers, was impeccable.",
+      "productName": "Imperial Emerald Royal Sautoir",
+      "productSlug": "imperial-emerald-royal-sautoir",
+      "image": "/images/products/necklace-2.jpg",
+      "helpfulCount": 38,
+      "status": "approved"
+    },
+    {
+      "id": "rev-3",
+      "author": "Aria Chen",
+      "location": "Geneva, Switzerland",
+      "verified": true,
+      "rating": 5,
+      "date": "January 12, 2026",
+      "title": "The Ultimate Engagement Solitaire",
+      "comment": "The cathedral claw mount elevates the diamond in such a way that it captures light from all 360 degrees. Everyone at our engagement dinner could not stop staring at the refraction. The micro-pav\u00e9 band is silky smooth.",
+      "productName": "Elysian Diamond Solitaire Ring",
+      "productSlug": "elysian-diamond-solitaire-ring",
+      "image": "/images/products/ring-1.jpg",
+      "helpfulCount": 29,
+      "status": "approved"
+    },
+    {
+      "id": "rev-4",
+      "author": "Maximilian von Bern",
+      "location": "Zurich, Switzerland",
+      "verified": true,
+      "rating": 5,
+      "date": "December 22, 2025",
+      "title": "Articulated Elegance of the Highest Order",
+      "comment": "The engineering of the concealed clasp is genius. It sits completely flush without catching fine cashmere or silk. The D-Flawless diamonds remain in absolute alignment during movement.",
+      "productName": "Sovereign Diamond Tennis Bracelet",
+      "productSlug": "sovereign-diamond-tennis-bracelet",
+      "image": "/images/products/bracelet-1.jpg",
+      "helpfulCount": 19,
+      "status": "approved"
+    },
+    {
+      "id": "rev-5",
+      "author": "Countess Sofia Romanova",
+      "location": "Vienna, Austria",
+      "verified": true,
+      "rating": 5,
+      "date": "November 30, 2025",
+      "title": "Luminous Cascades of Liquid Diamond",
+      "comment": "Worn for the Vienna Philharmonic Ball. The articulation between each pear-cut drop allows them to dance with the slightest head movement. The earlobes felt zero strain despite the impressive carat weight.",
+      "productName": "Celestial Chandelier Diamond Earrings",
+      "productSlug": "celestial-chandelier-diamond-earrings",
+      "image": "/images/products/earrings-1.jpg",
+      "helpfulCount": 24,
+      "status": "approved"
+    },
+    {
+      "id": "rev-6",
+      "author": "Dr. Marcus Vance",
+      "location": "New York, USA",
+      "verified": true,
+      "rating": 4,
+      "date": "November 14, 2025",
+      "title": "Remarkable Gemstone Quality, Bespoke Sizing Took Patience",
+      "comment": "The unheated Ceylon sapphire has an ethereal velvety blue saturation that pictures cannot fully convey. Custom sizing to my wife's exact knuckle size added 10 days to courier dispatch, but the concierge kept me informed daily.",
+      "productName": "Sovereign Ceylon Sapphire Ring",
+      "productSlug": "sovereign-ceylon-sapphire-ring",
+      "image": "/images/products/ring-2.jpg",
+      "helpfulCount": 15,
+      "status": "approved"
+    },
+    {
+      "id": "rev-7",
+      "author": "Lady Vivienne Campbell",
+      "location": "Edinburgh, Scotland",
+      "verified": true,
+      "rating": 5,
+      "date": "October 19, 2025",
+      "title": "A Sculptural Heirloom for Generations",
+      "comment": "The 18K yellow gold feels like warm silk on the wrist. The hand-set pav\u00e9 border provides a quiet sparkle that is opulent yet tasteful for daily wear. Outstanding craftsmanship.",
+      "productName": "Aura Diamond Pav\u00e9 Gold Bangle",
+      "productSlug": "aura-diamond-pave-gold-bangle",
+      "image": "/images/products/bangle-1.jpg",
+      "helpfulCount": 12,
+      "status": "approved"
     }
   ]
 }

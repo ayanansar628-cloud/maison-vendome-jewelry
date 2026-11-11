@@ -98,7 +98,7 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="w-full lg:w-auto min-w-[320px] sm:min-w-[420px]">
+          <div className="w-full lg:w-auto sm:min-w-[420px]">
             {isSubscribed ? (
               <div className="flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-[#BFC3C8]/15 border border-[#BFC3C8] text-xs text-[#E8E8E8]">
                 <Check className="w-4 h-4 text-[#BFC3C8]" />
@@ -413,7 +413,16 @@ export function Footer() {
 
         {/* Bottom Bar: Copyright & Payment Security */}
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/40">
-          <p>© 1894–2026 Maison Vendôme Haute Joaillerie Paris. All Rights Reserved.</p>
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <p>© 1894–2026 Maison Vendôme Haute Joaillerie Paris. All Rights Reserved.</p>
+            <span className="hidden md:inline text-white/20">•</span>
+            <Link
+              href="/admin"
+              className="text-[11px] font-mono text-white/45 hover:text-white transition-colors"
+            >
+              Admin Vault
+            </Link>
+          </div>
 
           <div className="flex items-center gap-6">
             <span className="text-[11px] uppercase tracking-wider text-white/60">

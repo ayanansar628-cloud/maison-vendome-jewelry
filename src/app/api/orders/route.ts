@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
-import { PRODUCTS } from "@/data/products";
 import {
+  getEffectiveCatalogProducts,
+  validateDiscountCode,
+  incrementDiscountUsage,
+  upsertProductOverride,
   findCustomerByEmail,
   createCustomer,
   verifyPassword,
@@ -30,6 +33,7 @@ export async function POST(request: Request) {
       pinCode,
       giftWrap = true,
       giftMessage = "",
+      promoCode = "",
     } = body;
 
     // 1. Validate Items & Cart Presence
@@ -45,8 +49,11 @@ export async function POST(request: Request) {
     const validatedItems: OrderItem[] = [];
     let serverSubtotal = 0;
 
+    const effectiveCatalog = getEffectiveCatalogProducts();
+    const stockUpdates: Array<{ productId: string; nextStock: number }> = [];
+
     for (const item of items) {
-      const canonicalProduct = PRODUCTS.find(
+      const canonicalProduct = effectiveCatalog.find(
         (p) => p.id === item.productId || p.slug === item.slug
       );
 
@@ -57,8 +64,34 @@ export async function POST(request: Request) {
         );
       }
 
+      if (!canonicalProduct.inStock) {
+        return NextResponse.json(
+          { error: `"${canonicalProduct.name}" is currently out of stock in the vault.` },
+          { status: 400 }
+        );
+      }
+
       const qty = Math.max(1, Math.min(20, Math.floor(Number(item.quantity) || 1)));
-      const verifiedPrice = canonicalProduct.price; // Strict server-side price
+      if (
+        typeof canonicalProduct.stockCount === "number" &&
+        qty > canonicalProduct.stockCount
+      ) {
+        return NextResponse.json(
+          {
+            error: `Only ${canonicalProduct.stockCount} piece(s) of "${canonicalProduct.name}" remain available.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      if (typeof canonicalProduct.stockCount === "number") {
+        stockUpdates.push({
+          productId: canonicalProduct.id,
+          nextStock: Math.max(0, canonicalProduct.stockCount - qty),
+        });
+      }
+
+      const verifiedPrice = canonicalProduct.price; // Strict server-side price (including admin overrides)
       const itemSubtotal = verifiedPrice * qty;
 
       validatedItems.push({
@@ -76,7 +109,33 @@ export async function POST(request: Request) {
       serverSubtotal += itemSubtotal;
     }
 
-    const serverTotal = serverSubtotal; // Complimentary armored courier & insurance
+    let serverDiscount = 0;
+    let appliedPromoCode: string | undefined = undefined;
+
+    if (typeof promoCode === "string" && promoCode.trim()) {
+      const promoCheck = validateDiscountCode({
+        code: promoCode,
+        items: validatedItems.map((vi) => ({
+          productId: vi.productId,
+          slug: vi.slug,
+          category: effectiveCatalog.find((ep) => ep.id === vi.productId)?.category,
+          subtotal: vi.subtotal,
+        })),
+        subtotal: serverSubtotal,
+      });
+
+      if (!promoCheck.valid) {
+        return NextResponse.json(
+          { error: promoCheck.message || "Invalid privilege code." },
+          { status: 400 }
+        );
+      }
+
+      serverDiscount = promoCheck.discountAmount;
+      appliedPromoCode = promoCheck.coupon?.code;
+    }
+
+    const serverTotal = Math.max(0, serverSubtotal - serverDiscount); // Complimentary armored courier & insurance
 
     // 3. VALIDATE CUSTOMER DETAILS
     if (!fullName || typeof fullName !== "string" || fullName.trim().length < 2) {
@@ -224,6 +283,8 @@ export async function POST(request: Request) {
       customerMobile: mobileDigits,
       items: validatedItems,
       subtotal: serverSubtotal,
+      discount: serverDiscount > 0 ? serverDiscount : undefined,
+      promoCode: appliedPromoCode,
       shipping: 0,
       giftWrap: Boolean(giftWrap),
       giftMessage: giftMessage ? giftMessage.trim() : undefined,
@@ -247,6 +308,17 @@ export async function POST(request: Request) {
         },
       ],
     });
+
+    if (appliedPromoCode) {
+      await incrementDiscountUsage(appliedPromoCode).catch(console.error);
+    }
+
+    for (const su of stockUpdates) {
+      await upsertProductOverride(su.productId, {
+        stockCount: su.nextStock,
+        inStock: su.nextStock > 0,
+      }).catch(console.error);
+    }
 
     // 8. DISPATCH ORDER CONFIRMATION EMAIL
     sendEmailNotification({

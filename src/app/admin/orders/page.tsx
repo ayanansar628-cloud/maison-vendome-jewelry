@@ -23,6 +23,7 @@ import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Order, OrderStatus, PaymentStatus } from "@/lib/db";
+import { AdminLoginCard, AdminProfile } from "@/components/admin/AdminLoginCard";
 
 const ALL_STATUSES: OrderStatus[] = [
   "ORDER PLACED",
@@ -36,6 +37,8 @@ const ALL_STATUSES: OrderStatus[] = [
 
 export default function AdminOrdersPage() {
   const { formatPrice } = useCurrency();
+  const [authChecking, setAuthChecking] = useState(true);
+  const [admin, setAdmin] = useState<AdminProfile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -50,8 +53,9 @@ export default function AdminOrdersPage() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState("");
 
-  const fetchOrders = async () => {
-    setIsLoading(true);
+  const fetchOrders = async (showSpinner = true) => {
+    await Promise.resolve();
+    if (showSpinner) setIsLoading(true);
     try {
       const queryParams = new URLSearchParams();
       if (searchQuery.trim()) queryParams.set("q", searchQuery.trim());
@@ -59,6 +63,10 @@ export default function AdminOrdersPage() {
 
       const res = await fetch(`/api/admin/orders?${queryParams.toString()}`);
       const data = await res.json();
+      if (res.status === 403 || res.status === 401) {
+        setAdmin(null);
+        return;
+      }
       if (res.ok && data.orders) {
         setOrders(data.orders);
       }
@@ -70,12 +78,60 @@ export default function AdminOrdersPage() {
   };
 
   useEffect(() => {
-    fetchOrders();
-  }, [statusFilter]);
+    const checkAuth = async () => {
+      try {
+        const res = await fetch("/api/admin/auth/me");
+        const data = await res.json();
+        if (res.ok && data.authenticated && data.admin) {
+          setAdmin(data.admin);
+        } else {
+          setAdmin(null);
+        }
+      } catch {
+        setAdmin(null);
+      } finally {
+        setAuthChecking(false);
+      }
+    };
+    void checkAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!admin) return;
+    let cancelled = false;
+    const run = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+      try {
+        const queryParams = new URLSearchParams();
+        if (searchQuery.trim()) queryParams.set("q", searchQuery.trim());
+        if (statusFilter !== "ALL") queryParams.set("status", statusFilter);
+
+        const res = await fetch(`/api/admin/orders?${queryParams.toString()}`);
+        const data = await res.json();
+        if (cancelled) return;
+        if (res.status === 403 || res.status === 401) {
+          setAdmin(null);
+          return;
+        }
+        if (res.ok && data.orders) {
+          setOrders(data.orders);
+        }
+      } catch {
+        console.error("Error fetching admin orders");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [admin, statusFilter, searchQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchOrders();
+    void fetchOrders(true);
   };
 
   const openUpdateModal = (order: Order) => {
@@ -127,6 +183,18 @@ export default function AdminOrdersPage() {
     }
   };
 
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-[#000000] text-white flex items-center justify-center font-mono text-xs uppercase tracking-widest text-white/60">
+        Verifying Administrator Session...
+      </div>
+    );
+  }
+
+  if (!admin) {
+    return <AdminLoginCard onSuccess={(profile) => setAdmin(profile)} />;
+  }
+
   return (
     <main className="min-h-screen bg-[#000000] text-white">
       <Header />
@@ -148,8 +216,14 @@ export default function AdminOrdersPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <Link
+              href="/admin"
+              className="px-4 py-2 rounded-full bg-white text-black hover:bg-[#BFC3C8] text-xs font-semibold uppercase tracking-wider transition-colors"
+            >
+              ← Full Admin Panel
+            </Link>
             <button
-              onClick={fetchOrders}
+              onClick={() => void fetchOrders(true)}
               className="p-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-white transition-colors cursor-pointer"
               title="Refresh Orders"
             >

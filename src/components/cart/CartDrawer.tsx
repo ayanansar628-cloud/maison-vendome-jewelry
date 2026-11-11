@@ -43,12 +43,15 @@ export function CartDrawer() {
     null
   );
   const [isMessageOpen, setIsMessageOpen] = useState(false);
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
 
-  const handleApplyPromo = (e: React.FormEvent) => {
+  const handleApplyPromo = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!promoInput.trim()) return;
-    const res = applyPromoCode(promoInput);
+    if (!promoInput.trim() || isApplyingPromo) return;
+    setIsApplyingPromo(true);
+    const res = await applyPromoCode(promoInput);
     setPromoFeedback(res);
+    setIsApplyingPromo(false);
   };
 
   if (!isCartOpen) return null;
@@ -254,9 +257,10 @@ export function CartDrawer() {
                       />
                       <button
                         type="submit"
-                        className="px-4 py-2 rounded bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white uppercase tracking-wider font-medium transition-colors"
+                        disabled={isApplyingPromo}
+                        className="px-4 py-2 rounded bg-white/10 hover:bg-white/20 disabled:opacity-50 border border-white/15 text-xs text-white uppercase tracking-wider font-medium transition-colors"
                       >
-                        Apply
+                        {isApplyingPromo ? "..." : "Apply"}
                       </button>
                     </form>
                   )}

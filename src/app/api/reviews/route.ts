@@ -1,15 +1,19 @@
 import { NextResponse } from "next/server";
-import { INITIAL_REVIEWS, Review, getReviewsStats } from "@/data/reviews";
-
-// In-memory reviews store persisting through session
-let reviewsStore: Review[] = [...INITIAL_REVIEWS];
+import { Review, getReviewsStats } from "@/data/reviews";
+import { getAllReviews, addReviewToDb } from "@/lib/db";
 
 export async function GET() {
-  const stats = getReviewsStats(reviewsStore);
-  return NextResponse.json({
-    reviews: reviewsStore,
-    stats,
-  });
+  try {
+    const reviews = await getAllReviews();
+    const stats = getReviewsStats(reviews);
+    return NextResponse.json({
+      reviews,
+      stats,
+    });
+  } catch (error) {
+    console.error("Reviews GET error:", error);
+    return NextResponse.json({ error: "Failed to load reviews." }, { status: 500 });
+  }
 }
 
 export async function POST(request: Request) {
@@ -76,7 +80,7 @@ export async function POST(request: Request) {
       status: "pending",
     };
 
-    reviewsStore = [newReview, ...reviewsStore];
+    await addReviewToDb(newReview);
 
     return NextResponse.json({
       success: true,

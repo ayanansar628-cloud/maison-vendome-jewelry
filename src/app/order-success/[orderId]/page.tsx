@@ -191,6 +191,12 @@ function OrderSuccessContent() {
                 <span>Subtotal</span>
                 <span className="font-mono text-white">{formatPrice(order.subtotal)}</span>
               </div>
+              {order.discount && order.discount > 0 ? (
+                <div className="flex justify-between text-emerald-400">
+                  <span>Privilege Applied {order.promoCode ? `(${order.promoCode})` : ""}</span>
+                  <span className="font-mono">-{formatPrice(order.discount)}</span>
+                </div>
+              ) : null}
               <div className="flex justify-between text-white/60">
                 <span>Armored White-Glove Courier & Full Insurance</span>
                 <span className="font-mono text-emerald-400">Complimentary (₹0)</span>

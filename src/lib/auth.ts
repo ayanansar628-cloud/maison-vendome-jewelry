@@ -78,6 +78,12 @@ export async function getAuthenticatedCustomer(): Promise<Customer | null> {
   }
 }
 
+export async function getAuthenticatedAdmin(): Promise<Customer | null> {
+  const customer = await getAuthenticatedCustomer();
+  if (!customer || customer.role !== "admin") return null;
+  return customer;
+}
+
 export function attachSessionCookie(response: NextResponse, token: string): void {
   const isSecure = process.env.COOKIE_SECURE === "true";
   response.cookies.set({

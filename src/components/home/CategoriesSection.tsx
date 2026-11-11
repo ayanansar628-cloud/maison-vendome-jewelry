@@ -329,6 +329,7 @@ export function CategoriesSection() {
           <div ref={gridContainerRef} className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 md:gap-6">
             {CATEGORIES.map((category, index) => {
               const isFeatured = index === 0 || index === 5;
+              const isMobileLastFull = index === CATEGORIES.length - 1 && !isFeatured;
 
               return (
                 <Link
@@ -336,7 +337,11 @@ export function CategoriesSection() {
                   href={`/shop?category=${category.slug}`}
                   prefetch={true}
                   className={`group relative overflow-hidden rounded-xl sm:rounded-2xl bg-[#080808] border border-white/10 hover:border-[#BFC3C8]/50 transition-all duration-700 flex flex-col justify-end p-3.5 sm:p-6 md:p-8 active:scale-[0.99] ${
-                    isFeatured ? "col-span-2 lg:col-span-2 aspect-16/10" : "aspect-4/5"
+                    isFeatured
+                      ? "col-span-2 lg:col-span-2 aspect-16/10"
+                      : isMobileLastFull
+                      ? "col-span-2 lg:col-span-1 aspect-16/10 lg:aspect-4/5"
+                      : "aspect-4/5"
                   }`}
                 >
                   {/* Background Image with Slow Smooth Zoom */}

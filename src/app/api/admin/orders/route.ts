@@ -1,14 +1,33 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedCustomer } from "@/lib/auth";
-import { getAllOrders, getOrderById, updateOrderStatus, OrderStatus, PaymentStatus } from "@/lib/db";
-import { sendEmailNotification } from "@/lib/email";
+import { getAuthenticatedAdmin } from "@/lib/auth";
+import {
+  getAllOrders,
+  getOrderById,
+  updateOrderStatus,
+  OrderStatus,
+  PaymentStatus,
+} from "@/lib/db";
+
+const VALID_STATUSES: OrderStatus[] = [
+  "ORDER PLACED",
+  "CONFIRMED",
+  "PROCESSING",
+  "SHIPPED",
+  "OUT FOR DELIVERY",
+  "DELIVERED",
+  "CANCELLED",
+  "DELIVERY FAILED",
+  "RETURNED",
+];
+
+const VALID_PAYMENT_STATUSES: PaymentStatus[] = ["PENDING", "PAID", "REFUNDED"];
 
 export async function GET(request: Request) {
   try {
-    const customer = await getAuthenticatedCustomer();
-    if (!customer || customer.role !== "admin") {
+    const admin = await getAuthenticatedAdmin();
+    if (!admin) {
       return NextResponse.json(
-        { error: "Access denied. Administrator privilege required." },
+        { error: "Unauthorized. Administrator credentials required." },
         { status: 403 }
       );
     }
@@ -16,8 +35,23 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const query = searchParams.get("q")?.toLowerCase().trim();
     const status = searchParams.get("status");
+    const paymentStatus = searchParams.get("paymentStatus");
+    const customerId = searchParams.get("customerId")?.trim();
 
-    let orders = await getAllOrders();
+    const allOrders = await getAllOrders();
+    let orders = allOrders;
+
+    if (customerId) {
+      orders = orders.filter((o) => o.customerId === customerId);
+    }
+
+    if (status && status !== "ALL") {
+      orders = orders.filter((o) => o.orderStatus === status);
+    }
+
+    if (paymentStatus && paymentStatus !== "ALL") {
+      orders = orders.filter((o) => o.paymentStatus === paymentStatus);
+    }
 
     if (query) {
       orders = orders.filter(
@@ -25,78 +59,98 @@ export async function GET(request: Request) {
           o.id.toLowerCase().includes(query) ||
           o.customerName.toLowerCase().includes(query) ||
           o.customerEmail.toLowerCase().includes(query) ||
-          o.customerMobile.includes(query)
+          o.customerMobile.includes(query) ||
+          o.deliveryAddress.pinCode.includes(query) ||
+          o.deliveryAddress.district.toLowerCase().includes(query) ||
+          o.deliveryAddress.state.toLowerCase().includes(query) ||
+          (o.promoCode && o.promoCode.toLowerCase().includes(query)) ||
+          (o.trackingNumber && o.trackingNumber.toLowerCase().includes(query)) ||
+          o.items.some((item) => item.name.toLowerCase().includes(query))
       );
     }
 
-    if (status && status !== "ALL") {
-      orders = orders.filter((o) => o.orderStatus === status);
-    }
-
-    return NextResponse.json({ orders });
+    return NextResponse.json({
+      orders,
+      counts: {
+        total: allOrders.length,
+        placed: allOrders.filter((o) => o.orderStatus === "ORDER PLACED").length,
+        confirmed: allOrders.filter((o) => o.orderStatus === "CONFIRMED").length,
+        processing: allOrders.filter((o) => o.orderStatus === "PROCESSING").length,
+        shipped: allOrders.filter((o) => o.orderStatus === "SHIPPED").length,
+        outForDelivery: allOrders.filter((o) => o.orderStatus === "OUT FOR DELIVERY").length,
+        delivered: allOrders.filter((o) => o.orderStatus === "DELIVERED").length,
+        cancelled: allOrders.filter((o) => o.orderStatus === "CANCELLED").length,
+      },
+    });
   } catch (error) {
-    console.error("Admin Orders GET Error:", error);
+    console.error("Admin Fetch Orders Error:", error);
     return NextResponse.json({ error: "Failed to fetch orders." }, { status: 500 });
   }
 }
 
 export async function PATCH(request: Request) {
   try {
-    const customer = await getAuthenticatedCustomer();
-    if (!customer || customer.role !== "admin") {
+    const admin = await getAuthenticatedAdmin();
+    if (!admin) {
       return NextResponse.json(
-        { error: "Access denied. Administrator privilege required." },
+        { error: "Unauthorized. Administrator credentials required." },
         { status: 403 }
       );
     }
 
     const body = await request.json();
-    const { orderId, orderStatus, paymentStatus, note } = body;
+    const {
+      orderId,
+      orderStatus,
+      paymentStatus,
+      note,
+      courierPartner,
+      trackingNumber,
+      adminNotes,
+    } = body;
 
     if (!orderId) {
       return NextResponse.json({ error: "Order ID is required." }, { status: 400 });
     }
 
-    const currentOrder = await getOrderById(orderId);
-    if (!currentOrder) {
+    const existing = await getOrderById(orderId);
+    if (!existing) {
       return NextResponse.json({ error: "Order not found." }, { status: 404 });
     }
 
+    const nextStatus = (orderStatus || existing.orderStatus) as OrderStatus;
+    if (!VALID_STATUSES.includes(nextStatus)) {
+      return NextResponse.json({ error: "Invalid order status." }, { status: 400 });
+    }
+
+    if (paymentStatus && !VALID_PAYMENT_STATUSES.includes(paymentStatus)) {
+      return NextResponse.json({ error: "Invalid payment status." }, { status: 400 });
+    }
+
     const statusNote =
-      note ||
-      `Order status updated to ${orderStatus} by Maison Vendôme Atelier Director.`;
+      typeof note === "string" && note.trim()
+        ? note.trim()
+        : `Atelier dossier updated to ${nextStatus} by ${admin.fullName}`;
 
     const updated = await updateOrderStatus(
       orderId,
-      orderStatus as OrderStatus,
+      nextStatus,
       statusNote,
-      customer.fullName,
-      paymentStatus as PaymentStatus | undefined
+      admin.fullName,
+      paymentStatus as PaymentStatus | undefined,
+      {
+        courierPartner: typeof courierPartner === "string" ? courierPartner : undefined,
+        trackingNumber: typeof trackingNumber === "string" ? trackingNumber : undefined,
+        adminNotes: typeof adminNotes === "string" ? adminNotes : undefined,
+      }
     );
-
-    // Send email notification for important status changes
-    if (updated) {
-      sendEmailNotification({
-        to: updated.customerEmail,
-        recipientName: updated.customerName,
-        subject: `Order Update: ${updated.id} • ${orderStatus}`,
-        template: "ORDER_STATUS_UPDATE",
-        data: {
-          orderId: updated.id,
-          status: orderStatus,
-          note: statusNote,
-        },
-      }).catch(console.error);
-    }
 
     return NextResponse.json({
       success: true,
-      message: `Order ${orderId} updated to ${orderStatus}.`,
       order: updated,
     });
   } catch (error) {
-    console.error("Admin Orders PATCH Error:", error);
-    return NextResponse.json({ error: "Failed to update order status." }, { status: 500 });
+    console.error("Admin Update Order Error:", error);
+    return NextResponse.json({ error: "Failed to update order." }, { status: 500 });
   }
 }
-

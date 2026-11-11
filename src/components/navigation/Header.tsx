@@ -198,7 +198,7 @@ export function Header() {
           </div>
 
           {/* RIGHT: DEDICATED MOBILE CONTROLS (< md) - COMPACT, PREMIUM ICON-BASED */}
-          <div className="flex md:hidden items-center gap-1">
+          <div className="flex md:hidden items-center gap-0.5">
             {/* Quick Currency Toggle Pill */}
             <button
               onClick={() => setCurrency(currency === "USD" ? "INR" : "USD")}
@@ -212,7 +212,7 @@ export function Header() {
             <button
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search"
-              className="p-2 rounded-full text-white/90 active:bg-white/15 transition-colors"
+              className="p-1.5 rounded-full text-white/90 active:bg-white/15 transition-colors"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -221,11 +221,11 @@ export function Header() {
             <Link
               href="/account"
               aria-label="Saved Creations"
-              className="p-2 rounded-full text-white/90 active:bg-white/15 transition-colors relative"
+              className="p-1.5 rounded-full text-white/90 active:bg-white/15 transition-colors relative"
             >
               <Heart className="w-4 h-4" />
               {wishlist.length > 0 && (
-                <span className="absolute 1 top-1 right-1 w-3.5 h-3.5 bg-rose-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-rose-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center">
                   {wishlist.length}
                 </span>
               )}
@@ -235,7 +235,7 @@ export function Header() {
             <Link
               href="/account"
               aria-label="Client Account"
-              className="p-2 rounded-full text-white/90 active:bg-white/15 transition-colors"
+              className="p-1.5 rounded-full text-white/90 active:bg-white/15 transition-colors"
             >
               <User className="w-4 h-4" />
             </Link>
@@ -244,12 +244,12 @@ export function Header() {
             <button
               onClick={openCart}
               aria-label="Shopping Bag"
-              className="p-2 rounded-full text-white/90 active:bg-white/15 transition-colors relative"
+              className="p-1.5 rounded-full text-white/90 active:bg-white/15 transition-colors relative"
             >
               <ShoppingBag className="w-4 h-4" />
               {itemCount > 0 && (
                 <span
-                  className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full text-black text-[8px] font-bold flex items-center justify-center"
+                  className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full text-black text-[8px] font-bold flex items-center justify-center"
                   style={{
                     background:
                       "radial-gradient(circle at 30% 30%, #ffffff 0%, #E8E8E8 40%, #BFC3C8 70%, #666666 100%)",
@@ -259,6 +259,15 @@ export function Header() {
                   {itemCount}
                 </span>
               )}
+            </button>
+
+            {/* Mobile Menu Drawer Trigger */}
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Open Navigation Menu"
+              className="p-1.5 rounded-full text-white/90 active:bg-white/15 transition-colors"
+            >
+              <Menu className="w-4 h-4" />
             </button>
           </div>
         </header>

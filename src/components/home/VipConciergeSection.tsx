@@ -56,20 +56,45 @@ export function VipConciergeSection() {
     return () => ctx.revert();
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [conciergeError, setConciergeError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
-    setTimeout(() => {
-      setIsSubmitted(false);
-      setFormData({
-        name: "",
-        email: "",
-        phone: "",
-        city: "Paris - 12 Place Vendôme",
-        interest: "Haute Joaillerie Commission",
-        preferredDate: "",
+    if (isSubmitting) return;
+    setConciergeError("");
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch("/api/concierge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
       });
-    }, 4000);
+      const data = await res.json();
+      if (!res.ok) {
+        setConciergeError(data.error || "Unable to register consultation request.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      setIsSubmitted(true);
+      setIsSubmitting(false);
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          city: "Paris - 12 Place Vendôme",
+          interest: "Haute Joaillerie Commission",
+          preferredDate: "",
+        });
+      }, 4500);
+    } catch {
+      setConciergeError("Network connection interrupted. Please try again.");
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -227,11 +252,18 @@ export function VipConciergeSection() {
                     </div>
                   </div>
 
+                  {conciergeError && (
+                    <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+                      {conciergeError}
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full mt-2 py-3.5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer shadow-lg active:scale-95"
+                    disabled={isSubmitting}
+                    className="w-full mt-2 py-3.5 rounded-full bg-[#BFC3C8] hover:bg-white disabled:opacity-60 text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer shadow-lg active:scale-95"
                   >
-                    Confirm Private Appointment Request
+                    {isSubmitting ? "Registering Request..." : "Confirm Private Appointment Request"}
                   </button>
                 </form>
               )}

@@ -24,7 +24,7 @@ interface CartContextType {
   shipping: number;
   total: number;
   promoCode: string;
-  applyPromoCode: (code: string) => { success: boolean; message: string };
+  applyPromoCode: (code: string) => Promise<{ success: boolean; message: string }>;
   removePromoCode: () => void;
   isGiftWrapped: boolean;
   setIsGiftWrapped: (val: boolean) => void;
@@ -40,20 +40,118 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isGiftWrapped, setIsGiftWrapped] = useState(true);
   const [giftMessage, setGiftMessage] = useState("");
   const [promoCode, setPromoCode] = useState("");
-  const [discountPercent, setDiscountPercent] = useState(0);
+  const [discount, setDiscount] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
-    try {
-      const saved = localStorage.getItem("maison_cart");
-      if (saved) {
-        setItems(JSON.parse(saved));
+    let cancelled = false;
+
+    const hydrateCart = async () => {
+      await Promise.resolve();
+      if (cancelled) return;
+
+      try {
+        const saved = localStorage.getItem("maison_cart");
+        if (saved) {
+          setItems(JSON.parse(saved));
+        }
+        const savedPromo = localStorage.getItem("maison_promo");
+        if (savedPromo) {
+          setPromoCode(savedPromo);
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
+
+      setIsMounted(true);
+
+      // Sync live admin catalogue pricing / stock overrides onto cart items
+      try {
+        const res = await fetch("/api/catalog/offers");
+        const data = res.ok ? await res.json() : null;
+        if (cancelled || !data?.products || !Array.isArray(data.products)) return;
+        const offerMap = new Map<
+          string,
+          { price: number; originalPrice?: number; inStock: boolean }
+        >(
+          data.products.map(
+            (p: { id: string; price: number; originalPrice?: number; inStock: boolean }) => [
+              p.id,
+              p,
+            ]
+          )
+        );
+        setItems((prev) =>
+          prev.map((it) => {
+            const live = offerMap.get(it.product.id);
+            if (!live) return it;
+            return {
+              ...it,
+              product: {
+                ...it.product,
+                price: live.price,
+                originalPrice: live.originalPrice ?? it.product.originalPrice,
+                inStock: live.inStock,
+              },
+            };
+          })
+        );
+      } catch {
+        // ignore
+      }
+    };
+
+    void hydrateCart();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  useEffect(() => {
+    if (!isMounted || !promoCode || items.length === 0) {
+      return;
+    }
+
+    let cancelled = false;
+    const revalidate = async () => {
+      try {
+        const sub = items.reduce((s, it) => s + it.product.price * it.quantity, 0);
+        const res = await fetch("/api/discounts/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code: promoCode,
+            items: items.map((it) => ({
+              productId: it.product.id,
+              slug: it.product.slug,
+              quantity: it.quantity,
+            })),
+            subtotal: sub,
+          }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+        if (res.ok && data.valid) {
+          setDiscount(Number(data.discountAmount) || 0);
+        } else {
+          setPromoCode("");
+          setDiscount(0);
+          try {
+            localStorage.removeItem("maison_promo");
+          } catch {
+            // ignore
+          }
+        }
+      } catch {
+        // Keep current discount if transient offline state
+      }
+    };
+
+    revalidate();
+    return () => {
+      cancelled = true;
+    };
+  }, [isMounted, promoCode, items]);
 
   useEffect(() => {
     if (!isMounted) return;
@@ -128,31 +226,78 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => {
     setItems([]);
+    setPromoCode("");
+    setDiscount(0);
+    try {
+      localStorage.removeItem("maison_promo");
+    } catch {
+      // ignore
+    }
   };
 
-  const applyPromoCode = (code: string) => {
+  const applyPromoCode = async (
+    code: string
+  ): Promise<{ success: boolean; message: string }> => {
     const cleaned = code.trim().toUpperCase();
-    if (cleaned === "VENDOMEVIP" || cleaned === "ETOILE10") {
-      setPromoCode(cleaned);
-      setDiscountPercent(10);
-      return { success: true, message: "VIP Privilege 10% Honorarium Applied" };
-    } else if (cleaned === "HAUTEJOAILLERIE") {
-      setPromoCode(cleaned);
-      setDiscountPercent(15);
-      return { success: true, message: "Haute Joaillerie Atelier 15% Privilege Applied" };
+    if (!cleaned) {
+      return { success: false, message: "Please enter a privilege code." };
     }
-    return { success: false, message: "Invalid VIP Invitation Code" };
+
+    try {
+      const res = await fetch("/api/discounts/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: cleaned,
+          items: items.map((it) => ({
+            productId: it.product.id,
+            slug: it.product.slug,
+            quantity: it.quantity,
+          })),
+          subtotal,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.valid) {
+        const appliedCode = data.coupon?.code || cleaned;
+        setPromoCode(appliedCode);
+        setDiscount(Number(data.discountAmount) || 0);
+        try {
+          localStorage.setItem("maison_promo", appliedCode);
+        } catch {
+          // ignore
+        }
+        return {
+          success: true,
+          message: data.message || "Privilege code applied.",
+        };
+      }
+      return {
+        success: false,
+        message: data.message || "Invalid VIP Invitation Code.",
+      };
+    } catch {
+      return {
+        success: false,
+        message: "Unable to verify privilege code right now.",
+      };
+    }
   };
 
   const removePromoCode = () => {
     setPromoCode("");
-    setDiscountPercent(0);
+    setDiscount(0);
+    try {
+      localStorage.removeItem("maison_promo");
+    } catch {
+      // ignore
+    }
   };
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const discount = Math.round(subtotal * (discountPercent / 100));
+  const appliedDiscount = promoCode ? Math.min(subtotal, Math.max(0, discount)) : 0;
   const shipping = 0; // Always complimentary white glove insured courier
-  const total = Math.max(0, subtotal - discount + shipping);
+  const total = Math.max(0, subtotal - appliedDiscount + shipping);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -168,7 +313,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         updateQuantity,
         clearCart,
         subtotal,
-        discount,
+        discount: appliedDiscount,
         shipping,
         total,
         promoCode,

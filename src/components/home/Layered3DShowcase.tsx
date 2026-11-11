@@ -281,7 +281,7 @@ export function Layered3DShowcase() {
               zIndex = 30;
               opacity = 1;
             } else if (isRight) {
-              translateX = isMobile ? 82 : 260;
+              translateX = isMobile ? 60 : 260;
               translateY = isMobile ? -10 : -15;
               translateZ = isMobile ? -60 : -70;
               rotateY = isMobile ? -10 : -16;
@@ -289,7 +289,7 @@ export function Layered3DShowcase() {
               zIndex = 15;
               opacity = 0.75;
             } else if (isLeft) {
-              translateX = isMobile ? -82 : -260;
+              translateX = isMobile ? -60 : -260;
               translateY = isMobile ? 10 : 15;
               translateZ = isMobile ? -35 : -40;
               rotateY = isMobile ? 10 : 16;
