@@ -81,77 +81,14 @@ export function Header() {
             </span>
           </Link>
 
-          {/* CENTER: Clean Category Links with Floating Glass Pill Hover */}
-          <nav className="hidden md:flex items-center gap-1.5 text-[11px] lg:text-[12px] uppercase tracking-[0.24em] font-sans font-medium text-white/80">
-            {/* Primary SHOP Category Link: Direct link to show all products + subtle dropdown on hover */}
-            <div className="relative group">
-              <Link
-                href="/shop"
-                className="px-4 py-1.5 rounded-full hover:bg-white/10 text-white font-semibold transition-all duration-300 flex items-center gap-1.5 border border-white/20 hover:border-white/40 bg-white/10 cursor-pointer shadow-sm"
-              >
-                <Sparkles className="w-3 h-3 text-[#BFC3C8]" />
-                <span>Shop</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-white opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Link>
-
-              {/* Floating Glass Dropdown Menu */}
-              <div className="absolute left-0 top-full pt-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300 z-50">
-                <div className="w-60 bg-[#0c0c10]/95 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.95)] p-2">
-                  <Link
-                    href="/shop"
-                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-sans text-white hover:bg-white/10 transition-colors"
-                  >
-                    <span className="font-semibold">All Products ({PRODUCTS.length})</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#BFC3C8]" />
-                  </Link>
-                  <div className="h-[1px] bg-white/10 my-1" />
-                  <Link
-                    href="/shop?category=rings"
-                    className="block px-3 py-1.5 rounded-xl text-xs font-sans text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-                  >
-                    Solitaire & Halo Rings
-                  </Link>
-                  <Link
-                    href="/shop?category=necklaces"
-                    className="block px-3 py-1.5 rounded-xl text-xs font-sans text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-                  >
-                    High Necklaces & Rivières
-                  </Link>
-                  <Link
-                    href="/shop?category=earrings"
-                    className="block px-3 py-1.5 rounded-xl text-xs font-sans text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-                  >
-                    Chandelier Earrings
-                  </Link>
-                  <Link
-                    href="/shop?category=bracelets"
-                    className="block px-3 py-1.5 rounded-xl text-xs font-sans text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-                  >
-                    Art Deco Bangles
-                  </Link>
-                </div>
-              </div>
-            </div>
-
+          {/* CENTER: Clean SHOP Navigation Only */}
+          <nav className="hidden md:flex items-center">
             <Link
-              href="/shop?category=rings"
-              className="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-white transition-all duration-300 flex items-center gap-1.5 group"
+              href="/shop"
+              className="px-5 py-2 rounded-full hover:bg-white/15 text-white font-semibold transition-all duration-300 flex items-center gap-2 border border-white/20 hover:border-white/40 bg-white/5 cursor-pointer shadow-sm text-xs uppercase tracking-[0.24em] group"
             >
-              <span>Rings</span>
-            </Link>
-
-            <Link
-              href="/shop?category=necklaces"
-              className="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-white transition-all duration-300 flex items-center gap-1.5 group"
-            >
-              <span>Necklaces</span>
-            </Link>
-
-            <Link
-              href="/shop?category=new-arrivals"
-              className="px-3.5 py-1.5 rounded-full hover:bg-white/10 hover:text-white transition-all duration-300 flex items-center gap-1.5 group"
-            >
-              <span>Creations</span>
+              <Sparkles className="w-3.5 h-3.5 text-[#BFC3C8] group-hover:rotate-12 transition-transform" />
+              <span>Shop</span>
             </Link>
           </nav>
 
@@ -280,42 +217,14 @@ export function Header() {
             </button>
           </div>
 
-          <nav className="flex flex-col space-y-5 my-auto text-center">
+          <nav className="flex flex-col space-y-6 my-auto text-center">
             <Link
               href="/shop"
               onClick={() => setIsMobileMenuOpen(false)}
               className="font-serif text-3xl text-white hover:text-[#BFC3C8] transition-colors flex items-center justify-center gap-2"
             >
-              <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
-              <span>Shop All Products ({PRODUCTS.length})</span>
-            </Link>
-            <Link
-              href="/shop?category=rings"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="font-serif text-xl text-white/80 hover:text-white transition-colors"
-            >
-              Solitaire & Halo Rings
-            </Link>
-            <Link
-              href="/shop?category=necklaces"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="font-serif text-xl text-white/80 hover:text-white transition-colors"
-            >
-              High Necklaces & Rivières
-            </Link>
-            <Link
-              href="/shop?category=earrings"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="font-serif text-xl text-white/80 hover:text-white transition-colors"
-            >
-              Chandelier Earrings
-            </Link>
-            <Link
-              href="/shop?category=new-arrivals"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="font-serif text-xl text-white/80 hover:text-white transition-colors"
-            >
-              New Creations & Arrivals
+              <Sparkles className="w-5 h-5 text-[#BFC3C8]" />
+              <span>Shop All Creations ({PRODUCTS.length})</span>
             </Link>
             <Link
               href="/story"
@@ -323,6 +232,13 @@ export function Header() {
               className="font-serif text-xl text-white/80 hover:text-white transition-colors"
             >
               Maison Heritage & Craft
+            </Link>
+            <Link
+              href="/account"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="font-serif text-xl text-white/80 hover:text-white transition-colors"
+            >
+              Private Client Salon
             </Link>
           </nav>
 

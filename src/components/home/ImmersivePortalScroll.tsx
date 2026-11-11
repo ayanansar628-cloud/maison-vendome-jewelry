@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   ArrowRight,
   ArrowDown,
-  RotateCw,
+  ArrowUpRight,
   Gem,
 } from "lucide-react";
 import { gsap } from "gsap";
@@ -21,6 +21,129 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+interface ShowroomCategoryConfig {
+  id: string;
+  slug: string;
+  number: string;
+  label: string;
+  frenchTitle: string;
+  badge: string;
+  subtitle: string;
+  description: string;
+  centerpiece: (typeof PRODUCTS)[0];
+  pedestalLeft: (typeof PRODUCTS)[0];
+  pedestalRight: (typeof PRODUCTS)[0];
+  countText: string;
+}
+
+const SHOWROOM_CATEGORIES: ShowroomCategoryConfig[] = [
+  {
+    id: "rings",
+    slug: "rings",
+    number: "01",
+    label: "Rings",
+    frenchTitle: "Bagues & Solitaires",
+    badge: "Solitaire Vault",
+    subtitle: "Monumental Center Stones & Micro-Pavé",
+    description:
+      "Type IIa Nitrogen-free pure carbon and unheated royal sapphires sculpted into royal hand crowns.",
+    centerpiece: PRODUCTS[2], // L'Étoile Solitaire 5.20ct Diamond Ring
+    pedestalLeft: PRODUCTS[3], // The Ceylon Royal Sapphire Halo Ring
+    pedestalRight: PRODUCTS[4], // The Burmese Pigeon Blood Ruby Ring
+    countText: "22 Creations",
+  },
+  {
+    id: "necklaces",
+    slug: "necklaces",
+    number: "02",
+    label: "Necklaces",
+    frenchTitle: "Colliers & Rivières",
+    badge: "Haute Joaillerie",
+    subtitle: "Cascading Radiance & Rivière Masterworks",
+    description:
+      "Sculpted to trace the collarbone with fluid grace, set with certified D-Flawless diamonds and rare emeralds.",
+    centerpiece: PRODUCTS[0], // The Vendôme Royal Rivière Necklace
+    pedestalLeft: PRODUCTS[1], // The Empress Emerald & Diamond Cascade
+    pedestalRight: PRODUCTS[11], // The Celestial Crescent Diamond Talisman
+    countText: "14 Creations",
+  },
+  {
+    id: "earrings",
+    slug: "earrings",
+    number: "03",
+    label: "Earrings",
+    frenchTitle: "Boucles d'Oreilles",
+    badge: "Bespoke Cut",
+    subtitle: "Chandelier Cascades & Golden South Sea Pearls",
+    description:
+      "Architectural light catchers, suspended pear-cut diamonds, and luminous South Sea golden pearls.",
+    centerpiece: PRODUCTS[5], // Imperial Chandelier Diamond Drop Earrings
+    pedestalLeft: PRODUCTS[6], // South Sea Golden Pearl & Diamond Drops
+    pedestalRight: PRODUCTS[1], // The Empress Emerald & Diamond Cascade
+    countText: "18 Creations",
+  },
+  {
+    id: "bracelets",
+    slug: "bracelets",
+    number: "04",
+    label: "Bracelets",
+    frenchTitle: "Bracelets & Manchettes",
+    badge: "Articulated Flexion",
+    subtitle: "Articulated Diamond Rivières & Platinum Flexion",
+    description:
+      "Engineered with hidden platinum clasps and 15 carats of continuous diamond fire flexing with every gesture.",
+    centerpiece: PRODUCTS[8], // Haute Rivière 15ct Diamond Tennis Bracelet
+    pedestalLeft: PRODUCTS[9], // The 1928 Art Déco Geometric Bangle
+    pedestalRight: PRODUCTS[7], // The Vendôme Serpent d'Or Diamond Bangle
+    countText: "12 Creations",
+  },
+  {
+    id: "bangles",
+    slug: "bangles",
+    number: "05",
+    label: "Bangles",
+    frenchTitle: "Joncs Précieux",
+    badge: "Heritage 18K",
+    subtitle: "Solid 18K Gold & Pavé Diamond Encirclements",
+    description:
+      "Timeless silhouettes in hand-polished yellow gold, rose gold, and platinum with pavé diamond edging.",
+    centerpiece: PRODUCTS[7], // The Vendôme Serpent d'Or Diamond Bangle
+    pedestalLeft: PRODUCTS[9], // The 1928 Art Déco Geometric Bangle
+    pedestalRight: PRODUCTS[8], // Haute Rivière 15ct Diamond Tennis Bracelet
+    countText: "9 Creations",
+  },
+  {
+    id: "bridal",
+    slug: "bridal",
+    number: "06",
+    label: "Bridal",
+    frenchTitle: "Haute Mariage",
+    badge: "Royal Bridal",
+    subtitle: "Eternal Vows & Royal Parures",
+    description:
+      "Tiaras, wedding parures, and heirloom engagement masterpieces designed for a lifetime of devotion.",
+    centerpiece: PRODUCTS[10], // The Royal Bridal Tiara & Rivière Parure
+    pedestalLeft: PRODUCTS[2], // L'Étoile Solitaire 5.20ct Diamond Ring
+    pedestalRight: PRODUCTS[0], // The Vendôme Royal Rivière Necklace
+    countText: "16 Creations",
+  },
+  {
+    id: "diamonds",
+    slug: "diamonds",
+    number: "07",
+    label: "Rare Gems",
+    frenchTitle: "Pierres Rares & Diamants",
+    badge: "Type IIa Rare",
+    subtitle: "Type IIa Pure Carbon & Unheated Royal Velvets",
+    description:
+      "Rare natural gems selected for supreme brilliance, unheated saturation, and GIA & Gübelin certification.",
+    centerpiece: PRODUCTS[3], // The Ceylon Royal Sapphire Halo Ring
+    pedestalLeft: PRODUCTS[4], // The Burmese Pigeon Blood Ruby Ring
+    pedestalRight: PRODUCTS[1], // The Empress Emerald & Diamond Cascade
+    countText: "26 Creations",
+  },
+];
+
 export function ImmersivePortalScroll() {
   const containerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -30,8 +153,14 @@ export function ImmersivePortalScroll() {
   const { openQuickView } = useQuickView();
 
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [activeCategoryIndex, setActiveCategoryIndex] = useState<number>(0);
   const [activePedestal, setActivePedestal] = useState<number>(1);
-  const [isHovered, setIsHovered] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
+
+  const currentCategory = SHOWROOM_CATEGORIES[activeCategoryIndex];
+  const centerRing = currentCategory.centerpiece;
+  const leftProduct = currentCategory.pedestalLeft;
+  const rightProduct = currentCategory.pedestalRight;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -89,10 +218,16 @@ export function ImmersivePortalScroll() {
     return () => ctx.revert();
   }, []);
 
-  // Products featured in the 3D Showroom World
-  const centerRing = PRODUCTS[2]; // L'Étoile Solitaire 5.20ct
-  const leftNecklace = PRODUCTS[0]; // Vendôme Royal Rivière
-  const rightSapphire = PRODUCTS[3]; // Ceylon Sapphire Halo
+  // Smooth Category Switch with Cross-fade
+  const handleCategoryChange = (index: number) => {
+    if (index === activeCategoryIndex) return;
+    setIsTransitioning(true);
+    setActiveCategoryIndex(index);
+    setActivePedestal(1); // focus on center hero
+    setTimeout(() => {
+      setIsTransitioning(false);
+    }, 280);
+  };
 
   // Mouse Parallax for 3D Camera Tilt
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -100,7 +235,7 @@ export function ImmersivePortalScroll() {
     const rect = containerRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 to 0.5
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setMousePos({ x: x * 16, y: y * 16 });
+    setMousePos({ x: x * 14, y: y * 14 });
   };
 
   const resetMouseMove = () => {
@@ -112,16 +247,12 @@ export function ImmersivePortalScroll() {
       ref={containerRef}
       id="immersive-showroom"
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => {
-        setIsHovered(false);
-        resetMouseMove();
-      }}
-      className="relative w-full min-h-[920px] lg:min-h-[1000px] py-16 sm:py-24 md:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
+      onMouseLeave={resetMouseMove}
+      className="relative w-full min-h-[920px] lg:min-h-[1020px] py-16 sm:py-24 md:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
     >
       {/* Dynamic Background Showroom Illumination */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Overhead Spotlights illuminating the 3 Showroom Pedestals */}
+        {/* Overhead Spotlights illuminating the Showroom Pedestals */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[90vw] max-w-[1200px] h-[600px] bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.15)_0%,rgba(191,195,200,0.06)_40%,transparent_75%)]" />
         <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-[#000000] via-[#000000]/80 to-transparent z-10" />
 
@@ -135,8 +266,11 @@ export function ImmersivePortalScroll() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10">
-        {/* Header HUD: World Indicator & Navigation */}
-        <div ref={headerRef} className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 sm:mb-16 gap-6 will-change-transform">
+        {/* Header HUD: World Indicator & 7 Category Selector */}
+        <div
+          ref={headerRef}
+          className="flex flex-col lg:flex-row items-start lg:items-end justify-between mb-8 sm:mb-12 gap-6 will-change-transform"
+        >
           <div>
             <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#FFFFFF] mb-4 shadow-[0_0_20px_rgba(255,255,255,0.15)]">
               <span className="w-2 h-2 rounded-full bg-white animate-ping" />
@@ -154,60 +288,95 @@ export function ImmersivePortalScroll() {
             </h2>
           </div>
 
-          <div className="max-w-md">
+          <div className="max-w-xl w-full">
             <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans leading-relaxed mb-4">
-              Step inside our illuminated 3D digital salon. Move your cursor to explore spatial depth,
-              inspect the floating masterworks, and seamlessly enter the Cinematic Macro Gemology Experience.
+              Select any of the 7 Haute Joaillerie categories below. Explore spatial depth, inspect
+              pedestal masterworks in real time, and click directly to open any creation.
             </p>
 
-            {/* Showroom Selector Pills with Active Glowing Animation */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-              <button
-                onClick={() => setActivePedestal(0)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 cursor-pointer border ${
-                  activePedestal === 0
-                    ? "bg-white text-black border-white font-bold shadow-[0_0_15px_rgba(255,255,255,0.5)] scale-105"
-                    : "bg-white/5 text-white/70 hover:text-white border-white/15 hover:bg-white/10"
-                }`}
-              >
-                1. Royal Rivière
-              </button>
-              <button
-                onClick={() => setActivePedestal(1)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 cursor-pointer border ${
-                  activePedestal === 1
-                    ? "bg-white text-black border-white font-bold shadow-[0_0_15px_rgba(255,255,255,0.5)] scale-105"
-                    : "bg-white/5 text-white/70 hover:text-white border-white/15 hover:bg-white/10"
-                }`}
-              >
-                2. Imperial Solitaire
-              </button>
-              <button
-                onClick={() => setActivePedestal(2)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-300 cursor-pointer border ${
-                  activePedestal === 2
-                    ? "bg-white text-black border-white font-bold shadow-[0_0_15px_rgba(255,255,255,0.5)] scale-105"
-                    : "bg-white/5 text-white/70 hover:text-white border-white/15 hover:bg-white/10"
-                }`}
-              >
-                3. Sapphire Halo
-              </button>
+            {/* 
+              7 TEXT CATEGORY SELECTOR PILLS
+              - Editorial typography with numbers
+              - Frosted glass and glowing metallic white active pill
+            */}
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 scrollbar-none">
+              {SHOWROOM_CATEGORIES.map((cat, idx) => {
+                const isActive = activeCategoryIndex === idx;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => handleCategoryChange(idx)}
+                    className={`group/tab relative px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-mono uppercase tracking-[0.16em] transition-all duration-300 cursor-pointer whitespace-nowrap border flex items-center gap-1.5 active:scale-95 ${
+                      isActive
+                        ? "bg-white text-black border-white font-bold shadow-[0_0_20px_rgba(255,255,255,0.4)] scale-102"
+                        : "bg-white/5 text-white/70 hover:text-white border-white/15 hover:border-white/40 hover:bg-white/10"
+                    }`}
+                  >
+                    <span
+                      className={`text-[9px] font-mono ${
+                        isActive ? "text-black/60 font-semibold" : "text-[#BFC3C8]/60"
+                      }`}
+                    >
+                      {cat.number}.
+                    </span>
+                    <span className="font-semibold">{cat.label}</span>
+                    {isActive && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-black inline-block animate-pulse" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Category Meta Bar with Direct Open & Shop Actions */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mt-3 pt-3 border-t border-white/10 text-xs">
+              <div className="flex items-center gap-2">
+                <span className="font-serif italic text-white text-sm">
+                  {currentCategory.frenchTitle}
+                </span>
+                <span className="text-white/30">•</span>
+                <span className="font-mono text-[10px] text-[#BFC3C8] uppercase tracking-wider">
+                  {currentCategory.subtitle}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  href={`/product/${centerRing.slug}`}
+                  className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 transition-all text-[11px] uppercase tracking-wider font-semibold flex items-center gap-1.5 group/btn cursor-pointer shadow-sm"
+                  title={`Open ${centerRing.name}`}
+                >
+                  <span>Open Flagship</span>
+                  <ArrowRight className="w-3 h-3 transition-transform group-hover/btn:translate-x-1" />
+                </Link>
+
+                <Link
+                  href={`/shop?category=${currentCategory.slug}`}
+                  className="px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/15 text-[#BFC3C8] hover:text-white border border-white/10 transition-all text-[11px] uppercase tracking-wider font-medium flex items-center gap-1.5 cursor-pointer"
+                  title={`View all ${currentCategory.label} in Shop`}
+                >
+                  <span>Explore in Shop</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
 
         {/* ===================================================================
-            3D SHOWROOM RUNWAY: 3 MONUMENTAL PEDESTALS WITH SPATIAL DEPTH & ANIMATIONS
+            3D SHOWROOM RUNWAY: 3 MONUMENTAL PEDESTALS (DYNAMIC PER CATEGORY)
         =================================================================== */}
         <div
-          className="relative w-full py-6 sm:py-10 flex items-center justify-center transition-transform duration-500 ease-out preserve-3d"
+          className={`relative w-full py-6 sm:py-10 flex items-center justify-center transition-all duration-500 ease-out preserve-3d ${
+            isTransitioning ? "opacity-40 scale-[0.98]" : "opacity-100 scale-100"
+          }`}
           style={{
             transform: `rotateY(${mousePos.x}deg) rotateX(${-mousePos.y * 0.6}deg)`,
           }}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full items-stretch preserve-3d">
             {/* =========================================================
-                PEDESTAL 1 (LEFT): The Royal Diamond Rivière Necklace
+                PEDESTAL 1 (LEFT): Pedestal Left Masterwork
             ========================================================= */}
             <div
               ref={p1Ref}
@@ -224,14 +393,19 @@ export function ImmersivePortalScroll() {
                   <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-white shadow-sm">
                     Pedestal 01 • Masterpiece
                   </span>
-                  <span className="text-xs font-mono text-[#BFC3C8]">38.50 Carats</span>
+                  <span className="text-xs font-mono text-[#BFC3C8]">
+                    {leftProduct.caratWeight.split(" ")[0]} Carats
+                  </span>
                 </div>
 
                 {/* Masterpiece Floating Stage with Animated Shimmer Sweep */}
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#050505] mb-5 border border-white/10 group-hover:border-white/40 transition-colors shadow-inner">
+                <Link
+                  href={`/product/${leftProduct.slug}`}
+                  className="block relative aspect-square w-full rounded-2xl overflow-hidden bg-[#050505] mb-5 border border-white/10 group-hover:border-white/40 transition-colors shadow-inner"
+                >
                   <Image
-                    src={leftNecklace.primaryImage}
-                    alt={leftNecklace.name}
+                    src={leftProduct.primaryImage}
+                    alt={leftProduct.name}
                     fill
                     priority
                     className="object-cover object-center filter brightness-105 group-hover:scale-110 transition-transform duration-700 ease-out"
@@ -246,26 +420,29 @@ export function ImmersivePortalScroll() {
                   {/* Corner Quick View CTA */}
                   <button
                     onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
-                      openQuickView(leftNecklace);
+                      openQuickView(leftProduct);
                     }}
-                    className="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer hover:scale-110"
-                    title="Inspect Masterwork"
+                    className="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer hover:scale-110 z-20"
+                    title="Quick Inspect"
                   >
                     <Eye className="w-4 h-4" />
                   </button>
-                </div>
+                </Link>
 
                 {/* Information */}
                 <div>
                   <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono block">
-                    {leftNecklace.metal} • D-Flawless
+                    {leftProduct.metal} • {leftProduct.gemstone.split(" ")[0]}
                   </span>
-                  <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate">
-                    {leftNecklace.name}
-                  </h3>
+                  <Link href={`/product/${leftProduct.slug}`}>
+                    <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate hover:underline">
+                      {leftProduct.name}
+                    </h3>
+                  </Link>
                   <p className="text-xs text-white/60 font-sans line-clamp-2 mt-2 leading-relaxed">
-                    {leftNecklace.shortDescription}
+                    {leftProduct.shortDescription}
                   </p>
                 </div>
               </div>
@@ -273,7 +450,7 @@ export function ImmersivePortalScroll() {
               {/* Clean Action Footer */}
               <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
                 <Link
-                  href={`/product/${leftNecklace.slug}`}
+                  href={`/product/${leftProduct.slug}`}
                   className="px-4 py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 transition-all text-xs uppercase tracking-widest font-semibold flex items-center gap-1.5 group/link cursor-pointer"
                 >
                   <span>Inspect Creation</span>
@@ -284,7 +461,7 @@ export function ImmersivePortalScroll() {
             </div>
 
             {/* =========================================================
-                PEDESTAL 2 (CENTER HERO): The 5.20ct Imperial Solitaire Ring
+                PEDESTAL 2 (CENTER HERO): Flagship Centerpiece
             ========================================================= */}
             <div
               ref={p2Ref}
@@ -302,13 +479,18 @@ export function ImmersivePortalScroll() {
                 {/* Top Center Badge */}
                 <div className="flex items-center justify-between mb-4 relative z-10">
                   <span className="px-3.5 py-1 rounded-full bg-white text-black text-[9px] sm:text-[10px] font-mono uppercase tracking-widest font-bold shadow-[0_0_15px_rgba(255,255,255,0.5)]">
-                    Crown Centrepiece
+                    Crown Centrepiece • {currentCategory.label}
                   </span>
-                  <span className="text-xs font-mono text-white font-semibold">5.20 Carats FL</span>
+                  <span className="text-xs font-mono text-white font-semibold">
+                    {centerRing.caratWeight.split(" ")[0]} FL
+                  </span>
                 </div>
 
                 {/* Monumental Center Gemstone Showcase with Specular Sweep */}
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black mb-5 border border-white/20 group-hover:border-white transition-colors shadow-2xl">
+                <Link
+                  href={`/product/${centerRing.slug}`}
+                  className="block relative aspect-square w-full rounded-2xl overflow-hidden bg-black mb-5 border border-white/20 group-hover:border-white transition-colors shadow-2xl"
+                >
                   <Image
                     src={centerRing.primaryImage}
                     alt={centerRing.name}
@@ -326,44 +508,46 @@ export function ImmersivePortalScroll() {
                   {/* Masterwork Solitaire Pill */}
                   <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/85 backdrop-blur-md border border-white/20 text-[9px] font-mono text-[#BFC3C8] flex items-center gap-1 shadow-md">
                     <Sparkles className="w-3 h-3 text-white" />
-                    <span>Solitaire Vault</span>
+                    <span>{currentCategory.badge}</span>
                   </div>
 
                   <button
                     onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
                       openQuickView(centerRing);
                     }}
-                    className="absolute bottom-3 right-3 p-3 rounded-full bg-white text-black hover:bg-[#BFC3C8] transition-all shadow-xl cursor-pointer hover:scale-110"
-                    title="Inspect Solitaire Masterpiece"
+                    className="absolute bottom-3 right-3 p-3 rounded-full bg-white text-black hover:bg-[#BFC3C8] transition-all shadow-xl cursor-pointer hover:scale-110 z-20"
+                    title="Quick Inspect"
                   >
                     <Eye className="w-4 h-4" />
                   </button>
-                </div>
+                </Link>
 
                 {/* Information */}
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono">
-                      Type IIa Nitrogen-Free
+                      {centerRing.metal}
                     </span>
                     <span className="text-white/40">•</span>
-                    <span className="text-[10px] font-mono text-white/60">Platinum 950</span>
+                    <span className="text-[10px] font-mono text-white/60">
+                      {centerRing.gemstone}
+                    </span>
                   </div>
 
-                  <h3 className="font-serif text-xl sm:text-2xl text-white group-hover:text-white transition-colors">
-                    {centerRing.name}
-                  </h3>
+                  <Link href={`/product/${centerRing.slug}`}>
+                    <h3 className="font-serif text-xl sm:text-2xl text-white group-hover:text-white transition-colors hover:underline">
+                      {centerRing.name}
+                    </h3>
+                  </Link>
                   <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans line-clamp-2 mt-2 leading-relaxed">
-                    Sculpted with six hand-filed cathedral talon prongs allowing full prismatic light ingestion through the pavilion.
+                    {centerRing.shortDescription}
                   </p>
                 </div>
               </div>
 
-              {/* 
-                PERFECTLY ALIGNED ACTION AREA (CSS Clash Fixed - Zero Collision)
-                Full-width primary CTA button + Clean sub-bar underneath
-              */}
+              {/* Action Area */}
               <div className="mt-5 pt-4 border-t border-white/15 flex flex-col gap-2.5">
                 <Link
                   href={`/product/${centerRing.slug}`}
@@ -373,11 +557,11 @@ export function ImmersivePortalScroll() {
                   <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
                 </Link>
 
-                {/* Sub-bar with Certified Badge & Macro Gemology Gateway */}
+                {/* Sub-bar with Certified Badge & Macro Gateway */}
                 <div className="flex items-center justify-between text-[10px] font-mono text-white/50 px-1 pt-0.5">
                   <span className="flex items-center gap-1 text-white/70">
                     <ShieldCheck className="w-3 h-3 text-[#BFC3C8]" />
-                    <span>GIA D-Flawless</span>
+                    <span>GIA Certified Masterpiece</span>
                   </span>
 
                   <a
@@ -392,7 +576,7 @@ export function ImmersivePortalScroll() {
             </div>
 
             {/* =========================================================
-                PEDESTAL 3 (RIGHT): The Ceylon Sapphire Halo Ring
+                PEDESTAL 3 (RIGHT): Pedestal Right Masterwork
             ========================================================= */}
             <div
               ref={p3Ref}
@@ -407,16 +591,21 @@ export function ImmersivePortalScroll() {
                 {/* Floating Badge */}
                 <div className="flex items-center justify-between mb-4">
                   <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-white shadow-sm">
-                    Pedestal 03 • Rare Gemstone
+                    Pedestal 03 • Rare Masterwork
                   </span>
-                  <span className="text-xs font-mono text-[#BFC3C8]">Unheated Royal Velvet</span>
+                  <span className="text-xs font-mono text-[#BFC3C8]">
+                    {rightProduct.caratWeight.split(" ")[0]} Carats
+                  </span>
                 </div>
 
                 {/* Masterpiece Floating Stage with Animated Shimmer */}
-                <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#050505] mb-5 border border-white/10 group-hover:border-white/40 transition-colors shadow-inner">
+                <Link
+                  href={`/product/${rightProduct.slug}`}
+                  className="block relative aspect-square w-full rounded-2xl overflow-hidden bg-[#050505] mb-5 border border-white/10 group-hover:border-white/40 transition-colors shadow-inner"
+                >
                   <Image
-                    src={rightSapphire.primaryImage}
-                    alt={rightSapphire.name}
+                    src={rightProduct.primaryImage}
+                    alt={rightProduct.name}
                     fill
                     priority
                     className="object-cover object-center filter brightness-105 group-hover:scale-110 transition-transform duration-700 ease-out"
@@ -430,26 +619,29 @@ export function ImmersivePortalScroll() {
 
                   <button
                     onClick={(e) => {
+                      e.preventDefault();
                       e.stopPropagation();
-                      openQuickView(rightSapphire);
+                      openQuickView(rightProduct);
                     }}
-                    className="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer hover:scale-110"
-                    title="Inspect Masterwork"
+                    className="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer hover:scale-110 z-20"
+                    title="Quick Inspect"
                   >
                     <Eye className="w-4 h-4" />
                   </button>
-                </div>
+                </Link>
 
                 {/* Information */}
                 <div>
                   <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono block">
-                    {rightSapphire.metal} • Sri Lankan Mine
+                    {rightProduct.metal} • {rightProduct.gemstone.split(" ")[0]}
                   </span>
-                  <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate">
-                    {rightSapphire.name}
-                  </h3>
+                  <Link href={`/product/${rightProduct.slug}`}>
+                    <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate hover:underline">
+                      {rightProduct.name}
+                    </h3>
+                  </Link>
                   <p className="text-xs text-white/60 font-sans line-clamp-2 mt-2 leading-relaxed">
-                    {rightSapphire.shortDescription}
+                    {rightProduct.shortDescription}
                   </p>
                 </div>
               </div>
@@ -457,13 +649,13 @@ export function ImmersivePortalScroll() {
               {/* Clean Action Footer */}
               <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
                 <Link
-                  href={`/product/${rightSapphire.slug}`}
+                  href={`/product/${rightProduct.slug}`}
                   className="px-4 py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 transition-all text-xs uppercase tracking-widest font-semibold flex items-center gap-1.5 group/link cursor-pointer"
                 >
                   <span>Inspect Creation</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/link:translate-x-1" />
                 </Link>
-                <span className="text-[10px] font-mono text-white/40">Gübelin Dossier</span>
+                <span className="text-[10px] font-mono text-white/40">Gübelin Certified</span>
               </div>
             </div>
           </div>
@@ -490,7 +682,8 @@ export function ImmersivePortalScroll() {
 
       <style jsx>{`
         @keyframes pedestalLevitate1 {
-          0%, 100% {
+          0%,
+          100% {
             transform: translateY(0px);
           }
           50% {
@@ -498,7 +691,8 @@ export function ImmersivePortalScroll() {
           }
         }
         @keyframes pedestalLevitate2 {
-          0%, 100% {
+          0%,
+          100% {
             transform: translateY(0px);
           }
           50% {
@@ -506,7 +700,8 @@ export function ImmersivePortalScroll() {
           }
         }
         @keyframes pedestalLevitate3 {
-          0%, 100% {
+          0%,
+          100% {
             transform: translateY(0px);
           }
           50% {
@@ -521,36 +716,26 @@ export function ImmersivePortalScroll() {
           30% {
             opacity: 0.8;
           }
-          70% {
-            opacity: 0.8;
+          60% {
+            transform: translateX(180%) rotate(35deg);
+            opacity: 0;
           }
           100% {
-            transform: translateX(250%) rotate(35deg);
+            transform: translateX(180%) rotate(35deg);
             opacity: 0;
           }
         }
         .pedestal-float-1 {
-          animation: pedestalLevitate1 6s ease-in-out infinite;
+          animation: pedestalLevitate1 7s ease-in-out infinite;
         }
         .pedestal-float-2 {
-          animation: pedestalLevitate2 5s ease-in-out infinite;
+          animation: pedestalLevitate2 6s ease-in-out infinite 0.5s;
         }
         .pedestal-float-3 {
-          animation: pedestalLevitate3 7s ease-in-out infinite;
+          animation: pedestalLevitate3 8s ease-in-out infinite 1s;
         }
         .animate-shimmer-sheen {
-          animation: sheenSweep 5.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .animate-spin-slow {
-          animation: spin 8s linear infinite;
-        }
-        @keyframes spin {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
+          animation: sheenSweep 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
       `}</style>
     </section>
