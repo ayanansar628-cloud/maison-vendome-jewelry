@@ -38,151 +38,158 @@ export function Header() {
 
   return (
     <>
-      {/* Main Luxury Navigation Bar (Strict Black, White & Silver - Fixed 64px) */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-40 w-full h-16 transition-colors duration-300 ${
-          isScrolled
-            ? "bg-[#000000]/98 backdrop-blur-2xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.9)]"
-            : "bg-[#000000]/90 backdrop-blur-md border-b border-white/5"
-        }`}
-      >
-          <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 md:px-12 flex items-center justify-between">
-            {/* LEFT: Brand Logo with Glossy Metallic Silver Orb */}
-            <Link href="/" className="group flex flex-col items-start shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="font-display tracking-[0.28em] text-base sm:text-lg md:text-xl font-medium text-white group-hover:text-[#BFC3C8] transition-colors">
-                  MAISON VENDÔME
-                </span>
-                <span
-                  className="w-2 h-2 rounded-full inline-block"
-                  style={{
-                    background:
-                      "radial-gradient(circle at 30% 30%, #ffffff 0%, #D8DCE2 35%, #BFC3C8 65%, #1a1a1e 100%)",
-                    boxShadow: "0 0 6px rgba(191,195,200,0.8)",
-                  }}
-                />
-              </div>
-              <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.35em] text-[#BFC3C8] font-sans -mt-0.5">
-                Haute Joaillerie Paris
+      {/* 
+        FLOATING GLASSMORPHIC PILL HEADER (Circular & Glassy Look)
+        - Floating capsule geometry (rounded-full)
+        - Optical frosted glass refraction (backdrop-blur-2xl)
+        - Hairline specular silver-white border & inner reflection
+      */}
+      <div className="fixed top-3 sm:top-5 inset-x-0 z-50 flex justify-center px-3 sm:px-6 pointer-events-none transition-all duration-300">
+        <header
+          className={`pointer-events-auto w-full max-w-7xl h-14 sm:h-16 rounded-full transition-all duration-500 ease-out flex items-center justify-between px-4 sm:px-8 border ${
+            isScrolled
+              ? "bg-[#07070a]/85 backdrop-blur-2xl border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.9),_inset_0_1px_1px_rgba(255,255,255,0.3)]"
+              : "bg-[#050508]/65 backdrop-blur-xl border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.6),_inset_0_1px_1px_rgba(255,255,255,0.2)]"
+          }`}
+          style={{
+            backdropFilter: "blur(24px) saturate(180%)",
+            WebkitBackdropFilter: "blur(24px) saturate(180%)",
+          }}
+        >
+          {/* LEFT: Brand Logo with Glossy Metallic Silver Orb */}
+          <Link href="/" className="group flex flex-col items-start shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="font-display tracking-[0.28em] text-sm sm:text-base md:text-lg font-medium text-white group-hover:text-[#BFC3C8] transition-colors">
+                MAISON VENDÔME
               </span>
+              <span
+                className="w-2 h-2 rounded-full inline-block"
+                style={{
+                  background:
+                    "radial-gradient(circle at 30% 30%, #ffffff 0%, #D8DCE2 35%, #BFC3C8 65%, #1a1a1e 100%)",
+                  boxShadow: "0 0 6px rgba(191,195,200,0.85)",
+                }}
+              />
+            </div>
+            <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.35em] text-[#BFC3C8] font-sans -mt-0.5">
+              Haute Joaillerie Paris
+            </span>
+          </Link>
+
+          {/* CENTER: Clean Category Links with Floating Glass Pill Hover */}
+          <nav className="hidden md:flex items-center gap-2 text-[12px] uppercase tracking-[0.26em] font-sans font-medium text-white/80">
+            <Link
+              href="/shop"
+              className="px-4 py-1.5 rounded-full hover:bg-white/10 hover:text-white transition-all duration-300 flex items-center gap-2 group"
+            >
+              <span>High Jewellery</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#BFC3C8] opacity-0 group-hover:opacity-100 transition-opacity" />
+            </Link>
+            <Link
+              href="/shop?category=new-arrivals"
+              className="px-4 py-1.5 rounded-full hover:bg-white/10 hover:text-white transition-all duration-300 flex items-center gap-2 group"
+            >
+              <span>Creations</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#BFC3C8] opacity-0 group-hover:opacity-100 transition-opacity" />
+            </Link>
+          </nav>
+
+          {/* RIGHT: Currency Selector (USD), Search, Account, Cart */}
+          <div className="flex items-center gap-2 sm:gap-4 md:gap-5">
+            {/* Currency Selector (Defaults to USD in Frosted Glass Pill) */}
+            <div className="relative">
+              <button
+                onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
+                className="flex items-center gap-1.5 text-xs font-sans text-white hover:text-[#BFC3C8] transition-colors px-3 py-1.5 rounded-full border border-white/20 hover:border-[#BFC3C8] bg-white/5 hover:bg-white/10 cursor-pointer shadow-sm backdrop-blur-md"
+                aria-label="Select currency"
+              >
+                <Globe className="w-3.5 h-3.5 text-[#BFC3C8]" />
+                <span className="font-mono font-medium tracking-wider text-[11px] sm:text-xs text-white">
+                  {currency}
+                </span>
+                <ChevronDown className="w-3 h-3 text-white/50" />
+              </button>
+
+              {isCurrencyDropdownOpen && (
+                <div className="absolute right-0 top-full mt-3 w-32 bg-[#0c0c10]/95 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-50">
+                  {currencies.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => {
+                        setCurrency(c);
+                        setIsCurrencyDropdownOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-1.5 rounded-lg text-xs hover:bg-white/10 transition-colors flex items-center justify-between cursor-pointer ${
+                        currency === c ? "text-white font-semibold bg-white/5" : "text-white/70"
+                      }`}
+                    >
+                      <span className="font-mono">{c}</span>
+                      {currency === c && (
+                        <span
+                          className="w-1.5 h-1.5 rounded-full inline-block"
+                          style={{
+                            background:
+                              "radial-gradient(circle at 30% 30%, #ffffff 0%, #BFC3C8 70%, #1a160e 100%)",
+                            boxShadow: "0 0 5px rgba(191,195,200,0.8)",
+                          }}
+                        />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Search Button */}
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Search Collection"
+              className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            >
+              <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            </button>
+
+            {/* Private Client Salon / Account */}
+            <Link
+              href="/account"
+              aria-label="Client Account"
+              className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            >
+              <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </Link>
 
-            {/* CENTER: Clean Category Links with Silver Hover Accents */}
-            <nav className="hidden md:flex items-center gap-10 text-[12px] uppercase tracking-[0.26em] font-sans font-medium text-white/80">
-              <Link
-                href="/shop"
-                className="hover:text-white transition-colors py-1 relative group flex items-center gap-2"
-              >
-                <span>High Jewellery</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#BFC3C8] opacity-0 group-hover:opacity-100 transition-opacity" />
-                <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#BFC3C8] transition-all duration-300 group-hover:w-full" />
-              </Link>
-              <Link
-                href="/shop?category=new-arrivals"
-                className="hover:text-white transition-colors py-1 relative group flex items-center gap-2"
-              >
-                <span>Creations</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#BFC3C8] opacity-0 group-hover:opacity-100 transition-opacity" />
-                <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#BFC3C8] transition-all duration-300 group-hover:w-full" />
-              </Link>
-            </nav>
-
-            {/* RIGHT: Currency Selector (USD), Search, Account, Cart */}
-            <div className="flex items-center gap-3 sm:gap-5 md:gap-6">
-              {/* Currency Selector (Defaults to USD) */}
-              <div className="relative">
-                <button
-                  onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
-                  className="flex items-center gap-1.5 text-xs font-sans text-white hover:text-[#BFC3C8] transition-colors px-2.5 py-1 rounded-full border border-white/20 hover:border-[#BFC3C8] bg-white/5 cursor-pointer shadow-sm"
-                  aria-label="Select currency"
+            {/* Cart with Glossy Metallic Badge */}
+            <button
+              onClick={openCart}
+              aria-label="Shopping Bag"
+              className="p-2 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-all relative cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+              {itemCount > 0 && (
+                <span
+                  className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-black text-[9px] font-bold flex items-center justify-center animate-pulse"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 30% 30%, #ffffff 0%, #E8E8E8 40%, #BFC3C8 70%, #666666 100%)",
+                    boxShadow: "0 0 8px rgba(255,255,255,0.8)",
+                  }}
                 >
-                  <Globe className="w-3.5 h-3.5 text-[#BFC3C8]" />
-                  <span className="font-mono font-medium tracking-wider text-[11px] sm:text-xs text-white">
-                    {currency}
-                  </span>
-                  <ChevronDown className="w-3 h-3 text-white/50" />
-                </button>
+                  {itemCount}
+                </span>
+              )}
+            </button>
 
-                {isCurrencyDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-28 bg-[#0e0e12] border border-white/20 rounded-xl shadow-2xl py-1.5 z-50">
-                    {currencies.map((c) => (
-                      <button
-                        key={c}
-                        onClick={() => {
-                          setCurrency(c);
-                          setIsCurrencyDropdownOpen(false);
-                        }}
-                        className={`w-full text-left px-3 py-1.5 text-xs hover:bg-white/10 transition-colors flex items-center justify-between cursor-pointer ${
-                          currency === c ? "text-white font-semibold" : "text-white/70"
-                        }`}
-                      >
-                        <span className="font-mono">{c}</span>
-                        {currency === c && (
-                          <span
-                            className="w-1.5 h-1.5 rounded-full inline-block"
-                            style={{
-                              background:
-                                "radial-gradient(circle at 30% 30%, #ffffff 0%, #BFC3C8 70%, #1a160e 100%)",
-                              boxShadow: "0 0 5px rgba(191,195,200,0.8)",
-                            }}
-                          />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Search */}
-              <button
-                onClick={() => setIsSearchOpen(true)}
-                aria-label="Search Collection"
-                className="text-white/80 hover:text-white transition-colors cursor-pointer"
-              >
-                <Search className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-
-              {/* Private Client Salon / Account */}
-              <Link
-                href="/account"
-                aria-label="Client Account"
-                className="text-white/80 hover:text-white transition-colors cursor-pointer"
-              >
-                <User className="w-4 h-4 sm:w-5 sm:h-5" />
-              </Link>
-
-              {/* Cart with Glossy Metallic Badge */}
-              <button
-                onClick={openCart}
-                aria-label="Shopping Bag"
-                className="text-white/80 hover:text-white transition-colors relative cursor-pointer"
-              >
-                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
-                {itemCount > 0 && (
-                  <span
-                    className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-black text-[9px] font-bold flex items-center justify-center animate-pulse"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 30% 30%, #ffffff 0%, #E8E8E8 40%, #BFC3C8 70%, #666666 100%)",
-                      boxShadow: "0 0 8px rgba(255,255,255,0.8)",
-                    }}
-                  >
-                    {itemCount}
-                  </span>
-                )}
-              </button>
-
-              {/* Mobile Menu Hamburger */}
-              <button
-                onClick={() => setIsMobileMenuOpen(true)}
-                aria-label="Open mobile menu"
-                className="md:hidden text-white/80 hover:text-white transition-colors cursor-pointer"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
-            </div>
+            {/* Mobile Menu Hamburger */}
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Open mobile menu"
+              className="md:hidden p-2 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
           </div>
         </header>
+      </div>
 
       {/* Simplified Luxury Mobile Drawer */}
       {isMobileMenuOpen && (
@@ -202,83 +209,59 @@ export function Header() {
             </Link>
             <button
               onClick={() => setIsMobileMenuOpen(false)}
-              className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-white transition-colors"
+              aria-label="Close mobile menu"
+              className="p-2 text-white/70 hover:text-white"
             >
-              <X className="w-5 h-5" />
+              <X className="w-6 h-6" />
             </button>
           </div>
 
-          <nav className="flex flex-col gap-6 py-8 text-lg uppercase tracking-[0.2em] font-sans font-medium">
+          <nav className="flex flex-col space-y-6 my-auto text-center">
             <Link
               href="/shop"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-white/80 hover:text-white transition-colors flex items-center justify-between"
+              className="font-serif text-2xl text-white hover:text-[#BFC3C8] transition-colors"
             >
-              <span>High Jewellery Collection</span>
-              <span className="text-xs font-mono text-white/40">12 Works</span>
+              High Jewellery Collection
             </Link>
             <Link
               href="/shop?category=new-arrivals"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-white/80 hover:text-white transition-colors flex items-center justify-between"
+              className="font-serif text-2xl text-white hover:text-[#BFC3C8] transition-colors"
             >
-              <span>Nouveautés 2026</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-[#E8E8E8]">
-                Exclusive
-              </span>
+              New Creations & Arrivals
+            </Link>
+            <Link
+              href="/shop?category=rings"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="font-serif text-2xl text-white hover:text-[#BFC3C8] transition-colors"
+            >
+              Solitaire & Halo Rings
             </Link>
             <Link
               href="/story"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-white/80 hover:text-white transition-colors"
+              className="font-serif text-2xl text-white hover:text-[#BFC3C8] transition-colors"
             >
-              Our Place Vendôme Story
-            </Link>
-            <Link
-              href="/contact"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="text-white/80 hover:text-white transition-colors"
-            >
-              Private Salon Appointment
+              Maison Heritage & Craft
             </Link>
             <Link
               href="/account"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-white/80 hover:text-white transition-colors"
+              className="font-serif text-2xl text-white hover:text-[#BFC3C8] transition-colors"
             >
-              Client Concierge Account
+              VIP Concierge & Client Salon
             </Link>
           </nav>
 
-          <div className="pt-6 border-t border-white/10 flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-white/50 uppercase tracking-widest">
-                Currency
-              </span>
-              <div className="flex gap-2">
-                {currencies.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => setCurrency(c)}
-                    className={`px-3 py-1.5 text-xs font-mono rounded-full border ${
-                      currency === c
-                        ? "border-[#BFC3C8] text-white bg-white/15 font-bold"
-                        : "border-white/10 text-white/60"
-                    }`}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <p className="text-[10px] text-white/40 font-mono tracking-widest text-center uppercase">
-              12 Place Vendôme, 75001 Paris
-            </p>
+          <div className="pt-6 border-t border-white/10 flex items-center justify-between text-xs text-white/50">
+            <span>Place Vendôme • Paris</span>
+            <span>Bespoke Fine Jewellery</span>
           </div>
         </div>
       )}
 
-      {/* Search Modal */}
+      {/* Global Search Modal */}
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </>
   );

@@ -19,7 +19,7 @@ export default function HomePage() {
     <main className="relative min-h-screen bg-[#000000] text-white overflow-hidden">
       <DiamondSparkles density={20} />
       <Header />
-      <div className="pt-16">
+      <div>
         <HeroSection />
         <AnnouncementBar />
         <ImmersivePortalScroll />

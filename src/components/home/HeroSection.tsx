@@ -24,7 +24,7 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative w-full h-[calc(100vh-64px)] min-h-[640px] flex items-center justify-center overflow-hidden bg-[#000000]">
+    <section className="relative w-full h-screen min-h-[640px] flex items-center justify-center overflow-hidden bg-[#000000] pt-16 sm:pt-20">
       {/* Full-Screen Video Background with Poster & Responsive Sources */}
       <div className="absolute inset-0 z-0">
         <LuxuryVideo
