@@ -46,6 +46,7 @@ export function ImmersivePortalScroll() {
   return (
     <section
       ref={containerRef}
+      id="immersive-showroom"
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {

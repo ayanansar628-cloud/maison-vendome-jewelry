@@ -1,5 +1,6 @@
 import { Header } from "@/components/navigation/Header";
 import { HeroSection } from "@/components/home/HeroSection";
+import { AnnouncementBar } from "@/components/navigation/AnnouncementBar";
 import { ImmersivePortalScroll } from "@/components/home/ImmersivePortalScroll";
 import { JewelleryMacroSection } from "@/components/home/JewelleryMacroSection";
 import { Layered3DShowcase } from "@/components/home/Layered3DShowcase";
@@ -18,8 +19,9 @@ export default function HomePage() {
     <main className="relative min-h-screen bg-[#000000] text-white overflow-hidden">
       <DiamondSparkles density={20} />
       <Header />
-      <div className="pt-[100px]">
+      <div className="pt-16">
         <HeroSection />
+        <AnnouncementBar />
         <ImmersivePortalScroll />
         <JewelleryMacroSection />
         <Layered3DShowcase />

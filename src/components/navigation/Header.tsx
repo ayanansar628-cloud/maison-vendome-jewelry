@@ -15,7 +15,6 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { SearchModal } from "./SearchModal";
-import { AnnouncementBar, GlossyMetallicOrb } from "./AnnouncementBar";
 import { Currency } from "@/types";
 
 export function Header() {
@@ -39,20 +38,14 @@ export function Header() {
 
   return (
     <>
-      {/* 
-        FIXED NAVIGATION CONTAINER:
-        Header (h-16) + Announcement Bar (h-9) = 100px total rock-stable position.
-        The banner itself stays stably positioned directly below the header without jumping.
-      */}
-      <div className="fixed top-0 left-0 right-0 z-40 bg-[#000000]">
-        {/* Main Luxury Navigation Bar (Strict Black, White & Silver) */}
-        <header
-          className={`w-full h-16 transition-colors duration-300 ${
-            isScrolled
-              ? "bg-[#000000]/98 backdrop-blur-2xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.9)]"
-              : "bg-[#000000]/90 backdrop-blur-md border-b border-white/5"
-          }`}
-        >
+      {/* Main Luxury Navigation Bar (Strict Black, White & Silver - Fixed 64px) */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 w-full h-16 transition-colors duration-300 ${
+          isScrolled
+            ? "bg-[#000000]/98 backdrop-blur-2xl border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.9)]"
+            : "bg-[#000000]/90 backdrop-blur-md border-b border-white/5"
+        }`}
+      >
           <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 md:px-12 flex items-center justify-between">
             {/* LEFT: Brand Logo with Glossy Metallic Silver Orb */}
             <Link href="/" className="group flex flex-col items-start shrink-0">
@@ -190,10 +183,6 @@ export function Header() {
             </div>
           </div>
         </header>
-
-        {/* Stable Announcement Banner Directly Below Header */}
-        <AnnouncementBar />
-      </div>
 
       {/* Simplified Luxury Mobile Drawer */}
       {isMobileMenuOpen && (

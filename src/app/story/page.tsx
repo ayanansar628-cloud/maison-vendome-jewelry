@@ -42,7 +42,7 @@ export default function StoryPage() {
       <Header />
 
       {/* Cinematic Hero */}
-      <section className="relative w-full h-[70vh] min-h-[500px] flex items-center justify-center overflow-hidden">
+      <section className="relative w-full h-[70vh] min-h-[500px] pt-16 flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
           <LuxuryVideo
             desktopSrc="/videos/craftsmanship-atelier.mp4"

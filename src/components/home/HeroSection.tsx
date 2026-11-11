@@ -14,14 +14,17 @@ export function HeroSection() {
   }, []);
 
   const scrollToContent = () => {
-    const target = document.getElementById("macro-experience");
+    const target =
+      document.getElementById("announcement-strip") ||
+      document.getElementById("immersive-showroom") ||
+      document.getElementById("macro-experience");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     }
   };
 
   return (
-    <section className="relative w-full h-[calc(100vh-100px)] min-h-[640px] flex items-center justify-center overflow-hidden bg-[#000000]">
+    <section className="relative w-full h-[calc(100vh-64px)] min-h-[640px] flex items-center justify-center overflow-hidden bg-[#000000]">
       {/* Full-Screen Video Background with Poster & Responsive Sources */}
       <div className="absolute inset-0 z-0">
         <LuxuryVideo
