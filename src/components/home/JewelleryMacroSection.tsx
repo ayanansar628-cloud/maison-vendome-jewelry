@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Eye, ShieldCheck, Play, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Eye, ShieldCheck, Play, Volume2, VolumeX } from "lucide-react";
 import { LuxuryVideo } from "@/components/ui/LuxuryVideo";
 import { VIDEO_CONFIG } from "@/config/videos";
 import { PRODUCTS } from "@/data/products";
@@ -56,8 +56,7 @@ export function JewelleryMacroSection() {
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         {/* Section Label */}
         <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">
-            <Sparkles className="w-3.5 h-3.5 text-white" />
+          <div className="flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">
             <span>Cinematic Sequence 02 • Macro Gemology</span>
           </div>
           <span className="text-[11px] font-mono text-white/50 uppercase tracking-widest hidden sm:inline-block">

@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   Star,
   ShieldCheck,
-  Sparkles,
   ThumbsUp,
   X,
   Plus,
@@ -141,8 +140,7 @@ export function CustomerReviewsSection({
         {/* Section Header */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6 pb-8 border-b border-white/10">
           <div>
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
               <span>Patron Testimonials & Certified Appraisals</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">

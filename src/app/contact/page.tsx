@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
   MapPin,
   Phone,
   Mail,
@@ -95,8 +94,7 @@ export default function ContactPage() {
       <div className="pt-28 pb-24 max-w-7xl mx-auto px-6 md:px-12">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-3">
             <span>Salons Privés & Concierge</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
@@ -151,7 +149,7 @@ export default function ContactPage() {
 
             <div className="space-y-3 pt-4 border-t border-white/10 text-xs">
               <div className="flex items-center gap-3 text-white/80">
-                <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
+                <MapPin className="w-4 h-4 text-[#BFC3C8]" />
                 <span>Salons Privés: Paris • London • Geneva • New York</span>
               </div>
               <div className="flex items-center gap-3 text-white/80">

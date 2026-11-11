@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, Calendar, Clock, MapPin, Phone, Check, ShieldCheck } from "lucide-react";
+import { Calendar, Clock, MapPin, Phone, Check, ShieldCheck } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -82,8 +82,7 @@ export function VipConciergeSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
             {/* Left Column: Salon Invitation (Scrubbed from Left) */}
             <div ref={leftColRef} className="lg:col-span-6 space-y-6 will-change-transform">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-                <Sparkles className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
                 <span>Salons Privés • Private Joaillier</span>
               </div>
 
@@ -107,7 +106,7 @@ export function VipConciergeSection() {
                   <span>Historic Flagship: 12 Place Vendôme, 75001 Paris, France</span>
                 </div>
                 <div className="flex items-center gap-3 text-white/80">
-                  <Sparkles className="w-4 h-4 text-[#BFC3C8] shrink-0" />
+                  <Check className="w-4 h-4 text-[#BFC3C8] shrink-0" />
                   <span>Private Viewings & Bespoke Salon Consultations by Appointment</span>
                 </div>
                 <div className="flex items-center gap-3 text-white/80">

@@ -10,7 +10,6 @@ import {
   X,
   ChevronDown,
   Globe,
-  Sparkles,
   ArrowRight,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -85,9 +84,8 @@ export function Header() {
           <nav className="hidden md:flex items-center">
             <Link
               href="/shop"
-              className="px-5 py-2 rounded-full hover:bg-white/15 text-white font-semibold transition-all duration-300 flex items-center gap-2 border border-white/20 hover:border-white/40 bg-white/5 cursor-pointer shadow-sm text-xs uppercase tracking-[0.24em] group"
+              className="px-5 py-2 rounded-full hover:bg-white/15 text-white font-semibold transition-all duration-300 flex items-center border border-white/20 hover:border-white/40 bg-white/5 cursor-pointer shadow-sm text-xs uppercase tracking-[0.24em]"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#BFC3C8] group-hover:rotate-12 transition-transform" />
               <span>Shop</span>
             </Link>
           </nav>
@@ -221,9 +219,8 @@ export function Header() {
             <Link
               href="/shop"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="font-serif text-3xl text-white hover:text-[#BFC3C8] transition-colors flex items-center justify-center gap-2"
+              className="font-serif text-3xl text-white hover:text-[#BFC3C8] transition-colors flex items-center justify-center"
             >
-              <Sparkles className="w-5 h-5 text-[#BFC3C8]" />
               <span>Shop All Creations ({PRODUCTS.length})</span>
             </Link>
             <Link

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LuxuryVideo } from "@/components/ui/LuxuryVideo";
@@ -91,8 +91,7 @@ export function HeroSection() {
         className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center will-change-transform"
       >
         {/* Sub-header Brand Crest */}
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[11px] uppercase tracking-[0.3em] text-white mb-6 shadow-lg">
-          <Sparkles className="w-3.5 h-3.5 text-[#BFC3C8]" />
+        <div className="flex items-center px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[11px] uppercase tracking-[0.3em] text-white mb-6 shadow-lg">
           <span>Haute Joaillerie • Place Vendôme</span>
         </div>
 

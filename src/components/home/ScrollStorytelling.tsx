@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, Eye, ArrowRight, ShieldCheck, Gem } from "lucide-react";
+import { Eye, ArrowRight, ShieldCheck, Gem } from "lucide-react";
 import { useQuickView } from "@/context/QuickViewContext";
 import { PRODUCTS } from "@/data/products";
 
@@ -74,8 +74,7 @@ export function ScrollStorytelling() {
               transform: `translateY(${Math.max(0, (0.3 - scrollProgress) * 60)}px)`,
             }}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-              <Sparkles className="w-3 h-3" />
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
               <span>Genesis of Brilliance • Act I</span>
             </div>
 

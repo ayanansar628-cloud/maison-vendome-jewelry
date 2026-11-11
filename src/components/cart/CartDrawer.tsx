@@ -11,7 +11,6 @@ import {
   Gift,
   ShieldCheck,
   Truck,
-  Sparkles,
   ArrowRight,
   Check,
 } from "lucide-react";
@@ -67,8 +66,7 @@ export function CartDrawer() {
         <div className="w-screen max-w-md bg-[#0a0a0d] border-l border-white/10 text-white flex flex-col shadow-2xl">
           {/* Header */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
+            <div className="flex items-center">
               <h2 className="font-display tracking-[0.2em] text-sm uppercase text-white">
                 Your Shopping Bag ({itemCount})
               </h2>

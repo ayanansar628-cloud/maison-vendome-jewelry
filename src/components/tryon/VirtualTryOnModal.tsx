@@ -6,7 +6,6 @@ import {
   X,
   Camera,
   RotateCcw,
-  Sparkles,
   ShoppingBag,
   Sliders,
   Download,
@@ -362,8 +361,7 @@ export function VirtualTryOnModal() {
       <div className="relative w-full max-w-5xl h-[92vh] max-h-[820px] bg-[#0c0c11] border border-[#BFC3C8]/40 rounded-3xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.95)] flex flex-col text-white">
         {/* Top Studio Bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#07070a]">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
+          <div className="flex items-center">
             <div>
               <span className="font-display tracking-[0.2em] text-xs uppercase text-white block">
                 Maison Vendôme AR Studio

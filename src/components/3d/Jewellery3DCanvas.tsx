@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
   RotateCcw,
-  Sparkles,
   Maximize2,
   ZoomIn,
   ZoomOut,
@@ -488,7 +487,6 @@ export function Jewellery3DCanvas({
       {/* Fallback if WebGL is unavailable */}
       {!webglSupported && (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-black/95 z-20">
-          <Sparkles className="w-10 h-10 text-[#BFC3C8] mb-3 animate-pulse" />
           <h4 className="font-serif text-xl text-white mb-2">3D WebGL Acceleration Required</h4>
           <p className="text-xs text-white/60 max-w-sm">
             Interactive facet refraction requires WebGL hardware acceleration. Please inspect in standard high-resolution photography.

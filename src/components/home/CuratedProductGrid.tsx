@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PRODUCTS } from "@/data/products";
@@ -86,8 +86,7 @@ export function CuratedProductGrid() {
         {/* Header & Tabs (Scrubbed from Left) */}
         <div ref={headerRef} className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 sm:mb-10 gap-6 sm:gap-8 will-change-transform">
           <div>
-            <div className="flex items-center gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#BFC3C8] mb-2 sm:mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center text-[10px] sm:text-[11px] uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#BFC3C8] mb-2 sm:mb-3">
               <span>Curated Selection • Direct from Place Vendôme</span>
             </div>
             <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-white">

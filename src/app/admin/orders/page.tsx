@@ -15,7 +15,6 @@ import {
   Eye,
   RefreshCw,
   X,
-  Sparkles,
   Banknote,
   MapPin,
   Calendar,

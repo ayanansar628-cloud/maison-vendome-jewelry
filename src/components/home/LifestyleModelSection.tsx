@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Eye, ShoppingBag, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, ShoppingBag, ShieldCheck } from "lucide-react";
 import { LuxuryVideo } from "@/components/ui/LuxuryVideo";
 import { VIDEO_CONFIG } from "@/config/videos";
 import { PRODUCTS } from "@/data/products";
@@ -70,8 +70,7 @@ export function LifestyleModelSection() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6">
           <div>
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
               <span>Cinematic Sequence 03 • Portée en Mouvement</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl text-white">

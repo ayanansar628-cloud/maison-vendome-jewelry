@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Sparkles,
   Heart,
   ShoppingBag,
   ShieldCheck,
@@ -396,8 +395,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           {/* Right Column: Pricing, Specs, Customization & Actions (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
             <div>
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-medium">
-                <Sparkles className="w-3 h-3" />
+              <div className="flex items-center text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-medium">
                 <span>{product.collection}</span>
               </div>
               <h1 className="font-serif text-2xl sm:text-4xl text-white mt-1 leading-tight">

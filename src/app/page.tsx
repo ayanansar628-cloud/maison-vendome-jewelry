@@ -13,7 +13,6 @@ import { CuratedProductGrid } from "@/components/home/CuratedProductGrid";
 import { BrandStorySection } from "@/components/home/BrandStorySection";
 import { VipConciergeSection } from "@/components/home/VipConciergeSection";
 import { Footer } from "@/components/navigation/Footer";
-import { DiamondSparkles } from "@/components/ui/DiamondSparkles";
 import { GenZInteractiveAtmosphere } from "@/components/home/GenZInteractiveAtmosphere";
 
 export default function HomePage() {
@@ -21,9 +20,6 @@ export default function HomePage() {
     <main className="relative min-h-screen bg-[#000000] text-white overflow-hidden selection:bg-white selection:text-black">
       {/* Gen-Z Interactive Floating Atmosphere (Specular Spheres & Magnetic Cursor Aura) */}
       <GenZInteractiveAtmosphere />
-
-      {/* Ambient Diamond Sparkles Dust Layer */}
-      <DiamondSparkles density={22} />
 
       {/* Floating Glassmorphic Pill Navigation Header */}
       <Header />

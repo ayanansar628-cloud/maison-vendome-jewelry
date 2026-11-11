@@ -3,7 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Eye, ShoppingBag } from "lucide-react";
+import { ArrowRight, Eye, ShoppingBag } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PRODUCTS } from "@/data/products";
@@ -93,8 +93,7 @@ export function SignatureShowcase() {
         {/* Editorial Top Bar (Scrubbed from Left) */}
         <div ref={topBarRef} className="flex flex-col md:flex-row items-start md:items-end justify-between border-b border-white/10 pb-6 mb-10 gap-6 will-change-transform">
           <div>
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center text-[11px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
               <span>Editorial Portfolio • Paris Edition</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">

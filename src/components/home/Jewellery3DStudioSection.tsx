@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, Eye, ShieldCheck, ArrowRight, Award, Compass, Layers } from "lucide-react";
+import { Eye, ShieldCheck, ArrowRight, Award, Compass, Layers } from "lucide-react";
 import { Jewellery3DCanvas } from "@/components/3d/Jewellery3DCanvas";
 
 export function Jewellery3DStudioSection() {
@@ -54,8 +54,7 @@ export function Jewellery3DStudioSection() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6">
           <div>
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
               <span>Interactive 3D Virtual Atelier</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white font-light">

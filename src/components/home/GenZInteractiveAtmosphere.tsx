@@ -7,7 +7,7 @@ interface FloatingOrb {
   baseX: number;
   baseY: number;
   size: number;
-  type: "glass" | "silver" | "diamond";
+  type: "glass" | "silver";
   floatSpeed: number;
   floatOffset: number;
   parallaxFactor: number;
@@ -20,15 +20,15 @@ export function GenZInteractiveAtmosphere() {
   const [isTouch, setIsTouch] = useState(false);
   const animFrameRef = useRef<number | null>(null);
 
-  // 12 carefully balanced floating objects in 3D depth
+  // Carefully balanced floating specular orbs in 3D depth (no star shapes)
   const [orbs] = useState<FloatingOrb[]>([
     { id: 1, baseX: 12, baseY: 18, size: 28, type: "silver", floatSpeed: 4.2, floatOffset: 0, parallaxFactor: 24 },
     { id: 2, baseX: 88, baseY: 24, size: 36, type: "glass", floatSpeed: 5.1, floatOffset: 1.5, parallaxFactor: 32 },
-    { id: 3, baseX: 8, baseY: 52, size: 20, type: "diamond", floatSpeed: 3.8, floatOffset: 0.8, parallaxFactor: 18 },
+    { id: 3, baseX: 8, baseY: 52, size: 20, type: "glass", floatSpeed: 3.8, floatOffset: 0.8, parallaxFactor: 18 },
     { id: 4, baseX: 92, baseY: 68, size: 32, type: "silver", floatSpeed: 4.7, floatOffset: 2.1, parallaxFactor: 28 },
     { id: 5, baseX: 18, baseY: 85, size: 40, type: "glass", floatSpeed: 6.0, floatOffset: 3.2, parallaxFactor: 36 },
     { id: 6, baseX: 84, baseY: 92, size: 22, type: "silver", floatSpeed: 4.0, floatOffset: 1.0, parallaxFactor: 20 },
-    { id: 7, baseX: 5, baseY: 35, size: 16, type: "diamond", floatSpeed: 3.5, floatOffset: 2.5, parallaxFactor: 15 },
+    { id: 7, baseX: 5, baseY: 35, size: 16, type: "silver", floatSpeed: 3.5, floatOffset: 2.5, parallaxFactor: 15 },
     { id: 8, baseX: 95, baseY: 42, size: 24, type: "glass", floatSpeed: 4.8, floatOffset: 0.5, parallaxFactor: 22 },
   ]);
 
@@ -167,19 +167,6 @@ export function GenZInteractiveAtmosphere() {
               >
                 {/* Internal Specular Bevel Highlight */}
                 <div className="absolute top-1 left-2 w-2 h-1 rounded-full bg-white/70 blur-[0.5px]" />
-              </div>
-            )}
-
-            {orb.type === "diamond" && (
-              <div className="w-full h-full relative flex items-center justify-center">
-                {/* 4-Point Prismatic Diamond Star */}
-                <div
-                  className="w-full h-full rotate-45 border border-white/60 bg-white/20 backdrop-blur-sm animate-pulse"
-                  style={{
-                    boxShadow: "0 0 12px rgba(255,255,255,0.7), inset 0 0 4px rgba(255,255,255,0.8)",
-                  }}
-                />
-                <div className="absolute w-1.5 h-1.5 rounded-full bg-white blur-[0.5px] shadow-[0_0_8px_#ffffff]" />
               </div>
             )}
           </div>

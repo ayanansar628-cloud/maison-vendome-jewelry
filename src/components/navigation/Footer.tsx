@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -82,8 +82,7 @@ export function Footer() {
       <div ref={newsletterRef} className="border-b border-white/10 py-16 px-6 md:px-12 bg-[#060608] will-change-transform">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-xl text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
               <span>Gazette de la Maison Vendôme</span>
             </div>
             <h3 className="font-serif text-2xl sm:text-3xl text-white">

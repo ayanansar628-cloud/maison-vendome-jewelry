@@ -3,7 +3,7 @@
 import React, { useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, Eye, ArrowRight } from "lucide-react";
+import { Eye, ArrowRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PRODUCTS } from "@/data/products";
@@ -267,8 +267,7 @@ export function DirectionalScrollStory() {
             ref={s1Text}
             className="lg:col-span-6 space-y-6 will-change-transform order-1"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
               <span>Scroll Reveal 01 • Left-to-Right Composition</span>
             </div>
 
@@ -378,8 +377,7 @@ export function DirectionalScrollStory() {
             ref={s2Text}
             className="lg:col-span-6 space-y-6 will-change-transform order-1 lg:order-2"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] uppercase tracking-[0.25em] text-emerald-400">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] uppercase tracking-[0.25em] text-emerald-400">
               <span>Scroll Reveal 02 • Right-to-Left Merge</span>
             </div>
 
@@ -443,8 +441,7 @@ export function DirectionalScrollStory() {
             ref={s3Text}
             className="lg:col-span-6 space-y-6 will-change-transform"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
               <span>Scroll Reveal 03 • Kinetic Rising Composition</span>
             </div>
 
@@ -511,8 +508,7 @@ export function DirectionalScrollStory() {
         className="relative w-full py-20 md:py-36 px-4 sm:px-6 md:px-12 max-w-5xl mx-auto border-t border-white/10 text-center overflow-hidden"
       >
         <div ref={s4Text} className="space-y-4 max-w-2xl mx-auto mb-8 will-change-transform">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#BFC3C8]/20 border border-[#BFC3C8]/40 text-[10px] uppercase tracking-[0.25em] text-[#E8E8E8]">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#BFC3C8]/20 border border-[#BFC3C8]/40 text-[10px] uppercase tracking-[0.25em] text-[#E8E8E8]">
             <span>Scroll Reveal 04 • Zoom Ultime Avant</span>
           </div>
 

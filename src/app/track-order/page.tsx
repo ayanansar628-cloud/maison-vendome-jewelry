@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Clock,
   Truck,
-  Sparkles,
   MapPin,
   ShieldCheck,
   AlertCircle,
@@ -132,8 +131,7 @@ function TrackOrderContent() {
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Title */}
       <div className="text-center max-w-xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
           <span>Real-time Vault Dispatch Telemetry</span>
         </div>
         <h1 className="font-serif text-3xl sm:text-5xl text-white">Track Your Acquisition</h1>

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Eye, ShoppingBag, Sparkles, Check } from "lucide-react";
+import { Heart, Eye, ShoppingBag, Check } from "lucide-react";
 import { Product } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -217,10 +217,9 @@ export function ProductCard({
 
           <button
             onClick={handleAddToCart}
-            className="text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.15em] font-sans font-semibold text-[#BFC3C8] group-hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+            className="text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.15em] font-sans font-semibold text-[#BFC3C8] group-hover:text-white flex items-center transition-colors cursor-pointer"
           >
-            <span className="hidden xs:inline">Acquire</span>
-            <Sparkles className="w-3 h-3 text-[#BFC3C8]" />
+            <span>Acquire</span>
           </button>
         </div>
       </div>

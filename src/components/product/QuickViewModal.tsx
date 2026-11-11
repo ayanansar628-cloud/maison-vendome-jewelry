@@ -8,7 +8,6 @@ import {
   Heart,
   ShoppingBag,
   ShieldCheck,
-  Sparkles,
   ArrowRight,
   Check,
   Video,

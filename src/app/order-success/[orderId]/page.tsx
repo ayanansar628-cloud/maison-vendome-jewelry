@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   CheckCircle2,
-  Sparkles,
   ArrowRight,
   Package,
   MapPin,
@@ -85,8 +84,7 @@ function OrderSuccessContent() {
               <CheckCircle2 className="w-9 h-9 sm:w-11 sm:h-11" />
             </div>
 
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
               <span>Acquisition Confirmed & Vault Secured</span>
             </div>
 

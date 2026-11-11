@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Sparkles,
   ShieldCheck,
   Truck,
   CheckCircle2,
@@ -342,8 +341,7 @@ export default function CheckoutPage() {
       <div className="pt-28 pb-24 max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         {/* Checkout Header */}
         <div className="text-center max-w-xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
             <span>Place Vendôme Private Desk</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-5xl text-white font-light">
@@ -550,8 +548,7 @@ export default function CheckoutPage() {
                     <MapPin className="w-4 h-4 text-[#BFC3C8]" />
                     <span>2. Delivery Address</span>
                   </h2>
-                  <span className="text-[10px] font-mono text-[#BFC3C8] uppercase tracking-wider flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-white" />
+                  <span className="text-[10px] font-mono text-[#BFC3C8] uppercase tracking-wider flex items-center">
                     <span>Auto PIN Code Detection</span>
                   </span>
                 </div>

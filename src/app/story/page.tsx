@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ArrowRight, ShieldCheck, Gem, Award, History, Clock } from "lucide-react";
+import { ArrowRight, ShieldCheck, Gem, Award, History, Clock } from "lucide-react";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { LuxuryVideo } from "@/components/ui/LuxuryVideo";
@@ -54,8 +54,7 @@ export default function StoryPage() {
         </div>
 
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-4">
             <span>Fondée Place Vendôme Paris • 1894</span>
           </div>
           <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl text-white">

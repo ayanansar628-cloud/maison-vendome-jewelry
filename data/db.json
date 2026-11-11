@@ -59,6 +59,18 @@
       "status": "active",
       "createdAt": "2026-11-11T14:00:08.753Z",
       "updatedAt": "2026-11-11T14:00:08.753Z"
+    },
+    {
+      "id": "cust_1794405853210_p9utma",
+      "fullName": "Gulshan Kumar",
+      "email": "gulshanyadav62000@gmail.com",
+      "mobile": "8810381949",
+      "passwordHash": "39e1657c4851f9c33821096ef0a03fb1bc512ebde8249547a88762d4617591489b06abf891849a769ecf8989a343ca9f6f47de1a16676c64142d2f98ef883e79",
+      "passwordSalt": "21cd34249d38b85b83b65d4e318bd4cc",
+      "role": "customer",
+      "status": "active",
+      "createdAt": "2026-11-11T14:04:13.210Z",
+      "updatedAt": "2026-11-11T14:04:13.210Z"
     }
   ],
   "addresses": [
@@ -113,9 +125,110 @@
       "isDefault": true,
       "createdAt": "2026-11-11T14:00:08.757Z",
       "updatedAt": "2026-11-11T14:00:08.757Z"
+    },
+    {
+      "id": "addr_1794405853212_0apk",
+      "customerId": "cust_1794405853210_p9utma",
+      "fullName": "Gulshan",
+      "mobile": "8810381949",
+      "fullAddress": "gurgaon",
+      "district": "Jodhpur",
+      "state": "Rajasthan",
+      "pinCode": "342001",
+      "isDefault": true,
+      "createdAt": "2026-11-11T14:04:13.212Z",
+      "updatedAt": "2026-11-11T14:14:13.941Z"
     }
   ],
   "orders": [
+    {
+      "customerId": "cust_1794405853210_p9utma",
+      "customerName": "Gulshan",
+      "customerEmail": "gulshanyadav62000@gmail.com",
+      "customerMobile": "8810381949",
+      "items": [
+        {
+          "productId": "necklace-emerald-cascade",
+          "slug": "empress-emerald-marquise-cascade",
+          "name": "The Empress Emerald & Diamond Cascade",
+          "image": "/images/products/necklace-002-front.jpg",
+          "price": 135000,
+          "quantity": 1,
+          "selectedSize": "42 cm",
+          "selectedMetal": "18K White Gold",
+          "subtotal": 135000
+        }
+      ],
+      "subtotal": 135000,
+      "shipping": 0,
+      "giftWrap": true,
+      "total": 135000,
+      "deliveryAddress": {
+        "fullName": "Gulshan",
+        "mobile": "8810381949",
+        "fullAddress": "gurgaon",
+        "district": "Jodhpur",
+        "state": "Rajasthan",
+        "pinCode": "342001"
+      },
+      "paymentMethod": "COD",
+      "paymentStatus": "PENDING",
+      "orderStatus": "ORDER PLACED",
+      "statusTimeline": [
+        {
+          "status": "ORDER PLACED",
+          "timestamp": "2026-11-11T14:14:13.944Z",
+          "note": "Order placed successfully via Cash on Delivery. Dedicated armored courier allocated."
+        }
+      ],
+      "id": "MV-20261111-3467",
+      "createdAt": "2026-11-11T14:14:13.944Z",
+      "updatedAt": "2026-11-11T14:14:13.944Z"
+    },
+    {
+      "customerId": "cust_1794405853210_p9utma",
+      "customerName": "Gulshan Kumar",
+      "customerEmail": "gulshanyadav62000@gmail.com",
+      "customerMobile": "8810381949",
+      "items": [
+        {
+          "productId": "necklace-emerald-cascade",
+          "slug": "empress-emerald-marquise-cascade",
+          "name": "The Empress Emerald & Diamond Cascade",
+          "image": "/images/products/necklace-002-front.jpg",
+          "price": 135000,
+          "quantity": 1,
+          "selectedSize": "42 cm",
+          "selectedMetal": "18K White Gold",
+          "subtotal": 135000
+        }
+      ],
+      "subtotal": 135000,
+      "shipping": 0,
+      "giftWrap": true,
+      "total": 135000,
+      "deliveryAddress": {
+        "fullName": "Gulshan Kumar",
+        "mobile": "8810381949",
+        "fullAddress": "Mirzapur , Kalyanpur",
+        "district": "Samastipur",
+        "state": "Bihar",
+        "pinCode": "848302"
+      },
+      "paymentMethod": "COD",
+      "paymentStatus": "PENDING",
+      "orderStatus": "ORDER PLACED",
+      "statusTimeline": [
+        {
+          "status": "ORDER PLACED",
+          "timestamp": "2026-11-11T14:04:13.213Z",
+          "note": "Order placed successfully via Cash on Delivery. Dedicated armored courier allocated."
+        }
+      ],
+      "id": "MV-20261111-9702",
+      "createdAt": "2026-11-11T14:04:13.213Z",
+      "updatedAt": "2026-11-11T14:04:13.213Z"
+    },
     {
       "customerId": "cust_1794405608753_1738wd",
       "customerName": "Aarav Sharma",

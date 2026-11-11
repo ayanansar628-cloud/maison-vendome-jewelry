@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Sparkles,
   SlidersHorizontal,
   ChevronDown,
   X,
@@ -110,8 +109,7 @@ function ShopContent() {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
 
         <div className="relative z-10 max-w-2xl">
-          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
             <span>
               {activeCategoryObj ? activeCategoryObj.frenchName : "Haute Joaillerie Archive"}
             </span>

@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Sparkles,
   ArrowRight,
   Eye,
   ShoppingBag,
@@ -305,8 +304,7 @@ export function Layered3DShowcase() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d12] via-transparent to-transparent opacity-85" />
 
                     {/* Badge */}
-                    <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-[#E8E8E8]">
-                      <Sparkles className="w-3 h-3 text-[#BFC3C8]" />
+                    <div className="absolute top-4 left-4 z-10 flex items-center px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-[#E8E8E8]">
                       <span>{isForeground ? "Active Focus" : "Click to Inspect"}</span>
                     </div>
 

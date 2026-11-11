@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Award, Gem, ShieldCheck, Clock } from "lucide-react";
+import { ArrowRight, Award, Gem, ShieldCheck, Clock } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LuxuryVideo } from "@/components/ui/LuxuryVideo";
@@ -98,8 +98,7 @@ export function BrandStorySection() {
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         {/* Brand Headline (Scrubbed from Left) */}
         <div ref={headlineRef} className="max-w-3xl mb-12 will-change-transform">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="flex items-center text-[11px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-3">
             <span>Savoir-Faire • Place Vendôme</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white leading-[1.08]">

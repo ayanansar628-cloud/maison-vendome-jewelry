@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, X, ArrowUpRight, Sparkles } from "lucide-react";
+import { Search, X, ArrowUpRight } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import { Product } from "@/types";
 import { useCurrency } from "@/context/CurrencyContext";
@@ -81,8 +81,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     <div className="fixed inset-0 z-50 flex flex-col bg-black/90 backdrop-blur-2xl transition-all duration-300">
       {/* Top Bar */}
       <div className="flex items-center justify-between px-6 md:px-16 py-6 border-b border-white/10">
-        <div className="flex items-center gap-3">
-          <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
+        <div className="flex items-center">
           <span className="font-display tracking-[0.25em] text-xs uppercase text-[#BFC3C8]">
             Maison Vendôme Search Archive
           </span>

@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Sparkles, ChevronRight, Eye } from "lucide-react";
+import { ArrowUpRight, ArrowRight, ChevronRight, Eye } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CATEGORIES } from "@/data/categories";
@@ -129,8 +129,7 @@ export function CategoriesSection() {
         {/* Section Header (Scrubbed from Left) */}
         <div ref={headerRef} className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-6 will-change-transform">
           <div>
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
               <span>Interactive Haute Joaillerie Salons</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">

@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Eye, Gem, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, Gem, ShieldCheck } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import { useQuickView } from "@/context/QuickViewContext";
 
@@ -104,8 +104,7 @@ export function KineticEditorialScroll() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-20">
         {/* Sub-header Brand HUD */}
         <div className="flex items-center justify-center mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] uppercase tracking-[0.3em] text-[#BFC3C8] shadow-[0_0_20px_rgba(255,255,255,0.15)]">
-            <Sparkles className="w-3.5 h-3.5 text-white" />
+          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] uppercase tracking-[0.3em] text-[#BFC3C8] shadow-[0_0_20px_rgba(255,255,255,0.15)]">
             <span>Gen-Z Haute Joaillerie • Spatial Manifesto</span>
           </div>
         </div>

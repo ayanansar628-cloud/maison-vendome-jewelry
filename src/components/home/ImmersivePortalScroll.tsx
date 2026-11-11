@@ -4,7 +4,6 @@ import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Sparkles,
   Eye,
   ShieldCheck,
   ArrowRight,
@@ -506,8 +505,7 @@ export function ImmersivePortalScroll() {
                   </div>
 
                   {/* Masterwork Solitaire Pill */}
-                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/85 backdrop-blur-md border border-white/20 text-[9px] font-mono text-[#BFC3C8] flex items-center gap-1 shadow-md">
-                    <Sparkles className="w-3 h-3 text-white" />
+                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/85 backdrop-blur-md border border-white/20 text-[9px] font-mono text-[#BFC3C8] flex items-center shadow-md">
                     <span>{currentCategory.badge}</span>
                   </div>
 
