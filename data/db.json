@@ -47,6 +47,18 @@
       "status": "active",
       "createdAt": "2026-11-11T13:46:02.617Z",
       "updatedAt": "2026-11-11T13:46:02.617Z"
+    },
+    {
+      "id": "cust_1794405608753_1738wd",
+      "fullName": "Aarav Sharma",
+      "email": "aarav.delhi@example.com",
+      "mobile": "9876543210",
+      "passwordHash": "17ded65b5f1c98025e6152cac490d8df44b2e9249a4392fec55fc8b6aeb780d0f10bad5eeceb3dbeec73f066e0efa3144de906de7e8ced514b9839de820946b7",
+      "passwordSalt": "9b65a79289860db379c844674eea2ecf",
+      "role": "customer",
+      "status": "active",
+      "createdAt": "2026-11-11T14:00:08.753Z",
+      "updatedAt": "2026-11-11T14:00:08.753Z"
     }
   ],
   "addresses": [
@@ -88,9 +100,65 @@
       "isDefault": true,
       "createdAt": "2026-11-11T13:46:02.621Z",
       "updatedAt": "2026-11-11T13:46:02.621Z"
+    },
+    {
+      "id": "addr_1794405608757_mste",
+      "customerId": "cust_1794405608753_1738wd",
+      "fullName": "Aarav Sharma",
+      "mobile": "9876543210",
+      "fullAddress": "Flat 402, Royale Towers, Connaught Place",
+      "district": "Central Delhi",
+      "state": "Delhi",
+      "pinCode": "110001",
+      "isDefault": true,
+      "createdAt": "2026-11-11T14:00:08.757Z",
+      "updatedAt": "2026-11-11T14:00:08.757Z"
     }
   ],
   "orders": [
+    {
+      "customerId": "cust_1794405608753_1738wd",
+      "customerName": "Aarav Sharma",
+      "customerEmail": "aarav.delhi@example.com",
+      "customerMobile": "9876543210",
+      "items": [
+        {
+          "productId": "ring-etoile-solitaire",
+          "slug": "etoile-solitaire-diamond-ring",
+          "name": "L'Étoile Solitaire 5.20ct Diamond Ring",
+          "image": "/images/products/ring-001-front.jpg",
+          "price": 78000,
+          "quantity": 1,
+          "selectedMetal": "Platinum 950",
+          "subtotal": 78000
+        }
+      ],
+      "subtotal": 78000,
+      "shipping": 0,
+      "giftWrap": true,
+      "total": 78000,
+      "deliveryAddress": {
+        "fullName": "Aarav Sharma",
+        "mobile": "9876543210",
+        "fullAddress": "Flat 402, Royale Towers, Connaught Place",
+        "district": "Central Delhi",
+        "state": "Delhi",
+        "pinCode": "110001"
+      },
+      "paymentMethod": "COD",
+      "paymentStatus": "PENDING",
+      "orderStatus": "ORDER PLACED",
+      "statusTimeline": [
+        {
+          "status": "ORDER PLACED",
+          "timestamp": "2026-11-11T14:00:08.758Z",
+          "note": "Order placed successfully via Cash on Delivery. Dedicated armored courier allocated."
+        }
+      ],
+      "id": "MV-20261111-1831",
+      "createdAt": "2026-11-11T14:00:08.758Z",
+      "updatedAt": "2026-11-11T14:00:08.758Z"
+    },
     {
       "customerId": "cust_1794404762617_5ty1k2",
       "customerName": "Priya Kapoor",

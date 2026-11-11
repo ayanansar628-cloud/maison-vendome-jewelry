@@ -55,6 +55,77 @@ export default function CheckoutPage() {
   const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Automatic PIN code detection state (India)
+  const [isFetchingPin, setIsFetchingPin] = useState(false);
+  const [pinStatusMessage, setPinStatusMessage] = useState<{
+    type: "success" | "error" | "info";
+    text: string;
+  } | null>(null);
+
+  const handlePinCodeChange = async (value: string) => {
+    const cleanPin = value.replace(/\D/g, "").slice(0, 6);
+    setFormData((prev) => ({ ...prev, pinCode: cleanPin }));
+
+    // Reset status when modifying
+    setPinStatusMessage(null);
+    setFieldErrors((prev) => {
+      const copy = { ...prev };
+      delete copy.pinCode;
+      return copy;
+    });
+
+    // Only fetch when all 6 digits are entered
+    if (cleanPin.length === 6) {
+      if (!/^[1-9]\d{5}$/.test(cleanPin)) {
+        setFieldErrors((prev) => ({
+          ...prev,
+          pinCode: "Invalid Indian PIN code (cannot start with 0).",
+        }));
+        setPinStatusMessage({
+          type: "error",
+          text: "Invalid Indian PIN code (cannot start with 0).",
+        });
+        return;
+      }
+
+      setIsFetchingPin(true);
+      try {
+        const res = await fetch(`/api/pincode/${cleanPin}`);
+        const data = await res.json();
+        setIsFetchingPin(false);
+
+        if (res.ok && data.district && data.state) {
+          setFormData((prev) => ({
+            ...prev,
+            district: data.district,
+            state: data.state,
+          }));
+          setPinStatusMessage({
+            type: "success",
+            text: `Auto-detected: ${data.district}, ${data.state}`,
+          });
+          setFieldErrors((prev) => {
+            const copy = { ...prev };
+            delete copy.district;
+            delete copy.state;
+            return copy;
+          });
+        } else {
+          setPinStatusMessage({
+            type: "error",
+            text: data.error || "PIN code not found. You can enter District and State manually.",
+          });
+        }
+      } catch {
+        setIsFetchingPin(false);
+        setPinStatusMessage({
+          type: "error",
+          text: "Could not auto-fetch PIN details. Please enter District and State manually.",
+        });
+      }
+    }
+  };
+
   // Existing account password prompt modal state
   const [isExistingAccountModalOpen, setIsExistingAccountModalOpen] = useState(false);
   const [existingAccountPassword, setExistingAccountPassword] = useState("");
@@ -474,21 +545,83 @@ export default function CheckoutPage() {
 
               {/* 2. DELIVERY ADDRESS */}
               <div className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0e] border border-white/15 shadow-xl space-y-5">
-                <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-[#BFC3C8]" />
-                  <span>2. Insured Delivery Address</span>
-                </h2>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-[#BFC3C8]" />
+                    <span>2. Delivery Address</span>
+                  </h2>
+                  <span className="text-[10px] font-mono text-[#BFC3C8] uppercase tracking-wider flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-white" />
+                    <span>Auto PIN Code Detection</span>
+                  </span>
+                </div>
 
+                {/* PIN Code Field with Automatic Detection & Indicator */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-[11px] uppercase tracking-wider text-[#BFC3C8] font-mono flex items-center gap-1.5">
+                      <span>PIN Code (6 Digits) *</span>
+                    </label>
+                    {isFetchingPin && (
+                      <span className="text-[10px] font-mono text-white/70 flex items-center gap-1.5 animate-pulse">
+                        <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>Detecting District & State...</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={formData.pinCode}
+                      onChange={(e) => handlePinCodeChange(e.target.value)}
+                      placeholder="e.g. 110001 or 400053"
+                      className={`w-full bg-[#121217] border rounded-xl pl-4 pr-12 py-2.5 text-sm text-white font-mono placeholder-white/25 focus:outline-none transition-colors ${
+                        fieldErrors.pinCode
+                          ? "border-red-500"
+                          : pinStatusMessage?.type === "success"
+                          ? "border-emerald-500/80 bg-[#121614]"
+                          : "border-white/15 focus:border-white"
+                      }`}
+                    />
+                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2">
+                      {isFetchingPin ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : pinStatusMessage?.type === "success" ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      ) : (
+                        <span className="text-[10px] font-mono text-white/30">IN</span>
+                      )}
+                    </div>
+                  </div>
+                  {fieldErrors.pinCode && (
+                    <p className="text-[11px] text-red-400 mt-1">{fieldErrors.pinCode}</p>
+                  )}
+                  {pinStatusMessage && !fieldErrors.pinCode && (
+                    <p
+                      className={`text-[11px] mt-1 font-mono flex items-center gap-1 ${
+                        pinStatusMessage.type === "success" ? "text-emerald-400" : "text-amber-400"
+                      }`}
+                    >
+                      {pinStatusMessage.type === "success" && (
+                        <CheckCircle2 className="w-3 h-3 inline" />
+                      )}
+                      <span>{pinStatusMessage.text}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* Full Address / House No. / Street / Area */}
                 <div>
                   <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
-                    Full Street Address (Building, Apartment/Suite, Landmark) *
+                    Full Address / House No. / Street / Area *
                   </label>
                   <textarea
                     rows={3}
                     value={formData.fullAddress}
                     onChange={(e) => setFormData({ ...formData, fullAddress: e.target.value })}
-                    placeholder="e.g. Penthouse 4B, Royale Crest Apartments, MG Road"
-                    className={`w-full bg-[#121217] border rounded-xl p-3 text-sm text-white placeholder-white/25 focus:outline-none ${
+                    placeholder="e.g. Flat 802, Oberoi Sky Heights, Lokhandwala Complex, Andheri West"
+                    className={`w-full bg-[#121217] border rounded-xl p-3 text-sm text-white placeholder-white/25 focus:outline-none transition-colors ${
                       fieldErrors.fullAddress ? "border-red-500" : "border-white/15 focus:border-white"
                     }`}
                   />
@@ -497,28 +630,8 @@ export default function CheckoutPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
-                      PIN Code (6 Digits) *
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={6}
-                      value={formData.pinCode}
-                      onChange={(e) =>
-                        setFormData({ ...formData, pinCode: e.target.value.replace(/\D/g, "") })
-                      }
-                      placeholder="110001"
-                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white font-mono placeholder-white/25 focus:outline-none ${
-                        fieldErrors.pinCode ? "border-red-500" : "border-white/15 focus:border-white"
-                      }`}
-                    />
-                    {fieldErrors.pinCode && (
-                      <p className="text-[11px] text-red-400 mt-1">{fieldErrors.pinCode}</p>
-                    )}
-                  </div>
-
+                {/* District and State (Auto-populated from PIN code, user editable) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
                       District *
@@ -527,8 +640,8 @@ export default function CheckoutPage() {
                       type="text"
                       value={formData.district}
                       onChange={(e) => setFormData({ ...formData, district: e.target.value })}
-                      placeholder="e.g. South Delhi"
-                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
+                      placeholder="e.g. Mumbai Suburban"
+                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none transition-colors ${
                         fieldErrors.district ? "border-red-500" : "border-white/15 focus:border-white"
                       }`}
                     />
@@ -545,8 +658,8 @@ export default function CheckoutPage() {
                       type="text"
                       value={formData.state}
                       onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                      placeholder="e.g. Delhi"
-                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
+                      placeholder="e.g. Maharashtra"
+                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none transition-colors ${
                         fieldErrors.state ? "border-red-500" : "border-white/15 focus:border-white"
                       }`}
                     />

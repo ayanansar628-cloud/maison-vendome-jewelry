@@ -124,3 +124,4 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
     return { success: true, provider: "console_simulation", messageId };
   }
 }
+
