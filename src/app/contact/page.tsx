@@ -20,7 +20,7 @@ const SALONS = [
   {
     city: "Paris Flagship",
     address: "12 Place Vendôme, 75001 Paris, France",
-    phone: "+33 (0)1 42 68 00 00",
+    phone: "8810381949",
     email: "vendome@maisonvendome.com",
     hours: "Monday – Saturday: 10:30 – 19:00 (Private viewing by appointment)",
   },
@@ -156,7 +156,15 @@ export default function ContactPage() {
             <div className="space-y-3 pt-4 border-t border-white/10 text-xs">
               <div className="flex items-center gap-3 text-white/80">
                 <Phone className="w-4 h-4 text-[#BFA77A]" />
-                <span>Paris Headquarters: +33 (0)1 42 68 00 00</span>
+                <span>
+                  Direct Telephone:{" "}
+                  <a
+                    href="tel:8810381949"
+                    className="text-[#DFCCA4] hover:text-white font-mono tracking-wider font-semibold transition-colors"
+                  >
+                    8810381949
+                  </a>
+                </span>
               </div>
               <div className="flex items-center gap-3 text-white/80">
                 <Mail className="w-4 h-4 text-[#BFA77A]" />

@@ -94,7 +94,7 @@ function ShopContent() {
   ];
 
   return (
-    <div className="pt-28 pb-20 max-w-7xl mx-auto px-6 md:px-12">
+    <div className="pt-28 pb-20 max-w-7xl mx-auto px-3 sm:px-6 md:px-12">
       {/* Category Editorial Hero Banner */}
       <div className="relative rounded-3xl overflow-hidden bg-[#0a0a0d] border border-white/10 p-8 md:p-14 mb-12 flex flex-col justify-end min-h-[260px]">
         {activeCategoryObj?.image && (
@@ -276,7 +276,7 @@ function ShopContent() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} aspectRatio="tall" />
           ))}

@@ -3,6 +3,7 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { JewelleryMacroSection } from "@/components/home/JewelleryMacroSection";
 import { Layered3DShowcase } from "@/components/home/Layered3DShowcase";
 import { LifestyleModelSection } from "@/components/home/LifestyleModelSection";
+import { DirectionalScrollStory } from "@/components/home/DirectionalScrollStory";
 import { CategoriesSection } from "@/components/home/CategoriesSection";
 import { SignatureShowcase } from "@/components/home/SignatureShowcase";
 import { CuratedProductGrid } from "@/components/home/CuratedProductGrid";
@@ -22,6 +23,7 @@ export default function HomePage() {
       </div>
       <Layered3DShowcase />
       <LifestyleModelSection />
+      <DirectionalScrollStory />
       <CategoriesSection />
       <SignatureShowcase />
       <CuratedProductGrid />

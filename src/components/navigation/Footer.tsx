@@ -202,8 +202,10 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-xs text-white/60">
               <li>
-                <span className="block text-white font-medium">Bespoke Inquiries:</span>
-                <span className="text-[#DFCCA4]">+33 (0)1 42 68 00 00</span>
+                <span className="block text-white font-medium">Bespoke Concierge:</span>
+                <a href="tel:8810381949" className="text-[#DFCCA4] hover:text-white font-mono tracking-wider font-semibold block transition-colors">
+                  8810381949
+                </a>
               </li>
               <li className="pt-1">
                 <span className="block text-white font-medium">Salon Address:</span>

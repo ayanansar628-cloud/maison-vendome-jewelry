@@ -3,6 +3,8 @@ import { Product } from "@/types";
 export const PRODUCTS: Product[] = [
   {
     id: "necklace-solitaire-diamant",
+    tryOnType: "necklace",
+    tryOnAsset: "/images/tryon/necklace-riviere-tryon.png",
     slug: "vendome-royal-diamond-riviere",
     name: "The Vendôme Royal Rivière Necklace",
     frenchTitle: "Rivière Royale de la Place Vendôme",
@@ -44,6 +46,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "necklace-emerald-cascade",
+    tryOnType: "necklace",
+    tryOnAsset: "/images/tryon/necklace-emerald-tryon.png",
     slug: "empress-emerald-marquise-cascade",
     name: "The Empress Emerald & Diamond Cascade",
     frenchTitle: "Cascade Impériale d'Émeraudes de Colombie",
@@ -83,6 +87,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "ring-etoile-solitaire",
+    tryOnType: "ring",
+    tryOnAsset: "/images/tryon/ring-solitaire-tryon.png",
     slug: "etoile-solitaire-diamond-ring",
     name: "L'Étoile Solitaire 5.20ct Diamond Ring",
     frenchTitle: "Solitaire L'Étoile 5.20 Carats",
@@ -122,6 +128,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "ring-sapphire-royale",
+    tryOnType: "ring",
+    tryOnAsset: "/images/tryon/ring-solitaire-tryon.png",
     slug: "ceylon-royal-sapphire-halo-ring",
     name: "The Ceylon Royal Sapphire Halo Ring",
     frenchTitle: "Bague Saphir Royal de Ceylan",
@@ -160,6 +168,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "ring-ruby-couronne",
+    tryOnType: "ring",
+    tryOnAsset: "/images/tryon/ring-solitaire-tryon.png",
     slug: "burmese-pigeon-blood-ruby-ring",
     name: "The Burmese Pigeon Blood Ruby Ring",
     frenchTitle: "Bague Rubis Sang de Pigeon de Birmanie",
@@ -198,6 +208,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "earrings-cascade-lumineuse",
+    tryOnType: "earrings",
+    tryOnAsset: "/images/tryon/earrings-chandelier-tryon.png",
     slug: "imperial-chandelier-diamond-earrings",
     name: "Imperial Chandelier Diamond Drop Earrings",
     frenchTitle: "Pendantes Cascade Lumineuse",
@@ -236,6 +248,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "earrings-pearl-celeste",
+    tryOnType: "earrings",
+    tryOnAsset: "/images/tryon/earrings-chandelier-tryon.png",
     slug: "south-sea-golden-pearl-diamond-drops",
     name: "South Sea Golden Pearl & Diamond Drops",
     frenchTitle: "Pendantes Perles Dorées des Mers du Sud",
@@ -273,6 +287,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "bracelet-serpent-or",
+    tryOnType: "bracelet",
+    tryOnAsset: "/images/tryon/bracelet-tennis-tryon.png",
     slug: "vendome-serpent-dor-diamond-bangle",
     name: "The Vendôme Serpent d'Or Diamond Bangle",
     frenchTitle: "Bracelet Manchette Serpent d'Or",
@@ -311,6 +327,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "bracelet-riviere-tennis",
+    tryOnType: "bracelet",
+    tryOnAsset: "/images/tryon/bracelet-tennis-tryon.png",
     slug: "haute-riviere-15ct-diamond-tennis-bracelet",
     name: "Haute Rivière 15ct Diamond Tennis Bracelet",
     frenchTitle: "Bracelet Rivière Diamants 15 Carats",
@@ -349,6 +367,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "bangle-heritage-artdeco",
+    tryOnType: "bracelet",
+    tryOnAsset: "/images/tryon/bracelet-tennis-tryon.png",
     slug: "1928-art-deco-geometric-platinum-bangle",
     name: "The 1928 Art Déco Geometric Bangle",
     frenchTitle: "Jonc Art Déco Géométrique 1928",
@@ -387,6 +407,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "bridal-parure-majeste",
+    tryOnType: "necklace",
+    tryOnAsset: "/images/tryon/necklace-riviere-tryon.png",
     slug: "royal-bridal-tiara-necklace-parure",
     name: "The Royal Bridal Tiara & Rivière Parure",
     frenchTitle: "Parure Royale de Mariage Impérial",
@@ -426,6 +448,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "necklace-talisman-lune",
+    tryOnType: "necklace",
+    tryOnAsset: "/images/tryon/necklace-emerald-tryon.png",
     slug: "celestial-crescent-diamond-talisman",
     name: "The Celestial Crescent Diamond Talisman",
     frenchTitle: "Pendentif Talisman Croissant Céleste",

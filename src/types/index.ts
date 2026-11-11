@@ -56,6 +56,8 @@ export interface Product {
   galleryImages: string[];
   videoUrl?: string;
   videoPoster?: string;
+  tryOnAsset?: string;
+  tryOnType?: "necklace" | "ring" | "bracelet" | "earrings";
 }
 
 export interface Category {

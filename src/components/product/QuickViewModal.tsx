@@ -12,17 +12,20 @@ import {
   ArrowRight,
   Check,
   Video,
+  Camera,
 } from "lucide-react";
 import { useQuickView } from "@/context/QuickViewContext";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCurrency } from "@/context/CurrencyContext";
+import { useVirtualTryOn } from "@/context/VirtualTryOnContext";
 
 export function QuickViewModal() {
   const { selectedProduct, closeQuickView } = useQuickView();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
+  const { openTryOn } = useVirtualTryOn();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string>("");
@@ -211,6 +214,18 @@ export function QuickViewModal() {
 
           {/* Action CTAs */}
           <div className="pt-6 mt-6 border-t border-white/10 space-y-3">
+            {/* Try It On in AR Studio Button */}
+            <button
+              onClick={() => {
+                closeQuickView();
+                openTryOn(selectedProduct);
+              }}
+              className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#BFA77A]/20 via-[#DFCCA4]/30 to-[#BFA77A]/20 hover:from-[#BFA77A] hover:to-[#DFCCA4] hover:text-black border border-[#BFA77A]/50 text-white text-xs uppercase tracking-[0.18em] font-medium flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg"
+            >
+              <Camera className="w-3.5 h-3.5 text-[#BFA77A]" />
+              <span>Virtual Try-On (Live AR Studio)</span>
+            </button>
+
             <div className="flex gap-3">
               <button
                 onClick={handleAddToCart}

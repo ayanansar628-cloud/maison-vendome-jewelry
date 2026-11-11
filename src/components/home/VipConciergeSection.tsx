@@ -66,7 +66,15 @@ export function VipConciergeSection() {
                 </div>
                 <div className="flex items-center gap-3 text-white/80">
                   <Phone className="w-4 h-4 text-[#BFA77A] shrink-0" />
-                  <span>VIP Private Desk: +33 (0)1 42 68 00 00</span>
+                  <span>
+                    VIP Private Desk:{" "}
+                    <a
+                      href="tel:8810381949"
+                      className="text-[#DFCCA4] hover:text-white font-mono tracking-wider font-semibold transition-colors"
+                    >
+                      8810381949
+                    </a>
+                  </span>
                 </div>
                 <div className="flex items-center gap-3 text-white/80">
                   <ShieldCheck className="w-4 h-4 text-[#BFA77A] shrink-0" />

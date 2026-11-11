@@ -53,3 +53,4 @@ export const VIDEO_CONFIG: Record<
     description: "360-degree scintillation of certified D-Flawless diamonds.",
   },
 };
+
