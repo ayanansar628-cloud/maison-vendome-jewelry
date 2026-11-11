@@ -443,6 +443,7 @@ export default function CheckoutPage() {
                       </span>
                       <input
                         type="tel"
+                        inputMode="tel"
                         maxLength={10}
                         value={formData.mobile}
                         onChange={(e) =>
@@ -569,6 +570,8 @@ export default function CheckoutPage() {
                   <div className="relative">
                     <input
                       type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       maxLength={6}
                       value={formData.pinCode}
                       onChange={(e) => handlePinCodeChange(e.target.value)}

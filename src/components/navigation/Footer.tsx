@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -13,6 +13,11 @@ if (typeof window !== "undefined") {
 export function Footer() {
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [openMobileAccordion, setOpenMobileAccordion] = useState<string | null>(null);
+
+  const toggleMobileAccordion = (id: string) => {
+    setOpenMobileAccordion((prev) => (prev === id ? null : id));
+  };
 
   const footerRef = useRef<HTMLElement>(null);
   const newsletterRef = useRef<HTMLDivElement>(null);
@@ -168,8 +173,143 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Shop Categories */}
-          <div>
+          {/* Mobile Collapsible Accordions (< md) */}
+          <div className="block md:hidden space-y-2 -mt-4">
+            {/* Accordion 1: High Jewellery */}
+            <div className="border-b border-white/10 pb-3">
+              <button
+                onClick={() => toggleMobileAccordion("jewellery")}
+                className="w-full py-2.5 flex items-center justify-between text-left text-xs uppercase tracking-[0.22em] text-[#BFC3C8] font-semibold cursor-pointer"
+              >
+                <span>High Jewellery</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    openMobileAccordion === "jewellery" ? "rotate-180 text-white" : "text-white/40"
+                  }`}
+                />
+              </button>
+              {openMobileAccordion === "jewellery" && (
+                <ul className="pt-2 pb-1 space-y-2.5 text-xs text-white/70 pl-2 animate-in fade-in duration-200">
+                  <li>
+                    <Link href="/shop?category=necklaces" prefetch={true} className="hover:text-white block py-1">
+                      Necklaces & Sautoirs
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=rings" prefetch={true} className="hover:text-white block py-1">
+                      Solitaire Rings
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=earrings" prefetch={true} className="hover:text-white block py-1">
+                      Fine Earrings
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=bracelets" prefetch={true} className="hover:text-white block py-1">
+                      Bracelets & Rivières
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop" prefetch={true} className="hover:text-white block py-1">
+                      The Complete Collection
+                    </Link>
+                  </li>
+                </ul>
+              )}
+            </div>
+
+            {/* Accordion 2: The Maison */}
+            <div className="border-b border-white/10 pb-3">
+              <button
+                onClick={() => toggleMobileAccordion("maison")}
+                className="w-full py-2.5 flex items-center justify-between text-left text-xs uppercase tracking-[0.22em] text-[#BFC3C8] font-semibold cursor-pointer"
+              >
+                <span>The Maison</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    openMobileAccordion === "maison" ? "rotate-180 text-white" : "text-white/40"
+                  }`}
+                />
+              </button>
+              {openMobileAccordion === "maison" && (
+                <ul className="pt-2 pb-1 space-y-2.5 text-xs text-white/70 pl-2 animate-in fade-in duration-200">
+                  <li>
+                    <Link href="/story" prefetch={true} className="hover:text-white block py-1">
+                      Atelier Heritage 1894
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/story#craftsmanship" prefetch={true} className="hover:text-white block py-1">
+                      The Art of Savoir-Faire
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/story#ethical" prefetch={true} className="hover:text-white block py-1">
+                      Ethical Gemstone Sourcing
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/contact" prefetch={true} className="hover:text-white block py-1">
+                      Place Vendôme Flagship
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/account" prefetch={true} className="hover:text-white block py-1">
+                      Private Client Salon
+                    </Link>
+                  </li>
+                </ul>
+              )}
+            </div>
+
+            {/* Accordion 3: Client Service */}
+            <div className="border-b border-white/10 pb-3">
+              <button
+                onClick={() => toggleMobileAccordion("service")}
+                className="w-full py-2.5 flex items-center justify-between text-left text-xs uppercase tracking-[0.22em] text-[#BFC3C8] font-semibold cursor-pointer"
+              >
+                <span>Client Service</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    openMobileAccordion === "service" ? "rotate-180 text-white" : "text-white/40"
+                  }`}
+                />
+              </button>
+              {openMobileAccordion === "service" && (
+                <ul className="pt-2 pb-1 space-y-2.5 text-xs text-white/70 pl-2 animate-in fade-in duration-200">
+                  <li>
+                    <Link href="/contact" prefetch={true} className="hover:text-white block py-1">
+                      Book Salon Appointment
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/contact" prefetch={true} className="hover:text-white block py-1">
+                      Bespoke Commissions
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/contact" prefetch={true} className="hover:text-white block py-1">
+                      Shipping and Returns
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/contact" prefetch={true} className="hover:text-white block py-1">
+                      Privacy Policy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/contact" prefetch={true} className="hover:text-white block py-1">
+                      Terms and Conditions
+                    </Link>
+                  </li>
+                </ul>
+              )}
+            </div>
+          </div>
+
+          {/* Shop Categories (Desktop >= md) */}
+          <div className="hidden md:block">
             <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#BFC3C8] font-semibold mb-4">
               High Jewellery
             </h4>
@@ -202,8 +342,8 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* The Maison */}
-          <div>
+          {/* The Maison (Desktop >= md) */}
+          <div className="hidden md:block">
             <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#BFC3C8] font-semibold mb-4">
               The Maison
             </h4>
@@ -236,8 +376,8 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Concierge & Client Service */}
-          <div>
+          {/* Concierge & Client Service (Desktop >= md) */}
+          <div className="hidden md:block">
             <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#BFC3C8] font-semibold mb-4">
               Client Service
             </h4>

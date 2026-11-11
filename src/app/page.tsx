@@ -14,17 +14,21 @@ import { BrandStorySection } from "@/components/home/BrandStorySection";
 import { VipConciergeSection } from "@/components/home/VipConciergeSection";
 import { Footer } from "@/components/navigation/Footer";
 import { GenZInteractiveAtmosphere } from "@/components/home/GenZInteractiveAtmosphere";
+import { MobileHomePage } from "@/components/mobile/MobileHomePage";
 
 export default function HomePage() {
   return (
     <main className="relative min-h-screen bg-[#000000] text-white overflow-hidden selection:bg-white selection:text-black">
-      {/* Gen-Z Interactive Floating Atmosphere (Specular Spheres & Magnetic Cursor Aura) */}
-      <GenZInteractiveAtmosphere />
+      {/* Gen-Z Interactive Floating Atmosphere (Specular Spheres & Magnetic Cursor Aura - Desktop only) */}
+      <div className="hidden md:block">
+        <GenZInteractiveAtmosphere />
+      </div>
 
       {/* Floating Glassmorphic Pill Navigation Header */}
       <Header />
 
-      <div>
+      {/* DESKTOP HOMEPAGE EXPERIENCE (>= md) - STRICTLY UNCHANGED */}
+      <div className="hidden md:block">
         {/* Full-Screen Cinematic Video Hero Banner */}
         <HeroSection />
 
@@ -63,6 +67,11 @@ export default function HomePage() {
 
         {/* VIP Private Concierge & Bespoke Salon Commission */}
         <VipConciergeSection />
+      </div>
+
+      {/* DEDICATED MOBILE LUXURY EXPERIENCE (< md) - FAST, VISUAL-FIRST, 2 PRODUCTS/ROW */}
+      <div className="block md:hidden">
+        <MobileHomePage />
       </div>
 
       {/* Brand Footer */}

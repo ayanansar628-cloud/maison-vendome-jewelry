@@ -12,6 +12,7 @@ import {
   Video,
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   ArrowRight,
   Check,
   RotateCw,
@@ -74,10 +75,43 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [motionStage, setMotionStage] = useState(1);
   const [isMotionPlaying, setIsMotionPlaying] = useState(true);
 
+  // Mobile Accordion States
+  const [isDescExpanded, setIsDescExpanded] = useState(false);
+  const [isSpecsExpanded, setIsSpecsExpanded] = useState(false);
+  const [isDeliveryExpanded, setIsDeliveryExpanded] = useState(false);
+
+  // Mobile Touch Swipe Refs
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+
   const images =
     product.galleryImages && product.galleryImages.length > 0
       ? product.galleryImages
       : [product.primaryImage, product.secondaryImage].filter(Boolean);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const distance = touchStartX.current - touchEndX.current;
+    if (distance > 45) {
+      // Swiped Left -> Next
+      setActiveImageIndex((prev) => (prev + 1) % images.length);
+      setActiveMode("visuals");
+    } else if (distance < -45) {
+      // Swiped Right -> Prev
+      setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+      setActiveMode("visuals");
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
 
   // Synchronize state and preload all product images immediately on product change
   useEffect(() => {
@@ -231,8 +265,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </button>
             </div>
 
-            {/* Central Media Stage */}
-            <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.95)] select-none">
+            {/* Central Media Stage (Touch Swipe enabled for Mobile) */}
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.95)] select-none"
+            >
               {/* =========================================================
                   MODE 1: VIEW VISUALS (Still & Lifestyle Gallery)
               ========================================================= */}
@@ -371,6 +410,29 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </div>
             )}
 
+            {/* Mobile Swipe Dots & Position Counter (< lg) */}
+            <div className="flex lg:hidden items-center justify-between px-2 pt-0.5 text-[11px] font-mono text-white/50">
+              <div className="flex items-center gap-1.5">
+                {images.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      setActiveImageIndex(i);
+                      setActiveMode("visuals");
+                    }}
+                    className={`h-1.5 rounded-full transition-all ${
+                      activeImageIndex === i && activeMode === "visuals"
+                        ? "bg-white w-5"
+                        : "bg-white/20 w-1.5"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span>
+                {activeImageIndex + 1} / {images.length}
+              </span>
+            </div>
+
             {/* Visuals Thumbnail Row */}
             <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-none">
               {images.map((img, idx) => (
@@ -421,9 +483,23 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-white/70 font-sans leading-relaxed">
+            {/* Desktop Description */}
+            <p className="hidden lg:block text-xs sm:text-sm text-white/70 font-sans leading-relaxed">
               {product.description}
             </p>
+
+            {/* Mobile Expandable Description (< lg) */}
+            <div className="block lg:hidden">
+              <p className={`text-xs text-white/70 font-sans leading-relaxed ${!isDescExpanded ? "line-clamp-2" : ""}`}>
+                {product.description}
+              </p>
+              <button
+                onClick={() => setIsDescExpanded(!isDescExpanded)}
+                className="text-[11px] font-mono text-[#BFC3C8] hover:text-white mt-1 underline cursor-pointer"
+              >
+                {isDescExpanded ? "Show less" : "Read full description"}
+              </button>
+            </div>
 
             {/* Size / Length Selector */}
             {product.availableSizes && product.availableSizes.length > 0 && (
@@ -533,8 +609,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </div>
             </div>
 
-            {/* Informational Tabs (Specs / Heritage / Packaging) */}
-            <div className="pt-4 border-t border-white/10">
+            {/* Desktop Informational Tabs (Specs / Heritage / Packaging) */}
+            <div className="hidden lg:block pt-4 border-t border-white/10">
               <div className="flex border-b border-white/10 gap-6 text-xs font-sans pb-2">
                 <button
                   onClick={() => setActiveTab("specifications")}
@@ -620,6 +696,65 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     </p>
                     <p>
                       Includes the Maison Vendôme Certificate of Authenticity, GIA Master Dossier, and an archival travel pouch.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Mobile Expandable Accordions (< lg) */}
+            <div className="block lg:hidden pt-4 border-t border-white/10 space-y-2">
+              {/* Accordion 1: Gemological Specifications */}
+              <div className="border border-white/10 rounded-xl overflow-hidden bg-white/5">
+                <button
+                  onClick={() => setIsSpecsExpanded(!isSpecsExpanded)}
+                  className="w-full px-4 py-3 flex items-center justify-between text-xs font-medium text-white text-left"
+                >
+                  <span className="uppercase tracking-wider font-mono text-[11px]">Gemological Specs</span>
+                  <ChevronDown className={`w-4 h-4 text-[#BFC3C8] transition-transform duration-200 ${isSpecsExpanded ? "rotate-180" : ""}`} />
+                </button>
+                {isSpecsExpanded && (
+                  <div className="px-4 pb-4 pt-1 border-t border-white/5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-white/80">
+                    <div>
+                      <span className="text-white/40 block text-[10px]">Gemstone</span>
+                      <span className="text-white font-medium text-[11px]">{product.gemstone}</span>
+                    </div>
+                    <div>
+                      <span className="text-white/40 block text-[10px]">Carat Weight</span>
+                      <span className="text-white font-medium text-[11px]">{product.caratWeight}</span>
+                    </div>
+                    <div>
+                      <span className="text-white/40 block text-[10px]">Color & Clarity</span>
+                      <span className="text-white font-medium text-[11px]">{product.colorGrade} • {product.clarity}</span>
+                    </div>
+                    <div>
+                      <span className="text-white/40 block text-[10px]">Metal</span>
+                      <span className="text-white font-medium text-[11px]">{product.metal}</span>
+                    </div>
+                    <div className="col-span-2 pt-1 border-t border-white/5">
+                      <span className="text-white/40 block text-[10px]">Certification</span>
+                      <span className="text-[#E8E8E8] font-medium text-[11px]">{product.certificate}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Accordion 2: Delivery & Place Vendôme Guarantee */}
+              <div className="border border-white/10 rounded-xl overflow-hidden bg-white/5">
+                <button
+                  onClick={() => setIsDeliveryExpanded(!isDeliveryExpanded)}
+                  className="w-full px-4 py-3 flex items-center justify-between text-xs font-medium text-white text-left"
+                >
+                  <span className="uppercase tracking-wider font-mono text-[11px]">Delivery & Guarantee</span>
+                  <ChevronDown className={`w-4 h-4 text-[#BFC3C8] transition-transform duration-200 ${isDeliveryExpanded ? "rotate-180" : ""}`} />
+                </button>
+                {isDeliveryExpanded && (
+                  <div className="px-4 pb-4 pt-1 border-t border-white/5 space-y-2 text-xs text-white/80">
+                    <p className="text-[11px] leading-relaxed">
+                      Complimentary armored courier delivery with 100% full-value insurance coverage.
+                    </p>
+                    <p className="text-[11px] leading-relaxed text-[#BFC3C8]">
+                      Delivered in handcrafted green morocco leather box with official GIA dossier.
                     </p>
                   </div>
                 )}

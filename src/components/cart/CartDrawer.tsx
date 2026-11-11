@@ -62,8 +62,8 @@ export function CartDrawer() {
       />
 
       {/* Drawer Panel */}
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-[#0a0a0d] border-l border-white/10 text-white flex flex-col shadow-2xl">
+      <div className="absolute inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
+        <div className="w-screen max-w-full sm:max-w-md bg-[#0a0a0d] border-l border-white/10 text-white flex flex-col shadow-2xl">
           {/* Header */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center">
@@ -143,7 +143,7 @@ export function CartDrawer() {
 
                       <div className="flex items-center justify-between mt-2">
                         {/* Quantity controls */}
-                        <div className="flex items-center border border-white/20 rounded">
+                        <div className="flex items-center border border-white/20 rounded-lg">
                           <button
                             onClick={() =>
                               updateQuantity(
@@ -152,7 +152,7 @@ export function CartDrawer() {
                                 item.selectedSize
                               )
                             }
-                            className="p-1 text-white/70 hover:text-white transition-colors"
+                            className="p-1.5 sm:p-1 text-white/70 hover:text-white active:bg-white/10 transition-colors"
                             aria-label="Decrease quantity"
                           >
                             <Minus className="w-3 h-3" />
@@ -166,7 +166,7 @@ export function CartDrawer() {
                                 item.selectedSize
                               )
                             }
-                            className="p-1 text-white/70 hover:text-white transition-colors"
+                            className="p-1.5 sm:p-1 text-white/70 hover:text-white active:bg-white/10 transition-colors"
                             aria-label="Increase quantity"
                           >
                             <Plus className="w-3 h-3" />

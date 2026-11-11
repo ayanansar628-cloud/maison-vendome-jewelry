@@ -28,6 +28,7 @@ function ShopContent() {
   const [sortBy, setSortBy] = useState<string>("featured");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+  const [isMobileSortSheetOpen, setIsMobileSortSheetOpen] = useState(false);
 
   // Active category details
   const activeCategoryObj = CATEGORIES.find((c) => c.slug === selectedCategory);
@@ -73,6 +74,7 @@ function ShopContent() {
       if (sortBy === "price-low") return a.price - b.price;
       if (sortBy === "price-high") return b.price - a.price;
       if (sortBy === "newest") return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+      if (sortBy === "rating") return (b.rating || 5) - (a.rating || 5);
       return 0; // featured
     });
   }, [selectedCategory, selectedMetal, selectedGemstone, sortBy, searchQuery]);
@@ -95,7 +97,7 @@ function ShopContent() {
   return (
     <div className="pt-28 pb-20 max-w-7xl mx-auto px-3 sm:px-6 md:px-12">
       {/* Category Editorial Hero Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#0a0a0d] border border-white/10 p-8 md:p-14 mb-12 flex flex-col justify-end min-h-[260px]">
+      <div className="relative rounded-3xl overflow-hidden bg-[#0a0a0d] border border-white/10 p-5 sm:p-8 md:p-14 mb-8 md:mb-12 flex flex-col justify-end min-h-[180px] md:min-h-[260px]">
         {activeCategoryObj?.image && (
           <Image
             src={activeCategoryObj.image}
@@ -109,17 +111,17 @@ function ShopContent() {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
 
         <div className="relative z-10 max-w-2xl">
-          <div className="flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
+          <div className="flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-1.5 sm:mb-2">
             <span>
               {activeCategoryObj ? activeCategoryObj.frenchName : "Haute Joaillerie Archive"}
             </span>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
+          <h1 className="font-serif text-2xl sm:text-4xl md:text-6xl text-white">
             {activeCategoryObj ? activeCategoryObj.name : "The High Jewellery Catalogue"}
           </h1>
 
-          <p className="text-xs sm:text-sm text-white/70 mt-3 font-sans leading-relaxed">
+          <p className="text-xs sm:text-sm text-white/70 mt-2 sm:mt-3 font-sans leading-relaxed line-clamp-2 sm:line-clamp-none">
             {activeCategoryObj
               ? activeCategoryObj.description
               : "Discover master creations set with certified D-Flawless diamonds, rare Colombian emeralds, and unheated Ceylon sapphires sculpted at 12 Place Vendôme, Paris."}
@@ -128,10 +130,11 @@ function ShopContent() {
       </div>
 
       {/* Filter and Sorting Controls Bar */}
-      <div className="sticky top-20 z-30 bg-[#000000]/90 backdrop-blur-xl border-y border-white/10 py-4 mb-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="sticky top-16 sm:top-20 z-30 bg-[#000000]/95 backdrop-blur-xl border-y border-white/10 py-3 sm:py-4 mb-6 sm:mb-8">
+        {/* DESKTOP CONTROLS BAR (>= md) - STRICTLY UNCHANGED */}
+        <div className="hidden md:flex flex-row items-center justify-between gap-4">
           {/* Category Quick Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto w-auto scrollbar-none">
             <button
               onClick={() => setSelectedCategory("all")}
               className={`px-3.5 py-1.5 rounded-full text-xs font-sans whitespace-nowrap transition-all ${
@@ -158,7 +161,7 @@ function ShopContent() {
           </div>
 
           {/* Right Controls: Filters & Sort */}
-          <div className="flex items-center justify-between w-full md:w-auto gap-4">
+          <div className="flex items-center justify-between w-auto gap-4">
             {/* Filter Toggle */}
             <button
               onClick={() => setIsFilterDrawerOpen(!isFilterDrawerOpen)}
@@ -180,12 +183,62 @@ function ShopContent() {
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
                 <option value="newest">Latest Atelier Releases</option>
+                <option value="rating">Best Rated</option>
               </select>
             </div>
           </div>
         </div>
 
-        {/* Extended Filter Tray */}
+        {/* MOBILE CONTROLS BAR (< md) - DEDICATED, COMPACT & EASY ONE-HAND USE */}
+        <div className="block md:hidden space-y-2.5">
+          {/* Swipeable Category Chips */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none px-1">
+            <button
+              onClick={() => setSelectedCategory("all")}
+              className={`px-3 py-1.5 rounded-full text-xs font-sans whitespace-nowrap transition-all ${
+                selectedCategory === "all"
+                  ? "bg-white text-black font-semibold shadow-md"
+                  : "bg-white/5 text-white/70 border border-white/10"
+              }`}
+            >
+              All ({PRODUCTS.length})
+            </button>
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`px-3 py-1.5 rounded-full text-xs font-sans whitespace-nowrap transition-all ${
+                  selectedCategory === cat.slug
+                    ? "bg-white text-black font-semibold shadow-md"
+                    : "bg-white/5 text-white/70 border border-white/10"
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+
+          {/* Utility Row: Item Count on Left, Sort & Filter Button on Top-Right */}
+          <div className="flex items-center justify-between px-1 pt-1.5 border-t border-white/10">
+            <span className="text-xs font-mono text-white/60">
+              {filteredProducts.length} Creations Found
+            </span>
+
+            {/* Mobile SORT & FILTER Button (Positioned in Top-Right as requested!) */}
+            <button
+              onClick={() => setIsMobileSortSheetOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-mono text-white active:scale-95 transition-all shadow-sm"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#BFC3C8]" />
+              <span className="font-medium">Sort & Filter</span>
+              {(sortBy !== "featured" || selectedMetal !== "all" || selectedGemstone !== "all") && (
+                <span className="w-1.5 h-1.5 rounded-full bg-[#BFC3C8]" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Extended Filter Tray (Desktop) */}
         {isFilterDrawerOpen && (
           <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-6 bg-[#0a0a0d] p-4 rounded-xl">
             {/* Metal Filter */}
@@ -278,6 +331,142 @@ function ShopContent() {
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} aspectRatio="tall" />
           ))}
+        </div>
+      )}
+
+      {/* MOBILE SORT & FILTER BOTTOM SHEET (< md) */}
+      {isMobileSortSheetOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center md:hidden bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="w-full max-h-[85vh] overflow-y-auto bg-[#0d0d12] border-t border-white/20 rounded-t-3xl p-5 space-y-5 shadow-2xl animate-in slide-in-from-bottom duration-300">
+            {/* Sheet Handle & Header */}
+            <div className="flex flex-col items-center">
+              <div className="w-10 h-1 bg-white/20 rounded-full mb-3" />
+              <div className="flex items-center justify-between w-full">
+                <h3 className="font-serif text-lg text-white">Sort & Filter</h3>
+                <button
+                  onClick={() => setIsMobileSortSheetOpen(false)}
+                  className="p-1.5 rounded-full bg-white/10 text-white/70 hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* 1. Sort Options */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFC3C8]">
+                Sort By
+              </span>
+              <div className="grid grid-cols-1 gap-1.5">
+                {[
+                  { value: "featured", label: "Recommended" },
+                  { value: "newest", label: "Newest First" },
+                  { value: "price-low", label: "Price: Low to High" },
+                  { value: "price-high", label: "Price: High to Low" },
+                  { value: "rating", label: "Best Rated" },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => setSortBy(opt.value)}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between transition-colors ${
+                      sortBy === opt.value
+                        ? "bg-white text-black font-semibold"
+                        : "bg-white/5 text-white/80 hover:bg-white/10"
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    {sortBy === opt.value && <span className="w-2 h-2 rounded-full bg-black" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. Metal Filter */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFC3C8]">
+                Precious Metal
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  onClick={() => setSelectedMetal("all")}
+                  className={`px-3 py-1.5 rounded-lg text-xs transition-colors ${
+                    selectedMetal === "all"
+                      ? "bg-white text-black font-semibold"
+                      : "bg-white/5 text-white/70 border border-white/10"
+                  }`}
+                >
+                  All Metals
+                </button>
+                {metals.map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setSelectedMetal(m)}
+                    className={`px-3 py-1.5 rounded-lg text-xs transition-colors ${
+                      selectedMetal === m
+                        ? "bg-white text-black font-semibold"
+                        : "bg-white/5 text-white/70 border border-white/10"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 3. Gemstone Filter */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFC3C8]">
+                Rare Gemstone
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  onClick={() => setSelectedGemstone("all")}
+                  className={`px-3 py-1.5 rounded-lg text-xs transition-colors ${
+                    selectedGemstone === "all"
+                      ? "bg-white text-black font-semibold"
+                      : "bg-white/5 text-white/70 border border-white/10"
+                  }`}
+                >
+                  All Stones
+                </button>
+                {gemstones.map((g) => (
+                  <button
+                    key={g}
+                    onClick={() => setSelectedGemstone(g)}
+                    className={`px-3 py-1.5 rounded-lg text-xs transition-colors ${
+                      selectedGemstone === g
+                        ? "bg-white text-black font-semibold"
+                        : "bg-white/5 text-white/70 border border-white/10"
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Actions: Reset & Apply */}
+            <div className="flex items-center gap-3 pt-2 border-t border-white/10">
+              <button
+                onClick={() => {
+                  setSortBy("featured");
+                  setSelectedMetal("all");
+                  setSelectedGemstone("all");
+                  setSelectedCategory("all");
+                  setIsMobileSortSheetOpen(false);
+                }}
+                className="flex-1 py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/20 text-white font-medium text-xs uppercase tracking-wider text-center"
+              >
+                Reset All
+              </button>
+              <button
+                onClick={() => setIsMobileSortSheetOpen(false)}
+                className="flex-1 py-3 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-wider text-center shadow-lg active:scale-95"
+              >
+                Apply Filters
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -21,6 +21,7 @@ import {
   Lock,
   LogOut,
   ChevronRight,
+  ChevronLeft,
   ExternalLink,
   Edit2,
   Save,
@@ -49,6 +50,7 @@ export default function AccountPage() {
   const { formatPrice } = useCurrency();
 
   const [activeTab, setActiveTab] = useState<AccountTab>("dashboard");
+  const [mobileView, setMobileView] = useState<"menu" | AccountTab>("menu");
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
@@ -243,8 +245,144 @@ export default function AccountPage() {
       <Header />
 
       <div className="pt-28 pb-24 max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
-        {/* VIP Profile Header */}
-        <div className="rounded-3xl bg-gradient-to-b from-[#121217] via-[#08080a] to-[#040404] border border-white/15 p-6 sm:p-10 mb-8 sm:mb-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
+        {/* =========================================================
+            MOBILE VIEW: Dedicated Mobile Account Hub (< md)
+        ========================================================= */}
+        {mobileView === "menu" ? (
+          <div className="block md:hidden space-y-5 mb-8">
+            {/* VIP Profile Card */}
+            <div className="p-5 rounded-2xl bg-gradient-to-b from-[#141418] to-[#08080a] border border-white/15 flex items-center justify-between gap-4 shadow-xl">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#BFC3C8] via-white to-[#E8E8E8] flex items-center justify-center text-black font-serif text-xl font-bold shrink-0">
+                  {customer.fullName.charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="font-serif text-base text-white truncate font-light">{customer.fullName}</h2>
+                    <Crown className="w-3.5 h-3.5 text-[#BFC3C8] shrink-0" />
+                  </div>
+                  <p className="text-[10px] font-mono text-[#BFC3C8] uppercase tracking-wider">VIP Collector</p>
+                  <p className="text-xs text-white/50 truncate font-mono">{customer.email}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Stats Grid */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <span className="text-[10px] font-mono uppercase text-white/40 block">Orders</span>
+                <span className="font-serif text-2xl text-white font-light">{orders.length}</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
+                <span className="text-[10px] font-mono uppercase text-white/40 block">Payment</span>
+                <span className="text-xs font-medium text-emerald-400 truncate block mt-1">Cash on Delivery</span>
+              </div>
+            </div>
+
+            {/* Navigation Menu List */}
+            <div className="rounded-2xl bg-[#0a0a0d] border border-white/10 divide-y divide-white/5 overflow-hidden">
+              <button
+                onClick={() => { setMobileView("orders"); setActiveTab("orders"); }}
+                className="w-full p-4 flex items-center justify-between hover:bg-white/5 active:bg-white/10 text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <Package className="w-4 h-4 text-[#BFC3C8]" />
+                  <span className="text-sm font-sans text-white">My Orders</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-white/10 text-white/80">{orders.length}</span>
+                  <ChevronRight className="w-4 h-4 text-white/30" />
+                </div>
+              </button>
+
+              <button
+                onClick={() => { setMobileView("tracking"); setActiveTab("tracking"); }}
+                className="w-full p-4 flex items-center justify-between hover:bg-white/5 active:bg-white/10 text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <Clock className="w-4 h-4 text-[#BFC3C8]" />
+                  <span className="text-sm font-sans text-white">Track Orders</span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-white/30" />
+              </button>
+
+              <button
+                onClick={() => { setMobileView("addresses"); setActiveTab("addresses"); }}
+                className="w-full p-4 flex items-center justify-between hover:bg-white/5 active:bg-white/10 text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <MapPin className="w-4 h-4 text-[#BFC3C8]" />
+                  <span className="text-sm font-sans text-white">Saved Addresses</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-white/10 text-white/80">{addresses.length}</span>
+                  <ChevronRight className="w-4 h-4 text-white/30" />
+                </div>
+              </button>
+
+              <button
+                onClick={() => { setMobileView("details"); setActiveTab("details"); }}
+                className="w-full p-4 flex items-center justify-between hover:bg-white/5 active:bg-white/10 text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <User className="w-4 h-4 text-[#BFC3C8]" />
+                  <span className="text-sm font-sans text-white">Account Details</span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-white/30" />
+              </button>
+
+              <button
+                onClick={() => { setMobileView("password"); setActiveTab("password"); }}
+                className="w-full p-4 flex items-center justify-between hover:bg-white/5 active:bg-white/10 text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <Lock className="w-4 h-4 text-[#BFC3C8]" />
+                  <span className="text-sm font-sans text-white">Change Password</span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-white/30" />
+              </button>
+
+              {customer.role === "admin" && (
+                <Link
+                  href="/admin/orders"
+                  className="w-full p-4 flex items-center justify-between hover:bg-white/5 active:bg-white/10 text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    <Crown className="w-4 h-4 text-amber-400" />
+                    <span className="text-sm font-sans text-amber-300">Admin Orders Portal</span>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-white/30" />
+                </Link>
+              )}
+            </div>
+
+            {/* Logout Button */}
+            <button
+              onClick={handleLogout}
+              className="w-full p-3.5 rounded-2xl bg-red-950/20 hover:bg-red-950/30 border border-red-500/20 text-red-300 flex items-center justify-center gap-2 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        ) : (
+          /* Mobile Subview Header */
+          <div className="flex md:hidden items-center justify-between mb-6 pb-3 border-b border-white/15">
+            <button
+              onClick={() => setMobileView("menu")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Account Menu</span>
+            </button>
+            <span className="text-xs font-mono text-[#BFC3C8] uppercase tracking-wider capitalize">
+              {mobileView}
+            </span>
+          </div>
+        )}
+
+        {/* VIP Profile Header (Desktop >= md) */}
+        <div className="hidden md:flex rounded-3xl bg-gradient-to-b from-[#121217] via-[#08080a] to-[#040404] border border-white/15 p-6 sm:p-10 mb-8 sm:mb-12 flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
           <div className="flex items-center gap-5 sm:gap-6">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-[#BFC3C8] via-white to-[#E8E8E8] flex items-center justify-center text-black font-serif text-2xl sm:text-3xl font-bold shadow-[0_0_30px_rgba(255,255,255,0.4)] shrink-0">
               {customer.fullName.charAt(0).toUpperCase()}
@@ -284,8 +422,8 @@ export default function AccountPage() {
           </div>
         </div>
 
-        {/* 7 Navigation Tabs */}
-        <div className="flex border-b border-white/10 gap-2 sm:gap-4 mb-8 overflow-x-auto pb-2 scrollbar-none text-xs font-mono uppercase tracking-wider">
+        {/* Navigation Tabs (Desktop >= md) */}
+        <div className="hidden md:flex border-b border-white/10 gap-2 sm:gap-4 mb-8 overflow-x-auto pb-2 scrollbar-none text-xs font-mono uppercase tracking-wider">
           {[
             { id: "dashboard", label: "Dashboard" },
             { id: "orders", label: `My Orders (${orders.length})` },
@@ -307,6 +445,9 @@ export default function AccountPage() {
             </button>
           ))}
         </div>
+
+        {/* Tab contents (Hidden on mobile if on menu, always visible on desktop) */}
+        <div className={mobileView === "menu" ? "hidden md:block" : "block"}>
 
         {/* TAB 1: DASHBOARD */}
         {activeTab === "dashboard" && (
@@ -804,6 +945,7 @@ export default function AccountPage() {
             </form>
           </div>
         )}
+        </div>
       </div>
 
       {/* Order Details Modal */}
