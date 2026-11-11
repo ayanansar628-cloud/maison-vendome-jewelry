@@ -66,7 +66,7 @@ export function GlossyMetallicOrb({ size = 6 }: { size?: number }) {
   );
 }
 
-export function AnnouncementBar() {
+export function AnnouncementBar({ id = "announcement-strip" }: { id?: string }) {
   const [isPaused, setIsPaused] = useState(false);
 
   // Each track contains 2 full sets of messages (~4000px) so even on 4K screens there is never an empty gap
@@ -81,7 +81,7 @@ export function AnnouncementBar() {
         - Hairline specular silver-white border & inner reflection
       */}
       <section
-        id="announcement-strip"
+        id={id}
         className="relative w-full h-11 sm:h-12 rounded-full bg-[#08080c]/65 backdrop-blur-xl border border-white/15 overflow-hidden select-none shadow-[0_15px_40px_rgba(0,0,0,0.7),_inset_0_1px_1px_rgba(255,255,255,0.2)] group transition-all duration-300 hover:border-white/25"
         style={{
           backdropFilter: "blur(20px) saturate(160%)",

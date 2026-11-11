@@ -3,21 +3,14 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Eye,
-  Phone,
-  ChevronRight,
-  ChevronLeft,
-  Sparkles,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { ArrowRight, Phone, ChevronRight } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
-import { CATEGORIES } from "@/data/categories";
-import { VIDEO_CONFIG } from "@/config/videos";
 import { useCurrency } from "@/context/CurrencyContext";
 import { MobileProductCard } from "./MobileProductCard";
+import { AnnouncementBar } from "@/components/navigation/AnnouncementBar";
+import { Layered3DShowcase } from "@/components/home/Layered3DShowcase";
+import { CinematicVideoPortal } from "@/components/home/CinematicVideoPortal";
+import { CategoriesSection } from "@/components/home/CategoriesSection";
 
 // 5 Dedicated Haute Joaillerie Hero Designs worn by Luxury Models
 const HERO_DESIGNS = [
@@ -80,38 +73,86 @@ const HERO_DESIGNS = [
 
 export function MobileHomePage() {
   const { formatPrice } = useCurrency();
-  const [isVideoMuted, setIsVideoMuted] = useState(true);
-  const cinematicVideoRef = useRef<HTMLVideoElement>(null);
 
   // Hero Scrolling Design Carousel State
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isHeroInView, setIsHeroInView] = useState(true);
+  const [isVisibleOnMobile, setIsVisibleOnMobile] = useState(true);
+
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const heroVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
   const chipsScrollRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll through model designs every 5 seconds
+  // Track whether this mobile homepage container is visible (< md)
   useEffect(() => {
-    if (isPaused) return;
+    const updateVisibility = () => {
+      setIsVisibleOnMobile(
+        Boolean(heroSectionRef.current && heroSectionRef.current.offsetParent !== null)
+      );
+    };
+    updateVisibility();
+    const mql = window.matchMedia("(min-width: 768px)");
+    mql.addEventListener("change", updateVisibility);
+    window.addEventListener("resize", updateVisibility);
+    return () => {
+      mql.removeEventListener("change", updateVisibility);
+      window.removeEventListener("resize", updateVisibility);
+    };
+  }, []);
+
+  // Pause hero auto-advance whenever the user scrolls past the hero
+  useEffect(() => {
+    const heroEl = heroSectionRef.current;
+    if (!heroEl) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsHeroInView(entry.isIntersecting);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(heroEl);
+    return () => observer.disconnect();
+  }, []);
+
+  // Auto-scroll through model designs only while hero is visible and unpaused
+  useEffect(() => {
+    if (isPaused || !isHeroInView || !isVisibleOnMobile) return;
     const interval = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_DESIGNS.length);
     }, 5200);
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [isPaused, isHeroInView, isVisibleOnMobile]);
 
-  // Center the active chip in horizontal scroller
+  // Play only the active slide video when hero is visible on mobile
   useEffect(() => {
-    if (chipsScrollRef.current) {
-      const activeEl = chipsScrollRef.current.children[activeSlide] as HTMLElement;
-      if (activeEl) {
-        activeEl.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    heroVideoRefs.current.forEach((vid, idx) => {
+      if (!vid) return;
+      if (isVisibleOnMobile && isHeroInView && idx === activeSlide) {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
       }
-    }
+    });
+  }, [activeSlide, isVisibleOnMobile, isHeroInView]);
+
+  // Center the active chip inside the horizontal container ONLY (never scroll window vertically)
+  useEffect(() => {
+    const container = chipsScrollRef.current;
+    if (!container) return;
+    const activeEl = container.children[activeSlide] as HTMLElement | undefined;
+    if (!activeEl) return;
+    const targetLeft =
+      activeEl.offsetLeft - container.clientWidth / 2 + activeEl.offsetWidth / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
   }, [activeSlide]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setIsPaused(true);
     touchStartX.current = e.targetTouches[0].clientX;
+    touchEndX.current = null;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
@@ -123,34 +164,17 @@ export function MobileHomePage() {
     if (touchStartX.current === null || touchEndX.current === null) return;
     const distance = touchStartX.current - touchEndX.current;
     if (distance > 40) {
-      // Swiped Left -> Next design
       setActiveSlide((prev) => (prev + 1) % HERO_DESIGNS.length);
     } else if (distance < -40) {
-      // Swiped Right -> Prev design
       setActiveSlide((prev) => (prev - 1 + HERO_DESIGNS.length) % HERO_DESIGNS.length);
     }
     touchStartX.current = null;
     touchEndX.current = null;
   };
 
-  const nextSlide = () => {
-    setActiveSlide((prev) => (prev + 1) % HERO_DESIGNS.length);
-  };
-
-  const prevSlide = () => {
-    setActiveSlide((prev) => (prev - 1 + HERO_DESIGNS.length) % HERO_DESIGNS.length);
-  };
-
-  const toggleVideoSound = () => {
-    if (cinematicVideoRef.current) {
-      cinematicVideoRef.current.muted = !isVideoMuted;
-      setIsVideoMuted(!isVideoMuted);
-    }
-  };
-
   const currentDesign = HERO_DESIGNS[activeSlide];
 
-  // Curated product slices for mobile shopping sections
+  // Curated product slices for mobile shopping sections (2 per row)
   const recommendedProducts = [
     PRODUCTS[2], // L'Étoile Solitaire 5.20ct Diamond Ring
     PRODUCTS[0], // The Vendôme Royal Rivière Necklace
@@ -186,50 +210,62 @@ export function MobileHomePage() {
     <div className="w-full bg-[#000000] text-white">
       {/* ===================================================================
           1. IMMERSIVE MOBILE HERO DESIGN REEL
-          - High fashion models wearing luxury jewellery with razor-sharp focus
-          - Continuously scrolling / sliding designs with interactive touch
+          - Rock-steady vertical portraits of models wearing fine jewellery
+          - Horizontal touch swipe + bottom scrolling design chips
       =================================================================== */}
       <section
+        ref={heroSectionRef}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full h-[88vh] min-h-[580px] max-h-[740px] flex flex-col justify-between p-4 pb-5 overflow-hidden select-none"
+        className="relative w-full h-[90vh] min-h-[600px] max-h-[780px] flex flex-col justify-between p-4 pb-5 overflow-hidden select-none touch-pan-y"
       >
-        {/* Multi-Slide Video Backgrounds with Cross-Fade */}
+        {/* Multi-Slide Rock-Steady Video Backgrounds with Cross-Fade */}
         <div className="absolute inset-0 z-0">
-          {HERO_DESIGNS.map((design, idx) => (
-            <div
-              key={design.id}
-              className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                idx === activeSlide ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-              }`}
-            >
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                poster={design.posterSrc}
-                className="w-full h-full object-cover object-top filter brightness-[0.88]"
+          {HERO_DESIGNS.map((design, idx) => {
+            const isNext = idx === (activeSlide + 1) % HERO_DESIGNS.length;
+            return (
+              <div
+                key={design.id}
+                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                  idx === activeSlide ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                }`}
               >
-                <source src={design.videoSrc} type="video/mp4" />
-              </video>
-            </div>
-          ))}
+                <video
+                  ref={(el) => {
+                    heroVideoRefs.current[idx] = el;
+                  }}
+                  autoPlay={idx === 0 && isVisibleOnMobile}
+                  loop
+                  muted
+                  playsInline
+                  preload={
+                    isVisibleOnMobile && (idx === 0 || idx === activeSlide || isNext)
+                      ? "auto"
+                      : "metadata"
+                  }
+                  poster={design.posterSrc}
+                  className="w-full h-full object-cover object-top filter brightness-[0.88]"
+                >
+                  <source src={design.videoSrc} type="video/mp4" />
+                </video>
+              </div>
+            );
+          })}
 
           {/* Deep Chiaroscuro Atmospheric Vignette */}
           <div className="absolute inset-0 z-10 bg-gradient-to-t from-black via-black/55 via-45% to-black/20 pointer-events-none" />
-          <div className="absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-black/80 to-transparent z-10 pointer-events-none" />
+          <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-black/85 to-transparent z-10 pointer-events-none" />
         </div>
 
-        {/* TOP: Segmented Story Progress Bars (5 Design Stages) */}
-        <div className="relative z-20 pt-2 px-1">
+        {/* TOP: Segmented Story Progress Bars positioned cleanly below floating Header pill */}
+        <div className="relative z-20 pt-20 px-1">
           <div className="flex items-center gap-1.5 w-full">
             {HERO_DESIGNS.map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setActiveSlide(idx)}
-                className="flex-1 h-1 rounded-full bg-white/20 overflow-hidden cursor-pointer"
+                className="flex-1 h-1 rounded-full bg-white/25 overflow-hidden cursor-pointer"
                 aria-label={`Jump to design ${idx + 1}`}
               >
                 <div
@@ -245,8 +281,8 @@ export function MobileHomePage() {
             ))}
           </div>
 
-          {/* Telemetry pill */}
-          <div className="flex items-center justify-between mt-2.5 text-[9px] font-mono uppercase tracking-[0.22em] text-[#BFC3C8]">
+          {/* Telemetry row */}
+          <div className="flex items-center justify-between mt-2 text-[9px] font-mono uppercase tracking-[0.22em] text-[#BFC3C8]">
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               <span>Design 0{activeSlide + 1} of 0{HERO_DESIGNS.length}</span>
@@ -255,29 +291,12 @@ export function MobileHomePage() {
           </div>
         </div>
 
-        {/* SIDE THUMB CHEVRONS FOR INSTANT ONE-HAND DESIGN SWITCHING */}
-        <button
-          onClick={prevSlide}
-          aria-label="Previous Design"
-          className="absolute left-2.5 top-[45%] -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center text-white/80 active:scale-90 transition-transform shadow-lg cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-
-        <button
-          onClick={nextSlide}
-          aria-label="Next Design"
-          className="absolute right-2.5 top-[45%] -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-white/80 active:scale-90 transition-transform shadow-lg cursor-pointer"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-
         {/* BOTTOM: Horizontal Scrolling Design Chips + Creation Editorial + CTAs */}
         <div className="relative z-20 space-y-3 pt-4">
-          {/* 1. Horizontal Scrolling Design Selector Chips ("dusra design scroll hota rah") */}
+          {/* Horizontal Scrolling Design Selector Chips */}
           <div
             ref={chipsScrollRef}
-            className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none px-0.5"
+            className="relative flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none px-0.5"
           >
             {HERO_DESIGNS.map((design, idx) => (
               <button
@@ -294,10 +313,10 @@ export function MobileHomePage() {
             ))}
           </div>
 
-          {/* 2. Active Creation Editorial Details */}
+          {/* Active Creation Editorial Details */}
           <div className="space-y-1 animate-in fade-in duration-300">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[9px] uppercase tracking-[0.2em] text-[#BFC3C8] font-mono">
-              <Sparkles className="w-2.5 h-2.5 text-white" />
+              <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />
               <span>{currentDesign.gemstoneTag}</span>
             </div>
 
@@ -319,7 +338,7 @@ export function MobileHomePage() {
             </div>
           </div>
 
-          {/* 3. Primary & Secondary Touch Action Buttons */}
+          {/* Primary & Secondary Touch Action Buttons */}
           <div className="flex items-center gap-2.5 pt-1">
             <Link
               href={`/product/${currentDesign.product.slug}`}
@@ -340,10 +359,14 @@ export function MobileHomePage() {
       </section>
 
       {/* ===================================================================
-          2. HORIZONTAL CATEGORY SWIPE NAVIGATION
-          - Compact visual circles for fast 1-hand thumb swiping
+          2. FLOATING GLASSMORPHIC PILL ANNOUNCEMENT MARQUEE (Matches Laptop)
       =================================================================== */}
-      <section className="py-4 border-y border-white/10 bg-[#060608] sticky top-16 z-20 backdrop-blur-xl bg-black/85">
+      <AnnouncementBar id="mobile-announcement-strip" />
+
+      {/* ===================================================================
+          3. HORIZONTAL CATEGORY SWIPE NAVIGATION
+      =================================================================== */}
+      <section className="py-4 border-y border-white/10 bg-[#060608]">
         <div className="flex items-center gap-3 overflow-x-auto px-4 scrollbar-none">
           {mobileCategories.map((cat) => (
             <Link
@@ -371,7 +394,7 @@ export function MobileHomePage() {
       </section>
 
       {/* ===================================================================
-          3. RECOMMENDED PRODUCTS (SHOW EARLY - 2 PER ROW)
+          4. RECOMMENDED PRODUCTS (2 PER ROW)
       =================================================================== */}
       <section className="py-6 px-3.5 space-y-3.5">
         <div className="flex items-baseline justify-between px-1">
@@ -400,7 +423,12 @@ export function MobileHomePage() {
       </section>
 
       {/* ===================================================================
-          4. BESTSELLING JEWELLERY (2 PER ROW)
+          5. 3D LAYERED COLLECTION SHOWCASE (Scaled for Mobile + Touch Swipe)
+      =================================================================== */}
+      <Layered3DShowcase />
+
+      {/* ===================================================================
+          6. BESTSELLING JEWELLERY (2 PER ROW)
       =================================================================== */}
       <section className="py-6 px-3.5 space-y-3.5 border-t border-white/10 bg-[#040406]">
         <div className="flex items-baseline justify-between px-1">
@@ -429,55 +457,12 @@ export function MobileHomePage() {
       </section>
 
       {/* ===================================================================
-          5. CINEMATIC JEWELLERY VIDEO SPOTLIGHT
+          7. CINEMATIC VISIONARY ARCHIVE (5 Film Chapters + Animations)
       =================================================================== */}
-      <section className="py-8 px-4 border-t border-white/10 bg-black">
-        <div className="relative rounded-2xl overflow-hidden border border-white/15 aspect-16/10 bg-black shadow-xl">
-          <video
-            ref={cinematicVideoRef}
-            autoPlay
-            loop
-            muted={isVideoMuted}
-            playsInline
-            poster={VIDEO_CONFIG.collection.poster}
-            className="w-full h-full object-cover"
-          >
-            <source src={VIDEO_CONFIG.collection.src} type="video/mp4" />
-          </video>
-
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-
-          {/* Sound Toggle Button */}
-          <button
-            onClick={toggleVideoSound}
-            aria-label="Toggle Sound"
-            className="absolute top-3 right-3 p-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white active:scale-95"
-          >
-            {isVideoMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
-
-          {/* Video Title Overlay */}
-          <div className="absolute bottom-3.5 inset-x-4 flex items-end justify-between">
-            <div>
-              <span className="text-[9px] font-mono uppercase tracking-widest text-[#BFC3C8] block">
-                Atelier Craftsmanship
-              </span>
-              <h3 className="font-serif text-base text-white">
-                Hand-Sculpted Setting
-              </h3>
-            </div>
-            <Link
-              href="/story"
-              className="px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-semibold text-white border border-white/20 uppercase tracking-wider"
-            >
-              Our Story
-            </Link>
-          </div>
-        </div>
-      </section>
+      <CinematicVideoPortal id="mobile-cinematic-portal" />
 
       {/* ===================================================================
-          6. NEW ATELIER ARRIVALS (2 PER ROW)
+          8. NEW ATELIER ARRIVALS (2 PER ROW)
       =================================================================== */}
       <section className="py-6 px-3.5 space-y-3.5 border-t border-white/10">
         <div className="flex items-baseline justify-between px-1">
@@ -506,41 +491,12 @@ export function MobileHomePage() {
       </section>
 
       {/* ===================================================================
-          7. 3D VIRTUAL SHOWROOM SPOTLIGHT CARD
+          9. THE FINE JEWELLERY CATEGORIES & SALONS (GSAP Scrub + Salons)
       =================================================================== */}
-      <section className="py-6 px-4 border-t border-white/10 bg-[#07070a]">
-        <div className="relative rounded-2xl overflow-hidden border border-white/20 p-5 bg-gradient-to-b from-[#15151c] to-[#08080a] space-y-4">
-          <div className="space-y-1">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFC3C8]">
-              Interactive 3D Sanctuary
-            </span>
-            <h3 className="font-serif text-xl sm:text-2xl text-white">
-              The Virtual Showroom
-            </h3>
-            <p className="text-xs text-white/60 font-sans leading-relaxed">
-              Explore 7 Haute Joaillerie categories, inspect floating masterpieces with 360° light refraction, and examine GIA dossiers.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {[PRODUCTS[2], PRODUCTS[0], PRODUCTS[3]].map((p) => (
-              <div key={p.id} className="relative aspect-square rounded-xl overflow-hidden border border-white/15 bg-black">
-                <Image src={p.primaryImage} alt={p.name} fill className="object-cover" sizes="120px" />
-              </div>
-            ))}
-          </div>
-
-          <Link
-            href="/shop"
-            className="block w-full py-3 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-[0.18em] text-center shadow-lg active:scale-95"
-          >
-            Explore 3D Collection
-          </Link>
-        </div>
-      </section>
+      <CategoriesSection />
 
       {/* ===================================================================
-          8. BRAND STORY & PLACE VENDÔME HERITAGE CARD
+          10. BRAND STORY & PLACE VENDÔME HERITAGE CARD
       =================================================================== */}
       <section className="py-8 px-4 border-t border-white/10 bg-[#050508] space-y-4">
         <div className="text-center space-y-2">
@@ -575,7 +531,7 @@ export function MobileHomePage() {
       </section>
 
       {/* ===================================================================
-          9. VIP CONCIERGE & APPOINTMENT TOUCH ACTION
+          11. VIP CONCIERGE & APPOINTMENT TOUCH ACTION
       =================================================================== */}
       <section className="py-8 px-4 border-t border-white/10 bg-black text-center space-y-3">
         <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFC3C8]">
@@ -606,4 +562,3 @@ export function MobileHomePage() {
     </div>
   );
 }
-
