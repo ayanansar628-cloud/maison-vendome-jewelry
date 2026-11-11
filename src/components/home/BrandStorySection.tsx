@@ -94,8 +94,8 @@ export function BrandStorySection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative w-full py-16 md:py-24 bg-[#080808] text-white overflow-hidden border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+    <section ref={sectionRef} className="relative w-full py-12 md:py-24 bg-[#080808] text-white overflow-hidden border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10">
         {/* Brand Headline (Scrubbed from Left) */}
         <div ref={headlineRef} className="max-w-3xl mb-12 will-change-transform">
           <div className="flex items-center text-[11px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-3">
@@ -166,7 +166,7 @@ export function BrandStorySection() {
           </div>
 
           {/* Active Stage Display */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#0d0d12] border border-white/10 rounded-2xl p-6 md:p-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-center bg-[#0d0d12] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-10">
             <div className="lg:col-span-7 space-y-4">
               <div className="flex items-center gap-3">
                 <span className="text-3xl font-serif text-[#BFC3C8] font-light">
@@ -182,7 +182,7 @@ export function BrandStorySection() {
               <p className="text-sm text-white/70 leading-relaxed font-sans">
                 {stage.description}
               </p>
-              <div className="pt-2 flex items-center gap-6 text-xs text-[#E8E8E8]">
+              <div className="pt-2 flex flex-wrap items-center gap-4 md:gap-6 text-xs text-[#E8E8E8]">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#BFC3C8]" />
                   <span>{stage.duration}</span>
@@ -210,7 +210,7 @@ export function BrandStorySection() {
         </div>
 
         {/* Brand Legacy Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-16 mt-16 border-t border-white/10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-10 mt-10 md:pt-16 md:mt-16 border-t border-white/10">
           {BRAND_STATS.map((stat, idx) => (
             <div key={idx} className="flex flex-col">
               <span className="font-serif text-3xl sm:text-4xl md:text-5xl text-white font-light">

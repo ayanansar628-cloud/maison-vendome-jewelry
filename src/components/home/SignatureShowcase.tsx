@@ -83,13 +83,13 @@ export function SignatureShowcase() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative w-full py-16 md:py-24 bg-[#09090c] text-white overflow-hidden border-t border-white/10">
+    <section ref={sectionRef} className="relative w-full py-12 md:py-24 bg-[#09090c] text-white overflow-hidden border-t border-white/10">
       {/* Background Subtle Watermark */}
-      <div className="absolute top-12 right-0 font-display text-[140px] md:text-[220px] text-white/[0.02] tracking-[0.2em] pointer-events-none select-none">
+      <div className="absolute top-12 right-0 font-display text-[72px] sm:text-[140px] md:text-[220px] text-white/[0.02] tracking-[0.2em] pointer-events-none select-none">
         VENDÔME
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10">
         {/* Editorial Top Bar (Scrubbed from Left) */}
         <div ref={topBarRef} className="flex flex-col md:flex-row items-start md:items-end justify-between border-b border-white/10 pb-6 mb-10 gap-6 will-change-transform">
           <div>
@@ -115,20 +115,22 @@ export function SignatureShowcase() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column (Monumental Tall Feature - 7 cols) */}
           <div ref={leftFeatureRef} className="lg:col-span-7 flex flex-col group will-change-transform">
-            <div className="relative w-full aspect-4/5 rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
-              <Image
-                key={emeraldPiece.id}
-                src={emeraldPiece.primaryImage}
-                alt={emeraldPiece.name}
-                fill
-                priority
-                className="object-cover group-hover:scale-105 transition-transform duration-1000 animate-fadeIn"
-                sizes="(max-width: 1024px) 100vw, 650px"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-80" />
+            <div className="relative w-full md:aspect-4/5 rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+              <div className="relative w-full aspect-4/5 md:aspect-auto md:h-full">
+                <Image
+                  key={emeraldPiece.id}
+                  src={emeraldPiece.primaryImage}
+                  alt={emeraldPiece.name}
+                  fill
+                  priority
+                  className="object-cover group-hover:scale-105 transition-transform duration-1000 animate-fadeIn"
+                  sizes="(max-width: 1024px) 100vw, 650px"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-80" />
+              </div>
 
               {/* Floating Quote Card on Overlap */}
-              <div className="absolute bottom-6 left-6 right-6 md:right-12 p-6 rounded-xl bg-black/85 backdrop-blur-xl border border-white/15">
+              <div className="relative md:absolute md:bottom-6 md:left-6 md:right-12 p-4 sm:p-6 rounded-b-2xl md:rounded-xl bg-[#0b0b10] md:bg-black/85 md:backdrop-blur-xl border-t md:border border-white/15">
                 <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-semibold block">
                   One of One Commission
                 </span>
@@ -142,7 +144,7 @@ export function SignatureShowcase() {
                   {emeraldPiece.description}
                 </p>
 
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-col">
                     <span className="text-lg font-sans font-medium text-white">
                       {formatPrice(emeraldPiece.price)}
@@ -174,9 +176,9 @@ export function SignatureShowcase() {
           </div>
 
           {/* Right Column (Stacked Overlapping Editorial Jewels - 5 cols) */}
-          <div ref={rightStackRef} className="lg:col-span-5 space-y-8 will-change-transform">
+          <div ref={rightStackRef} className="lg:col-span-5 space-y-6 md:space-y-8 will-change-transform">
             {/* Jewel 1: Solitaire Diamond Ring */}
-            <div className="group relative rounded-2xl overflow-hidden bg-[#0e0e13] border border-white/10 hover:border-[#BFC3C8]/40 transition-all duration-500 p-6 flex flex-col justify-between">
+            <div className="group relative rounded-2xl overflow-hidden bg-[#0e0e13] border border-white/10 hover:border-[#BFC3C8]/40 transition-all duration-500 p-4 md:p-6 flex flex-col justify-between">
               <div className="relative w-full aspect-16/10 rounded-xl overflow-hidden bg-black mb-5">
                 <Image
                   key={ringPiece.id}
@@ -231,7 +233,7 @@ export function SignatureShowcase() {
             </div>
 
             {/* Jewel 2: Imperial Chandelier Earrings */}
-            <div className="group relative rounded-2xl overflow-hidden bg-[#0e0e13] border border-white/10 hover:border-[#BFC3C8]/40 transition-all duration-500 p-6 flex flex-col justify-between">
+            <div className="group relative rounded-2xl overflow-hidden bg-[#0e0e13] border border-white/10 hover:border-[#BFC3C8]/40 transition-all duration-500 p-4 md:p-6 flex flex-col justify-between">
               <div className="relative w-full aspect-16/10 rounded-xl overflow-hidden bg-black mb-5">
                 <Image
                   key={earringsPiece.id}

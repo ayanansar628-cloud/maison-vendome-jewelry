@@ -259,7 +259,7 @@ export function DirectionalScrollStory() {
       =================================================================== */}
       <section
         ref={s1Container}
-        className="relative w-full py-20 md:py-32 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-white/10 overflow-hidden"
+        className="relative w-full py-12 md:py-32 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-white/10 overflow-hidden"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Narrative: Headline & Staggered Reveal (Moves from Left) */}
@@ -348,7 +348,7 @@ export function DirectionalScrollStory() {
       =================================================================== */}
       <section
         ref={s2Container}
-        className="relative w-full py-20 md:py-32 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-white/10 bg-[#07070a] overflow-hidden"
+        className="relative w-full py-12 md:py-32 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-white/10 bg-[#07070a] overflow-hidden"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Visual: Slides in from Left */}
@@ -433,7 +433,7 @@ export function DirectionalScrollStory() {
       =================================================================== */}
       <section
         ref={s3Container}
-        className="relative w-full py-20 md:py-32 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-white/10 bg-[#07070a] overflow-hidden"
+        className="relative w-full py-12 md:py-32 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-white/10 bg-[#07070a] overflow-hidden"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Narrative: Slides Horizontally */}
@@ -481,7 +481,7 @@ export function DirectionalScrollStory() {
           {/* Right Visual: Multi-Layered Pop-out Rises from Bottom */}
           <div
             ref={s3Visual}
-            className="lg:col-span-6 relative flex items-center justify-center min-h-[340px] sm:min-h-[400px] will-change-transform"
+            className="lg:col-span-6 relative flex items-center justify-center min-h-[260px] sm:min-h-[400px] will-change-transform"
           >
             <div className="relative w-64 sm:w-80 aspect-square rounded-3xl overflow-hidden bg-black/90 border-2 border-[#BFC3C8]/60 shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_35px_rgba(191,195,200,0.2)] p-4 z-10">
               <Image
@@ -505,7 +505,7 @@ export function DirectionalScrollStory() {
       =================================================================== */}
       <section
         ref={s4Container}
-        className="relative w-full py-20 md:py-36 px-4 sm:px-6 md:px-12 max-w-5xl mx-auto border-t border-white/10 text-center overflow-hidden"
+        className="relative w-full py-14 md:py-36 px-4 sm:px-6 md:px-12 max-w-5xl mx-auto border-t border-white/10 text-center overflow-hidden"
       >
         <div ref={s4Text} className="space-y-4 max-w-2xl mx-auto mb-8 will-change-transform">
           <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#BFC3C8]/20 border border-[#BFC3C8]/40 text-[10px] uppercase tracking-[0.25em] text-[#E8E8E8]">

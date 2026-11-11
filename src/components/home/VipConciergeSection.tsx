@@ -73,13 +73,13 @@ export function VipConciergeSection() {
   };
 
   return (
-    <section ref={sectionRef} className="relative w-full py-28 md:py-36 bg-[#000000] text-white overflow-hidden">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="rounded-3xl bg-gradient-to-br from-[#121217] via-[#09090c] to-black border border-white/10 p-8 md:p-16 relative overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
+    <section ref={sectionRef} className="relative w-full py-12 md:py-36 bg-[#000000] text-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
+        <div className="rounded-2xl md:rounded-3xl bg-gradient-to-br from-[#121217] via-[#09090c] to-black border border-white/10 p-5 sm:p-8 md:p-16 relative overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
           {/* Subtle silver radial shimmer */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(191,195,200,0.1)_0%,transparent_70%)] pointer-events-none" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-center relative z-10">
             {/* Left Column: Salon Invitation (Scrubbed from Left) */}
             <div ref={leftColRef} className="lg:col-span-6 space-y-6 will-change-transform">
               <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
@@ -117,7 +117,7 @@ export function VipConciergeSection() {
             </div>
 
             {/* Right Column: Appointment Booking Form (Scrubbed from Right) */}
-            <div ref={rightColRef} className="lg:col-span-6 bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 will-change-transform">
+            <div ref={rightColRef} className="lg:col-span-6 bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 will-change-transform">
               <h3 className="font-serif text-xl text-white mb-1">
                 Request Private Appointment
               </h3>

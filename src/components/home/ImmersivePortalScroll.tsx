@@ -165,7 +165,7 @@ export function ImmersivePortalScroll() {
     if (typeof window === "undefined") return;
 
     const isMobile = window.innerWidth < 768;
-    const offset = isMobile ? 40 : 100;
+    const offset = isMobile ? 30 : 100;
 
     const ctx = gsap.context(() => {
       if (headerRef.current) {
@@ -189,26 +189,34 @@ export function ImmersivePortalScroll() {
       if (p1Ref.current && p2Ref.current && p3Ref.current) {
         const pedTrigger = {
           trigger: p2Ref.current,
-          start: "top 85%",
-          end: "center 50%",
+          start: isMobile ? "top 88%" : "top 85%",
+          end: isMobile ? "center 55%" : "center 50%",
           scrub: 0.8,
         };
+        const sideTrigger = isMobile
+          ? {
+              trigger: p1Ref.current,
+              start: "top 92%",
+              end: "top 58%",
+              scrub: 0.8,
+            }
+          : pedTrigger;
 
         gsap.fromTo(
           p1Ref.current,
           { x: -offset, opacity: 0.2, scale: 0.95 },
-          { x: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: pedTrigger }
+          { x: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: sideTrigger }
         );
 
         gsap.fromTo(
           p3Ref.current,
           { x: offset, opacity: 0.2, scale: 0.95 },
-          { x: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: pedTrigger }
+          { x: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: sideTrigger }
         );
 
         gsap.fromTo(
           p2Ref.current,
-          { y: 60, opacity: 0.2, scale: 0.93 },
+          { y: isMobile ? 35 : 60, opacity: 0.2, scale: 0.93 },
           { y: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: pedTrigger }
         );
       }
@@ -247,7 +255,7 @@ export function ImmersivePortalScroll() {
       id="immersive-showroom"
       onMouseMove={handleMouseMove}
       onMouseLeave={resetMouseMove}
-      className="relative w-full min-h-[920px] lg:min-h-[1020px] py-16 sm:py-24 md:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
+      className="relative w-full min-h-0 md:min-h-[920px] lg:min-h-[1020px] py-12 sm:py-24 md:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
     >
       {/* Dynamic Background Showroom Illumination */}
       <div className="absolute inset-0 pointer-events-none">
@@ -373,34 +381,34 @@ export function ImmersivePortalScroll() {
             transform: `rotateY(${mousePos.x}deg) rotateX(${-mousePos.y * 0.6}deg)`,
           }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full items-stretch preserve-3d">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-8 lg:gap-10 w-full items-stretch preserve-3d">
             {/* =========================================================
                 PEDESTAL 1 (LEFT): Pedestal Left Masterwork
             ========================================================= */}
             <div
               ref={p1Ref}
-              className={`relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer pedestal-float-1 will-change-transform ${
+              className={`order-2 md:order-none relative rounded-2xl md:rounded-3xl p-3 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer pedestal-float-1 will-change-transform ${
                 activePedestal === 0
-                  ? "border-white ring-2 ring-white/50 scale-103 sm:-translate-y-4 shadow-[0_35px_90px_rgba(255,255,255,0.18)] z-20"
+                  ? "border-white ring-2 ring-white/50 md:scale-103 sm:-translate-y-4 shadow-[0_35px_90px_rgba(255,255,255,0.18)] z-20"
                   : "border-white/15 hover:border-white/40 sm:translate-y-2 opacity-85 hover:opacity-100 z-10"
               }`}
               onClick={() => setActivePedestal(0)}
             >
               <div>
                 {/* Floating Badge */}
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-white shadow-sm">
-                    Pedestal 01 • Masterpiece
+                <div className="flex items-center justify-between gap-1 mb-2.5 md:mb-4">
+                  <span className="px-2 py-0.5 md:px-3 md:py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[8px] sm:text-[10px] font-mono uppercase tracking-wider md:tracking-widest text-white shadow-sm truncate">
+                    Pedestal 01<span className="hidden sm:inline"> • Masterpiece</span>
                   </span>
-                  <span className="text-xs font-mono text-[#BFC3C8]">
-                    {leftProduct.caratWeight.split(" ")[0]} Carats
+                  <span className="text-[10px] sm:text-xs font-mono text-[#BFC3C8] shrink-0">
+                    {leftProduct.caratWeight.split(" ")[0]}<span className="hidden sm:inline"> Carats</span><span className="sm:hidden">ct</span>
                   </span>
                 </div>
 
                 {/* Masterpiece Floating Stage with Animated Shimmer Sweep */}
                 <Link
                   href={`/product/${leftProduct.slug}`}
-                  className="block relative aspect-square w-full rounded-2xl overflow-hidden bg-[#050505] mb-5 border border-white/10 group-hover:border-white/40 transition-colors shadow-inner"
+                  className="block relative aspect-square w-full rounded-xl md:rounded-2xl overflow-hidden bg-[#050505] mb-3 md:mb-5 border border-white/10 group-hover:border-white/40 transition-colors shadow-inner"
                 >
                   <Image
                     src={leftProduct.primaryImage}
@@ -408,11 +416,11 @@ export function ImmersivePortalScroll() {
                     fill
                     priority
                     className="object-cover object-center filter brightness-105 group-hover:scale-110 transition-transform duration-700 ease-out"
-                    sizes="(max-width: 768px) 100vw, 380px"
+                    sizes="(max-width: 768px) 50vw, 380px"
                   />
 
                   {/* Silky Specular Light Ray Sweep Animation */}
-                  <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
+                  <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl md:rounded-2xl">
                     <div className="w-1/2 h-[220%] -top-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent transform rotate-35 animate-shimmer-sheen" />
                   </div>
 
@@ -423,39 +431,40 @@ export function ImmersivePortalScroll() {
                       e.stopPropagation();
                       openQuickView(leftProduct);
                     }}
-                    className="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer hover:scale-110 z-20"
+                    className="absolute bottom-2 right-2 md:bottom-3 md:right-3 p-1.5 md:p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer hover:scale-110 z-20"
                     title="Quick Inspect"
                   >
-                    <Eye className="w-4 h-4" />
+                    <Eye className="w-3.5 h-3.5 md:w-4 md:h-4" />
                   </button>
                 </Link>
 
                 {/* Information */}
                 <div>
-                  <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono block">
+                  <span className="text-[9px] md:text-[10px] uppercase tracking-[0.15em] md:tracking-[0.25em] text-[#BFC3C8] font-mono block truncate">
                     {leftProduct.metal} • {leftProduct.gemstone.split(" ")[0]}
                   </span>
                   <Link href={`/product/${leftProduct.slug}`}>
-                    <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate hover:underline">
+                    <h3 className="font-serif text-sm sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate hover:underline">
                       {leftProduct.name}
                     </h3>
                   </Link>
-                  <p className="text-xs text-white/60 font-sans line-clamp-2 mt-2 leading-relaxed">
+                  <p className="text-[11px] md:text-xs text-white/60 font-sans line-clamp-2 mt-1 md:mt-2 leading-relaxed">
                     {leftProduct.shortDescription}
                   </p>
                 </div>
               </div>
 
               {/* Clean Action Footer */}
-              <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+              <div className="mt-3 pt-3 md:mt-5 md:pt-4 border-t border-white/10 flex items-center justify-between">
                 <Link
                   href={`/product/${leftProduct.slug}`}
-                  className="px-4 py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 transition-all text-xs uppercase tracking-widest font-semibold flex items-center gap-1.5 group/link cursor-pointer"
+                  className="px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 transition-all text-[10px] md:text-xs uppercase tracking-wider md:tracking-widest font-semibold flex items-center gap-1 md:gap-1.5 group/link cursor-pointer"
                 >
-                  <span>Inspect Creation</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/link:translate-x-1" />
+                  <span className="sm:hidden">Inspect</span>
+                  <span className="hidden sm:inline">Inspect Creation</span>
+                  <ArrowRight className="w-3 h-3 md:w-3.5 md:h-3.5 transition-transform group-hover/link:translate-x-1" />
                 </Link>
-                <span className="text-[10px] font-mono text-white/40">GIA Certified</span>
+                <span className="hidden sm:inline text-[10px] font-mono text-white/40">GIA Certified</span>
               </div>
             </div>
 
@@ -464,9 +473,9 @@ export function ImmersivePortalScroll() {
             ========================================================= */}
             <div
               ref={p2Ref}
-              className={`relative rounded-3xl p-6 sm:p-7 md:p-8 bg-gradient-to-b from-[#181818] via-[#0d0d0d] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_40px_100px_rgba(0,0,0,0.95)] preserve-3d cursor-pointer pedestal-float-2 will-change-transform ${
+              className={`order-1 md:order-none col-span-2 md:col-span-1 relative rounded-2xl md:rounded-3xl p-4 sm:p-7 md:p-8 bg-gradient-to-b from-[#181818] via-[#0d0d0d] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_40px_100px_rgba(0,0,0,0.95)] preserve-3d cursor-pointer pedestal-float-2 will-change-transform ${
                 activePedestal === 1
-                  ? "border-white ring-2 ring-white/60 scale-105 sm:-translate-y-5 shadow-[0_40px_110px_rgba(255,255,255,0.25)] z-30"
+                  ? "border-white ring-2 ring-white/60 md:scale-105 sm:-translate-y-5 shadow-[0_40px_110px_rgba(255,255,255,0.25)] z-30"
                   : "border-white/20 hover:border-white sm:translate-y-0 opacity-90 hover:opacity-100 z-15"
               }`}
               onClick={() => setActivePedestal(1)}
@@ -578,28 +587,28 @@ export function ImmersivePortalScroll() {
             ========================================================= */}
             <div
               ref={p3Ref}
-              className={`relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer pedestal-float-3 will-change-transform ${
+              className={`order-3 md:order-none relative rounded-2xl md:rounded-3xl p-3 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer pedestal-float-3 will-change-transform ${
                 activePedestal === 2
-                  ? "border-white ring-2 ring-white/50 scale-103 sm:-translate-y-4 shadow-[0_35px_90px_rgba(255,255,255,0.18)] z-20"
+                  ? "border-white ring-2 ring-white/50 md:scale-103 sm:-translate-y-4 shadow-[0_35px_90px_rgba(255,255,255,0.18)] z-20"
                   : "border-white/15 hover:border-white/40 sm:translate-y-2 opacity-85 hover:opacity-100 z-10"
               }`}
               onClick={() => setActivePedestal(2)}
             >
               <div>
                 {/* Floating Badge */}
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-white shadow-sm">
-                    Pedestal 03 • Rare Masterwork
+                <div className="flex items-center justify-between gap-1 mb-2.5 md:mb-4">
+                  <span className="px-2 py-0.5 md:px-3 md:py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[8px] sm:text-[10px] font-mono uppercase tracking-wider md:tracking-widest text-white shadow-sm truncate">
+                    Pedestal 03<span className="hidden sm:inline"> • Rare Masterwork</span>
                   </span>
-                  <span className="text-xs font-mono text-[#BFC3C8]">
-                    {rightProduct.caratWeight.split(" ")[0]} Carats
+                  <span className="text-[10px] sm:text-xs font-mono text-[#BFC3C8] shrink-0">
+                    {rightProduct.caratWeight.split(" ")[0]}<span className="hidden sm:inline"> Carats</span><span className="sm:hidden">ct</span>
                   </span>
                 </div>
 
                 {/* Masterpiece Floating Stage with Animated Shimmer */}
                 <Link
                   href={`/product/${rightProduct.slug}`}
-                  className="block relative aspect-square w-full rounded-2xl overflow-hidden bg-[#050505] mb-5 border border-white/10 group-hover:border-white/40 transition-colors shadow-inner"
+                  className="block relative aspect-square w-full rounded-xl md:rounded-2xl overflow-hidden bg-[#050505] mb-3 md:mb-5 border border-white/10 group-hover:border-white/40 transition-colors shadow-inner"
                 >
                   <Image
                     src={rightProduct.primaryImage}
@@ -607,11 +616,11 @@ export function ImmersivePortalScroll() {
                     fill
                     priority
                     className="object-cover object-center filter brightness-105 group-hover:scale-110 transition-transform duration-700 ease-out"
-                    sizes="(max-width: 768px) 100vw, 380px"
+                    sizes="(max-width: 768px) 50vw, 380px"
                   />
 
                   {/* Silky Specular Light Ray Sweep Animation */}
-                  <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-2xl">
+                  <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl md:rounded-2xl">
                     <div className="w-1/2 h-[220%] -top-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent transform rotate-35 animate-shimmer-sheen" />
                   </div>
 
@@ -621,39 +630,40 @@ export function ImmersivePortalScroll() {
                       e.stopPropagation();
                       openQuickView(rightProduct);
                     }}
-                    className="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer hover:scale-110 z-20"
+                    className="absolute bottom-2 right-2 md:bottom-3 md:right-3 p-1.5 md:p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer hover:scale-110 z-20"
                     title="Quick Inspect"
                   >
-                    <Eye className="w-4 h-4" />
+                    <Eye className="w-3.5 h-3.5 md:w-4 md:h-4" />
                   </button>
                 </Link>
 
                 {/* Information */}
                 <div>
-                  <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono block">
+                  <span className="text-[9px] md:text-[10px] uppercase tracking-[0.15em] md:tracking-[0.25em] text-[#BFC3C8] font-mono block truncate">
                     {rightProduct.metal} • {rightProduct.gemstone.split(" ")[0]}
                   </span>
                   <Link href={`/product/${rightProduct.slug}`}>
-                    <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate hover:underline">
+                    <h3 className="font-serif text-sm sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate hover:underline">
                       {rightProduct.name}
                     </h3>
                   </Link>
-                  <p className="text-xs text-white/60 font-sans line-clamp-2 mt-2 leading-relaxed">
+                  <p className="text-[11px] md:text-xs text-white/60 font-sans line-clamp-2 mt-1 md:mt-2 leading-relaxed">
                     {rightProduct.shortDescription}
                   </p>
                 </div>
               </div>
 
               {/* Clean Action Footer */}
-              <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+              <div className="mt-3 pt-3 md:mt-5 md:pt-4 border-t border-white/10 flex items-center justify-between">
                 <Link
                   href={`/product/${rightProduct.slug}`}
-                  className="px-4 py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 transition-all text-xs uppercase tracking-widest font-semibold flex items-center gap-1.5 group/link cursor-pointer"
+                  className="px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 transition-all text-[10px] md:text-xs uppercase tracking-wider md:tracking-widest font-semibold flex items-center gap-1 md:gap-1.5 group/link cursor-pointer"
                 >
-                  <span>Inspect Creation</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/link:translate-x-1" />
+                  <span className="sm:hidden">Inspect</span>
+                  <span className="hidden sm:inline">Inspect Creation</span>
+                  <ArrowRight className="w-3 h-3 md:w-3.5 md:h-3.5 transition-transform group-hover/link:translate-x-1" />
                 </Link>
-                <span className="text-[10px] font-mono text-white/40">Gübelin Certified</span>
+                <span className="hidden sm:inline text-[10px] font-mono text-white/40">Gübelin Certified</span>
               </div>
             </div>
           </div>

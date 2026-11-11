@@ -27,52 +27,51 @@ export default function HomePage() {
       {/* Floating Glassmorphic Pill Navigation Header */}
       <Header />
 
-      {/* DESKTOP HOMEPAGE EXPERIENCE (>= md) - STRICTLY UNCHANGED */}
+      {/* HERO EXPERIENCE: Desktop Video Hero Banner (>= md) + Clean Mobile Jewellery Reel (< md) */}
       <div className="hidden md:block">
-        {/* Full-Screen Cinematic Video Hero Banner */}
         <HeroSection />
-
-        {/* Floating Glassmorphic Pill Announcement Marquee */}
-        <AnnouncementBar />
-
-        {/* 3D Haute Joaillerie Virtual Showroom (3 Levitating Pedestals & Mouse Parallax) */}
-        <ImmersivePortalScroll />
-
-        {/* 58 Facet Optical Analysis & Macro Gemology */}
-        <JewelleryMacroSection />
-
-        {/* Benchmark 3D Layered Collection Showcase (Strictly Preserved) */}
-        <Layered3DShowcase />
-
-        {/* Gen-Z Kinetic Editorial Typography & 3D Depth Zoom (Floating Bubble Words) */}
-        <KineticEditorialScroll />
-
-        {/* Multi-Directional Kinetic Storytelling (Emerald, Ring & Articulated Platinum) */}
-        <DirectionalScrollStory />
-
-        {/* 5 Masterwork Film Chapters & Expanding Video Portal Suite */}
-        <CinematicVideoPortal />
-
-        {/* Curated Collection Categories with Count & French Heritage Titles */}
-        <CategoriesSection />
-
-        {/* Signature Masterwork Spotlight Showcase */}
-        <SignatureShowcase />
-
-        {/* The Fine Jewellery Masterpiece Catalogue Grid */}
-        <CuratedProductGrid />
-
-        {/* 1894 Place Vendôme Atelier Heritage & Savoir-Faire */}
-        <BrandStorySection />
-
-        {/* VIP Private Concierge & Bespoke Salon Commission */}
-        <VipConciergeSection />
       </div>
 
-      {/* DEDICATED MOBILE LUXURY EXPERIENCE (< md) - FAST, VISUAL-FIRST, 2 PRODUCTS/ROW */}
       <div className="block md:hidden">
         <MobileHomePage />
       </div>
+
+      {/* UNIFIED LUXURY EXPERIENCE: All 12 Sections & Animations Shared Across Desktop & Mobile */}
+      {/* Floating Glassmorphic Pill Announcement Marquee */}
+      <AnnouncementBar />
+
+      {/* 3D Haute Joaillerie Virtual Showroom (3 Levitating Pedestals & Mouse Parallax) */}
+      <ImmersivePortalScroll />
+
+      {/* 58 Facet Optical Analysis & Macro Gemology */}
+      <JewelleryMacroSection />
+
+      {/* Benchmark 3D Layered Collection Showcase (Strictly Preserved) */}
+      <Layered3DShowcase />
+
+      {/* Gen-Z Kinetic Editorial Typography & 3D Depth Zoom (Floating Bubble Words) */}
+      <KineticEditorialScroll />
+
+      {/* Multi-Directional Kinetic Storytelling (Emerald, Ring & Articulated Platinum) */}
+      <DirectionalScrollStory />
+
+      {/* 5 Masterwork Film Chapters & Expanding Video Portal Suite */}
+      <CinematicVideoPortal />
+
+      {/* Curated Collection Categories with Count & French Heritage Titles */}
+      <CategoriesSection />
+
+      {/* Signature Masterwork Spotlight Showcase */}
+      <SignatureShowcase />
+
+      {/* The Fine Jewellery Masterpiece Catalogue Grid */}
+      <CuratedProductGrid />
+
+      {/* 1894 Place Vendôme Atelier Heritage & Savoir-Faire */}
+      <BrandStorySection />
+
+      {/* VIP Private Concierge & Bespoke Salon Commission */}
+      <VipConciergeSection />
 
       {/* Brand Footer */}
       <Footer />

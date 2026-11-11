@@ -81,7 +81,7 @@ export function CuratedProductGrid() {
   }, [activeTab]);
 
   return (
-    <section ref={sectionRef} id="curated-catalog" className="relative w-full py-14 sm:py-20 md:py-24 bg-[#000000] text-white border-t border-white/10 overflow-hidden">
+    <section ref={sectionRef} id="curated-catalog" className="relative w-full py-12 sm:py-20 md:py-24 bg-[#000000] text-white border-t border-white/10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 md:px-12">
         {/* Header & Tabs (Scrubbed from Left) */}
         <div ref={headerRef} className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 sm:mb-10 gap-6 sm:gap-8 will-change-transform">
@@ -135,11 +135,11 @@ export function CuratedProductGrid() {
         </div>
 
         {/* Bottom Call to Action */}
-        <div className="mt-16 text-center">
+        <div className="mt-10 sm:mt-16 text-center">
           <Link
             href="/shop"
             prefetch={true}
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#BFC3C8] text-black font-semibold text-xs uppercase tracking-[0.22em] transition-all shadow-[0_10px_30px_rgba(255,255,255,0.2)] active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:px-8 sm:py-4 rounded-full bg-white hover:bg-[#BFC3C8] text-black font-semibold text-[11px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.22em] transition-all shadow-[0_10px_30px_rgba(255,255,255,0.2)] active:scale-95"
           >
             <span>Explore Entire 240+ Creation Vault</span>
             <ArrowRight className="w-4 h-4 text-black" />

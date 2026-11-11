@@ -12,11 +12,16 @@ import { useQuickView } from "@/context/QuickViewContext";
 export function JewelleryMacroSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0.5);
+  const [isMobile, setIsMobile] = useState(false);
   const { openQuickView } = useQuickView();
 
   const featuredPiece = PRODUCTS[2]; // L'Étoile Solitaire 5.20ct
 
   useEffect(() => {
+    const updateViewport = () => setIsMobile(window.innerWidth < 768);
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+
     const handleScroll = () => {
       const section = sectionRef.current;
       if (!section) return;
@@ -31,29 +36,35 @@ export function JewelleryMacroSection() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("resize", updateViewport);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   // Alternating Animation Dynamics:
   // Preceding Masterwork Lab entered with 3D on Left and text on Right.
   // This Second Cinematic Section enters with Video on the RIGHT, Text on the LEFT!
   const enterFactor = Math.min(1, scrollProgress * 2.2);
+  const shift = isMobile ? 22 : 60;
 
-  // Video enters from right (+60px to 0) and expands (0.94 to 1.02)
-  const videoTranslateX = (60 * (1 - enterFactor)).toFixed(1);
-  const videoScale = (0.94 + 0.08 * enterFactor).toFixed(3);
+  // Video enters from right (+shift to 0) and expands
+  const videoTranslateX = (shift * (1 - enterFactor)).toFixed(1);
+  const videoScale = (
+    isMobile ? 0.96 + 0.04 * enterFactor : 0.94 + 0.08 * enterFactor
+  ).toFixed(3);
 
-  // Text enters from left (-60px to 0)
-  const textTranslateX = (-60 * (1 - enterFactor)).toFixed(1);
+  // Text enters from left (-shift to 0)
+  const textTranslateX = (-shift * (1 - enterFactor)).toFixed(1);
   const opacity = Math.max(0.85, Math.min(1, 0.7 + enterFactor * 0.3));
 
   return (
     <section
       ref={sectionRef}
       id="macro-experience"
-      className="relative w-full py-20 md:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
+      className="relative w-full py-12 md:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         {/* Section Label */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">

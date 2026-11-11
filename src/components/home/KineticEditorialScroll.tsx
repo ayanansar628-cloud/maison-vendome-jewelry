@@ -11,11 +11,16 @@ export function KineticEditorialScroll() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { openQuickView } = useQuickView();
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
 
   // Featured Masterpiece for 3D Camera Zoom Illusion
   const featuredRing = PRODUCTS[2]; // L'Étoile Solitaire 5.20ct
 
   useEffect(() => {
+    const updateViewport = () => setIsMobile(window.innerWidth < 768);
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+
     const handleScroll = () => {
       const el = containerRef.current;
       if (!el) return;
@@ -29,32 +34,36 @@ export function KineticEditorialScroll() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("resize", updateViewport);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   // 3D Depth & Camera Forward Zoom Transformations
   // As user scrolls: background recedes into depth, foreground jewel rushes toward camera
   const cameraZ = (scrollProgress - 0.5) * 80;
-  const leftHeadingX = Math.max(0, (1 - scrollProgress * 2.2) * -120);
-  const rightHeadingX = Math.max(0, (1 - scrollProgress * 2.2) * 120);
+  const headingShift = isMobile ? 42 : 120;
+  const leftHeadingX = Math.max(0, (1 - scrollProgress * 2.2) * -headingShift);
+  const rightHeadingX = Math.max(0, (1 - scrollProgress * 2.2) * headingShift);
   const centerTextOpacity = Math.min(1, Math.max(0, (scrollProgress - 0.25) * 3));
   const jewelScale = 0.92 + scrollProgress * 0.22; // zooms from 0.92 to 1.14
   const jewelZ = scrollProgress * 90; // floats forward into viewport
 
   // Floating bubble keywords at different depths
   const bubbleWords = [
-    { text: "ATTITUDE", left: "10%", delay: "0.2s", z: "40px", size: "text-xs" },
-    { text: "NOT JUST AN ORNAMENT", left: "68%", delay: "1.0s", z: "70px", size: "text-[11px]" },
-    { text: "TIMELESS SPARKLE", left: "22%", delay: "0.6s", z: "30px", size: "text-[10px]" },
-    { text: "HAUTE JOAILLERIE", left: "75%", delay: "1.4s", z: "60px", size: "text-xs" },
-    { text: "DEFINES YOU", left: "38%", delay: "0.9s", z: "85px", size: "text-xs" },
-    { text: "PARIS 1894", left: "82%", delay: "1.8s", z: "25px", size: "text-[10px]" },
+    { text: "ATTITUDE", left: "10%", mobileLeft: "4%", delay: "0.2s", z: "40px", size: "text-xs" },
+    { text: "NOT JUST AN ORNAMENT", left: "68%", mobileLeft: "44%", delay: "1.0s", z: "70px", size: "text-[11px]" },
+    { text: "TIMELESS SPARKLE", left: "22%", mobileLeft: "8%", delay: "0.6s", z: "30px", size: "text-[10px]" },
+    { text: "HAUTE JOAILLERIE", left: "75%", mobileLeft: "48%", delay: "1.4s", z: "60px", size: "text-xs" },
+    { text: "DEFINES YOU", left: "38%", mobileLeft: "22%", delay: "0.9s", z: "85px", size: "text-xs" },
+    { text: "PARIS 1894", left: "82%", mobileLeft: "52%", delay: "1.8s", z: "25px", size: "text-[10px]" },
   ];
 
   return (
     <section
       ref={containerRef}
-      className="relative w-full min-h-[900px] lg:min-h-[1050px] py-24 sm:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
+      className="relative w-full min-h-[640px] md:min-h-[900px] lg:min-h-[1050px] py-14 sm:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
     >
       {/* Dynamic Background Spatial Depth Grid */}
       <div className="absolute inset-0 pointer-events-none">
@@ -82,7 +91,7 @@ export function KineticEditorialScroll() {
               key={i}
               className="absolute will-change-transform transition-transform ease-out duration-300"
               style={{
-                left: b.left,
+                left: isMobile ? b.mobileLeft : b.left,
                 top: `${bubbleY}%`,
                 transform: `translateZ(${b.z}) scale(${0.85 + (i % 3) * 0.1})`,
                 opacity: Math.max(0, Math.min(0.85, bubbleOpacity)),
@@ -155,18 +164,18 @@ export function KineticEditorialScroll() {
         {/* 
           3D CAMERA ZOOM FORWARD: FLOATING MASTERPIECE WITH CAUSTIC SPECULAR DEPTH
         */}
-        <div className="relative max-w-4xl mx-auto aspect-16/10 rounded-3xl overflow-hidden border border-white/20 bg-[#07070a]/90 backdrop-blur-2xl shadow-[0_40px_120px_rgba(0,0,0,0.95)] preserve-3d group">
+        <div className="relative max-w-4xl mx-auto md:aspect-16/10 rounded-2xl md:rounded-3xl overflow-hidden border border-white/20 bg-[#07070a]/90 backdrop-blur-2xl shadow-[0_40px_120px_rgba(0,0,0,0.95)] preserve-3d group">
           {/* Background Ambient Void */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.12)_0%,rgba(10,10,14,0.95)_75%)]" />
 
           {/* Masterpiece Jewel Levitating in 3D Space */}
           <div
-            className="absolute inset-0 flex items-center justify-center will-change-transform transition-transform duration-500 ease-out"
+            className="relative h-[240px] sm:h-[320px] md:h-auto md:absolute md:inset-0 flex items-center justify-center will-change-transform transition-transform duration-500 ease-out"
             style={{
               transform: `perspective(1000px) translateZ(${jewelZ}px) scale(${jewelScale})`,
             }}
           >
-            <div className="relative w-72 sm:w-96 md:w-[440px] aspect-square">
+            <div className="relative w-44 sm:w-80 md:w-[440px] aspect-square">
               <Image
                 src={featuredRing.primaryImage}
                 alt={featuredRing.name}
@@ -184,14 +193,14 @@ export function KineticEditorialScroll() {
           </div>
 
           {/* Floating HUD Telemetry Overlay */}
-          <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-20 flex items-center gap-2">
+          <div className="absolute top-3.5 sm:top-6 left-3.5 sm:left-6 z-20 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-            <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[9px] font-mono uppercase tracking-widest text-white shadow-lg">
+            <span className="px-2.5 py-1 md:px-3 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[8px] sm:text-[9px] font-mono uppercase tracking-widest text-white shadow-lg">
               Spatial Depth • 3D Zoom Level {jewelScale.toFixed(2)}x
             </span>
           </div>
 
-          <div className="absolute bottom-4 sm:bottom-6 inset-x-4 sm:inset-x-6 z-20 flex flex-col sm:flex-row items-center justify-between gap-4 bg-black/75 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-white/15">
+          <div className="relative md:absolute md:bottom-6 md:inset-x-6 z-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 bg-black/85 md:bg-black/75 backdrop-blur-xl p-4 sm:p-5 rounded-none md:rounded-2xl border-t md:border border-white/15">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#BFC3C8] block">
                 Type IIa Certified Scintillation
@@ -201,10 +210,10 @@ export function KineticEditorialScroll() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
               <button
                 onClick={() => openQuickView(featuredRing)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] text-xs uppercase tracking-widest font-semibold transition-all flex items-center justify-center gap-1.5 shadow-lg cursor-pointer"
+                className="flex-1 sm:flex-initial sm:w-auto px-4 sm:px-5 py-2.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] text-xs uppercase tracking-widest font-semibold transition-all flex items-center justify-center gap-1.5 shadow-lg cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Quick View</span>
@@ -212,7 +221,7 @@ export function KineticEditorialScroll() {
 
               <Link
                 href={`/product/${featuredRing.slug}`}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/25 text-xs uppercase tracking-widest font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 sm:flex-initial sm:w-auto px-4 sm:px-5 py-2.5 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/25 text-xs uppercase tracking-widest font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>Acquire</span>
                 <ArrowRight className="w-3.5 h-3.5" />
