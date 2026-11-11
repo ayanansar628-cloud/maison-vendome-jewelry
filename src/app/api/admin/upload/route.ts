@@ -3,9 +3,8 @@ import path from "path";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
-import { recordAuditLog } from "@/lib/db";
+import { getUploadProductsDir, recordAuditLog } from "@/lib/db";
 
-const UPLOAD_DIR = path.join(process.cwd(), "data", "uploads", "products");
 const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8 MB
 
 const ALLOWED_EXT: Record<string, string> = {
@@ -35,7 +34,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No image file uploaded." }, { status: 400 });
     }
 
-    await fs.promises.mkdir(UPLOAD_DIR, { recursive: true });
+    const uploadDir = getUploadProductsDir();
+    await fs.promises.mkdir(uploadDir, { recursive: true });
     const uploaded: Array<{ url: string; fileName: string; size: number }> = [];
 
     for (const file of candidates.slice(0, 8)) {
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
       const arrayBuffer = await file.arrayBuffer();
       const buffer = Buffer.from(arrayBuffer);
       const uniqueName = `prod-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
-      await fs.promises.writeFile(path.join(UPLOAD_DIR, uniqueName), buffer);
+      await fs.promises.writeFile(path.join(uploadDir, uniqueName), buffer);
 
       uploaded.push({
         url: `/api/uploads/products/${uniqueName}`,

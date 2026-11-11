@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import { PRODUCTS } from "@/data/products";
@@ -278,8 +279,23 @@ export interface DatabaseSchema {
   reviews?: Review[];
 }
 
-const DB_DIR = path.join(process.cwd(), "data");
+const IS_EPHEMERAL_SERVERLESS = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+const BUNDLED_DATA_DIR = path.join(process.cwd(), "data");
+const RUNTIME_DATA_DIR = IS_EPHEMERAL_SERVERLESS
+  ? path.join(os.tmpdir(), "maison-vendome-data")
+  : BUNDLED_DATA_DIR;
+
+export function getUploadProductsDir(): string {
+  return path.join(RUNTIME_DATA_DIR, "uploads", "products");
+}
+
+export function getBundledUploadProductsDir(): string {
+  return path.join(BUNDLED_DATA_DIR, "uploads", "products");
+}
+
+const DB_DIR = RUNTIME_DATA_DIR;
 const DB_FILE = path.join(DB_DIR, "db.json");
+const BUNDLED_DB_FILE = path.join(BUNDLED_DATA_DIR, "db.json");
 
 // Password hashing utilities using Node.js native crypto scrypt (OWASP approved)
 export function hashPassword(password: string): { hash: string; salt: string } {
@@ -308,6 +324,10 @@ function ensureDbFile(): void {
   }
 
   if (!fs.existsSync(DB_FILE)) {
+    if (IS_EPHEMERAL_SERVERLESS && fs.existsSync(BUNDLED_DB_FILE)) {
+      fs.copyFileSync(BUNDLED_DB_FILE, DB_FILE);
+      return;
+    }
     // Initial Seed: Sample Customer & Admin
     const customerSeed = hashPassword("Vendome@2026");
     const adminSeed = hashPassword("AdminVendome@2026");

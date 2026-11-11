@@ -40,6 +40,7 @@ export default function CheckoutPage() {
     clearCart,
     isGiftWrapped,
     giftMessage,
+    publicPromos,
   } = useCart();
   const [checkoutPromoInput, setCheckoutPromoInput] = useState("");
   const [checkoutPromoFeedback, setCheckoutPromoFeedback] = useState<{
@@ -782,22 +783,51 @@ export default function CheckoutPage() {
                       </button>
                     </div>
                   ) : (
-                    <form onSubmit={handleApplyCheckoutPromo} className="flex gap-2">
-                      <input
-                        type="text"
-                        value={checkoutPromoInput}
-                        onChange={(e) => setCheckoutPromoInput(e.target.value)}
-                        placeholder="VIP Privilege Code (e.g. VENDOMEVIP)"
-                        className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#BFC3C8] focus:outline-none uppercase font-mono"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isApplyingPromo}
-                        className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-50 border border-white/15 text-[11px] text-white uppercase tracking-wider font-semibold transition-colors cursor-pointer"
-                      >
-                        {isApplyingPromo ? "..." : "Apply"}
-                      </button>
-                    </form>
+                    <div className="space-y-2">
+                      {publicPromos.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] text-amber-300/90 uppercase tracking-wider font-medium">
+                            Special Discount Available:
+                          </span>
+                          {publicPromos.slice(0, 3).map((offer) => (
+                            <button
+                              key={offer.code}
+                              type="button"
+                              onClick={async () => {
+                                setCheckoutPromoInput(offer.code);
+                                setIsApplyingPromo(true);
+                                const res = await applyPromoCode(offer.code);
+                                setCheckoutPromoFeedback(res);
+                                setIsApplyingPromo(false);
+                              }}
+                              className="px-2 py-0.5 rounded-md bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-[10px] font-mono text-amber-200 cursor-pointer transition-colors"
+                            >
+                              {offer.code} (
+                              {offer.type === "percentage"
+                                ? `${offer.value}% off`
+                                : `${formatPrice(offer.value)} off`}
+                              )
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <form onSubmit={handleApplyCheckoutPromo} className="flex gap-2">
+                        <input
+                          type="text"
+                          value={checkoutPromoInput}
+                          onChange={(e) => setCheckoutPromoInput(e.target.value)}
+                          placeholder="VIP Privilege Code (e.g. VENDOMEVIP)"
+                          className="flex-1 bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#BFC3C8] focus:outline-none uppercase font-mono"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isApplyingPromo}
+                          className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-50 border border-white/15 text-[11px] text-white uppercase tracking-wider font-semibold transition-colors cursor-pointer"
+                        >
+                          {isApplyingPromo ? "..." : "Apply"}
+                        </button>
+                      </form>
+                    </div>
                   )}
                   {checkoutPromoFeedback && (
                     <p

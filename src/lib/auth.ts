@@ -84,8 +84,12 @@ export async function getAuthenticatedAdmin(): Promise<Customer | null> {
   return customer;
 }
 
+function shouldUseSecureCookies(): boolean {
+  return process.env.COOKIE_SECURE === "true" || Boolean(process.env.VERCEL);
+}
+
 export function attachSessionCookie(response: NextResponse, token: string): void {
-  const isSecure = process.env.COOKIE_SECURE === "true";
+  const isSecure = shouldUseSecureCookies();
   response.cookies.set({
     name: SESSION_COOKIE_NAME,
     value: token,
@@ -98,7 +102,7 @@ export function attachSessionCookie(response: NextResponse, token: string): void
 }
 
 export function clearSessionCookie(response: NextResponse): void {
-  const isSecure = process.env.COOKIE_SECURE === "true";
+  const isSecure = shouldUseSecureCookies();
   response.cookies.set({
     name: SESSION_COOKIE_NAME,
     value: "",

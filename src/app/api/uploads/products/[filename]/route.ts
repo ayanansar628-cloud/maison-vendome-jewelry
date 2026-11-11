@@ -1,8 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
-
-const UPLOAD_DIR = path.join(process.cwd(), "data", "uploads", "products");
+import { getBundledUploadProductsDir, getUploadProductsDir } from "@/lib/db";
 
 const MIME_MAP: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -24,7 +23,9 @@ export async function GET(
       return NextResponse.json({ error: "Invalid filename." }, { status: 400 });
     }
 
-    const filePath = path.join(UPLOAD_DIR, safeName);
+    const runtimePath = path.join(getUploadProductsDir(), safeName);
+    const bundledPath = path.join(getBundledUploadProductsDir(), safeName);
+    const filePath = fs.existsSync(runtimePath) ? runtimePath : bundledPath;
     if (!fs.existsSync(filePath)) {
       return NextResponse.json({ error: "Image not found." }, { status: 404 });
     }
