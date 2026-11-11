@@ -29,6 +29,26 @@ export function QuickViewModal() {
   const [showVideo, setShowVideo] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
 
+  // Synchronize gallery state and preload images immediately when selected product changes
+  React.useEffect(() => {
+    setActiveImageIndex(0);
+    setShowVideo(false);
+    setSelectedSize("");
+    if (selectedProduct) {
+      const imgs = selectedProduct.galleryImages?.length > 0
+        ? selectedProduct.galleryImages
+        : [selectedProduct.primaryImage, selectedProduct.secondaryImage].filter(Boolean);
+      if (typeof window !== "undefined") {
+        imgs.forEach((src) => {
+          if (src) {
+            const img = new window.Image();
+            img.src = src;
+          }
+        });
+      }
+    }
+  }, [selectedProduct?.id]);
+
   if (!selectedProduct) return null;
 
   const currentSize =
@@ -81,10 +101,12 @@ export function QuickViewModal() {
               />
             ) : (
               <Image
+                key={`${selectedProduct.id}-${activeImageIndex}`}
                 src={images[activeImageIndex] || selectedProduct.primaryImage}
                 alt={selectedProduct.name}
                 fill
-                className="object-cover"
+                priority
+                className="object-cover animate-fadeIn"
                 sizes="(max-width: 768px) 100vw, 500px"
               />
             )}

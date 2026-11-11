@@ -1,20 +1,31 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Sparkles, ChevronRight, Gem, Eye } from "lucide-react";
+import { ArrowUpRight, ArrowRight, Sparkles, ChevronRight, Eye } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CATEGORIES } from "@/data/categories";
 import { PRODUCTS } from "@/data/products";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useQuickView } from "@/context/QuickViewContext";
 
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 export function CategoriesSection() {
   const { formatPrice } = useCurrency();
   const { openQuickView } = useQuickView();
 
-  // Active Category State for the Interactive Salon Explorer
   const [activeCategorySlug, setActiveCategorySlug] = useState<string>("rings");
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const salonLeftRef = useRef<HTMLDivElement>(null);
+  const salonRightRef = useRef<HTMLDivElement>(null);
+  const gridContainerRef = useRef<HTMLDivElement>(null);
 
   const activeCategory =
     CATEGORIES.find((c) => c.slug === activeCategorySlug) || CATEGORIES[2];
@@ -36,14 +47,87 @@ export function CategoriesSection() {
     return p.category === activeCategorySlug;
   }).slice(0, 4);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const isMobile = window.innerWidth < 768;
+    const offset = isMobile ? 50 : 130;
+
+    const ctx = gsap.context(() => {
+      // 1. Header scrub from left
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { x: -offset, opacity: 0.15 },
+          {
+            x: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: headerRef.current,
+              start: "top 85%",
+              end: "top 55%",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+
+      // 2. Salon micro-world: left enters from left, right enters from right
+      if (salonLeftRef.current && salonRightRef.current) {
+        const salonTrigger = {
+          trigger: salonLeftRef.current,
+          start: "top 85%",
+          end: "center 50%",
+          scrub: 0.8,
+        };
+
+        gsap.fromTo(
+          salonLeftRef.current,
+          { x: -offset, opacity: 0.15, scale: 0.95 },
+          { x: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: salonTrigger }
+        );
+
+        gsap.fromTo(
+          salonRightRef.current,
+          { x: offset, opacity: 0.15, scale: 0.95 },
+          { x: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: salonTrigger }
+        );
+      }
+
+      // 3. Grid tiles staggered scrub
+      if (gridContainerRef.current) {
+        const cards = gridContainerRef.current.children;
+        gsap.fromTo(
+          cards,
+          { y: 60, opacity: 0.2 },
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.08,
+            ease: "none",
+            scrollTrigger: {
+              trigger: gridContainerRef.current,
+              start: "top 85%",
+              end: "top 45%",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="relative w-full py-16 md:py-28 bg-[#000000] text-white border-t border-white/10">
+    <section ref={sectionRef} className="relative w-full py-16 md:py-28 bg-[#000000] text-white border-t border-white/10 overflow-hidden">
       {/* Background glow */}
       <div className="absolute top-1/3 left-0 w-96 h-96 bg-[#BFC3C8]/5 blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-6">
+        {/* Section Header (Scrubbed from Left) */}
+        <div ref={headerRef} className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-6 will-change-transform">
           <div>
             <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
               <Sparkles className="w-3.5 h-3.5" />
@@ -72,7 +156,7 @@ export function CategoriesSection() {
                 key={cat.id}
                 onClick={() => setActiveCategorySlug(cat.slug)}
                 onMouseEnter={() => setActiveCategorySlug(cat.slug)}
-                className={`px-4 sm:px-5 py-2.5 rounded-full text-xs uppercase tracking-[0.2em] font-medium transition-all duration-300 cursor-pointer shrink-0 flex items-center gap-2 border ${
+                className={`px-4 sm:px-5 py-2.5 rounded-full text-xs uppercase tracking-[0.2em] font-medium transition-all duration-300 cursor-pointer shrink-0 flex items-center gap-2 border active:scale-95 ${
                   isActive
                     ? "bg-[#E8E8E8] text-black border-[#E8E8E8] shadow-[0_0_20px_rgba(223,204,164,0.35)] font-semibold"
                     : "bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border-white/10 hover:border-white/20"
@@ -87,11 +171,11 @@ export function CategoriesSection() {
           })}
         </div>
 
-        {/* 2. ACTIVE SALON MICRO-WORLD (HERO CATEGORY + LIVE MATCHING PRODUCTS) */}
+        {/* 2. ACTIVE SALON MICRO-WORLD (Left meets Right Scroll-Linked Composition) */}
         <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0e0e14] via-[#09090d] to-[#050508] border border-white/15 p-6 sm:p-8 md:p-10 mb-16 shadow-[0_20px_60px_rgba(0,0,0,0.85)]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Column: Category Showcase Visual & Editorial Story (5 cols) */}
-            <div className="lg:col-span-5 flex flex-col justify-between h-full">
+            {/* Left Column: Category Showcase Visual & Editorial Story (Moves from Left) */}
+            <div ref={salonLeftRef} className="lg:col-span-5 flex flex-col justify-between h-full will-change-transform">
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <span className="px-3 py-1 rounded-full bg-[#BFC3C8]/15 border border-[#BFC3C8]/40 text-[#E8E8E8] text-[10px] uppercase tracking-widest font-mono">
@@ -113,13 +197,14 @@ export function CategoriesSection() {
                 </p>
               </div>
 
-              {/* Category Showcase Visual with 3D Depth */}
+              {/* Category Showcase Visual */}
               <div className="relative aspect-16/10 rounded-2xl overflow-hidden border border-white/10 group mb-6">
                 <Image
+                  key={activeCategory.slug}
                   src={activeCategory.image}
                   alt={activeCategory.name}
                   fill
-                  className="object-cover object-center filter brightness-95 group-hover:scale-105 transition-transform duration-700"
+                  className="object-cover object-center filter brightness-95 group-hover:scale-105 transition-transform duration-700 animate-fadeIn"
                   sizes="(max-width: 1024px) 100vw, 450px"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
@@ -131,21 +216,23 @@ export function CategoriesSection() {
 
               <Link
                 href={`/shop?category=${activeCategory.slug}`}
-                className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3.5 rounded-full bg-white text-black hover:bg-[#E8E8E8] transition-all text-xs uppercase tracking-[0.2em] font-semibold group shadow-lg"
+                prefetch={true}
+                className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3.5 rounded-full bg-white text-black hover:bg-[#E8E8E8] transition-all text-xs uppercase tracking-[0.2em] font-semibold group shadow-lg active:scale-95"
               >
                 <span>Enter {activeCategory.name} Salon</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
 
-            {/* Right Column: Live Curated Product Cards belonging to Category (7 cols) */}
-            <div className="lg:col-span-7">
+            {/* Right Column: Live Curated Product Cards belonging to Category (Moves from Right) */}
+            <div ref={salonRightRef} className="lg:col-span-7 will-change-transform">
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/10">
                 <span className="text-xs uppercase tracking-[0.2em] font-medium text-white/80">
                   Featured Salon Masterpieces
                 </span>
                 <Link
                   href={`/shop?category=${activeCategory.slug}`}
+                  prefetch={true}
                   className="text-xs font-mono text-[#BFC3C8] hover:text-white flex items-center gap-1 transition-colors"
                 >
                   <span>View All</span>
@@ -153,54 +240,56 @@ export function CategoriesSection() {
                 </Link>
               </div>
 
-              {/* Product Cards Grid / Horizontal Cards */}
+              {/* Product Cards Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {matchingProducts.map((prod) => (
                   <div
                     key={prod.id}
-                    className="group relative rounded-2xl bg-black/60 border border-white/10 hover:border-[#BFC3C8]/60 transition-all p-4 flex flex-col justify-between"
+                    className="group/card relative rounded-2xl bg-black/60 border border-white/10 hover:border-[#BFC3C8]/40 p-4 transition-all duration-300 flex flex-col justify-between"
                   >
-                    {/* Product Image */}
-                    <Link
-                      href={`/product/${prod.slug}`}
-                      className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#080808] mb-3 block"
-                    >
+                    <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-black/90 mb-3 border border-white/10">
                       <Image
+                        key={prod.id}
                         src={prod.primaryImage}
                         alt={prod.name}
                         fill
-                        className="object-cover object-center group-hover:scale-106 transition-transform duration-500 filter brightness-100"
-                        sizes="(max-width: 640px) 100vw, 250px"
+                        className="object-cover group-hover/card:scale-105 transition-transform duration-500"
+                        sizes="(max-width: 640px) 100vw, 300px"
                       />
-                      {prod.gemstone && (
-                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-[9px] font-mono text-[#E8E8E8]">
-                          {prod.gemstone.split(" ")[0]}
-                        </div>
-                      )}
-                    </Link>
+                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 backdrop-blur-md border border-white/15 text-[9px] uppercase tracking-wider text-[#BFC3C8]">
+                        {prod.gemstone || "Haute Joaillerie"}
+                      </div>
+                    </div>
 
-                    {/* Info */}
                     <div>
-                      <span className="text-[9px] uppercase tracking-widest text-[#BFC3C8] font-mono block">
-                        {prod.metal}
-                      </span>
-                      <Link
-                        href={`/product/${prod.slug}`}
-                        className="font-serif text-sm sm:text-base text-white group-hover:text-[#E8E8E8] transition-colors line-clamp-1 block mt-0.5"
-                      >
+                      <h4 className="font-serif text-sm text-white line-clamp-1 group-hover/card:text-[#BFC3C8] transition-colors">
                         {prod.name}
-                      </Link>
-                      <div className="mt-2 flex items-center justify-between">
-                        <span className="font-mono text-xs sm:text-sm font-semibold text-white">
+                      </h4>
+                      <p className="text-[11px] font-mono text-white/60 mt-0.5">
+                        {prod.frenchTitle}
+                      </p>
+
+                      <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/10">
+                        <span className="font-sans text-xs font-medium text-white">
                           {formatPrice(prod.price)}
                         </span>
-                        <button
-                          onClick={() => openQuickView(prod)}
-                          className="p-1.5 rounded-full bg-white/5 hover:bg-white/20 text-white/70 hover:text-white border border-white/10 transition-colors cursor-pointer"
-                          title="Quick View"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => openQuickView(prod)}
+                            className="p-1.5 rounded-full bg-white/10 hover:bg-white text-white hover:text-black transition-colors"
+                            title="Quick View"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </button>
+                          <Link
+                            href={`/product/${prod.slug}`}
+                            prefetch={true}
+                            className="p-1.5 rounded-full bg-white/10 hover:bg-[#BFC3C8] text-white hover:text-black transition-colors"
+                            title="Inspect Details"
+                          >
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -221,7 +310,7 @@ export function CategoriesSection() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div ref={gridContainerRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {CATEGORIES.map((category, index) => {
               const isFeatured = index === 0 || index === 5;
 
@@ -229,7 +318,8 @@ export function CategoriesSection() {
                 <Link
                   key={category.id}
                   href={`/shop?category=${category.slug}`}
-                  className={`group relative overflow-hidden rounded-2xl bg-[#080808] border border-white/10 hover:border-[#BFC3C8]/50 transition-all duration-700 flex flex-col justify-end p-6 md:p-8 ${
+                  prefetch={true}
+                  className={`group relative overflow-hidden rounded-2xl bg-[#080808] border border-white/10 hover:border-[#BFC3C8]/50 transition-all duration-700 flex flex-col justify-end p-6 md:p-8 active:scale-[0.99] ${
                     isFeatured ? "md:col-span-2 lg:col-span-2 aspect-16/10" : "aspect-4/5"
                   }`}
                 >

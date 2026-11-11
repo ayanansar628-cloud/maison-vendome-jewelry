@@ -49,6 +49,27 @@ export function ProductCard({
     openQuickView(product);
   };
 
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    // Instant prefetch for product images into browser cache for instantaneous detail page transitions
+    if (typeof window !== "undefined") {
+      if (product.primaryImage) {
+        const pImg = new window.Image();
+        pImg.src = product.primaryImage;
+      }
+      if (product.secondaryImage) {
+        const sImg = new window.Image();
+        sImg.src = product.secondaryImage;
+      }
+      if (product.galleryImages && product.galleryImages.length > 0) {
+        product.galleryImages.forEach((src) => {
+          const gImg = new window.Image();
+          gImg.src = src;
+        });
+      }
+    }
+  };
+
   const aspectClass =
     aspectRatio === "tall"
       ? "aspect-3/4"
@@ -59,13 +80,14 @@ export function ProductCard({
   return (
     <div
       className="group relative flex flex-col bg-[#080808] border border-white/8 hover:border-[#BFC3C8]/40 rounded-xl overflow-hidden transition-all duration-500 hover:shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
-      onMouseEnter={() => setIsHovered(true)}
+      onMouseEnter={handleMouseEnter}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Product Image Area */}
       <Link
         href={`/product/${product.slug}`}
-        className={`relative w-full ${aspectClass} overflow-hidden bg-[#000000] block`}
+        prefetch={true}
+        className={`relative w-full ${aspectClass} overflow-hidden bg-[#000000] block active:scale-[0.985] transition-transform duration-150 cursor-pointer`}
       >
         {/* Primary Image */}
         <Image

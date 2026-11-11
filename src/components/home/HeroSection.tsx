@@ -1,16 +1,58 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Sparkles, ArrowRight, ChevronDown } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LuxuryVideo } from "@/components/ui/LuxuryVideo";
 import { VIDEO_CONFIG } from "@/config/videos";
 
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 export function HeroSection() {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const videoWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setIsLoaded(true);
+    if (typeof window === "undefined") return;
+
+    const ctx = gsap.context(() => {
+      if (heroRef.current && contentRef.current) {
+        // Scrub-based parallax on scroll down
+        gsap.to(contentRef.current, {
+          y: -100,
+          opacity: 0.15,
+          scale: 0.94,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (videoWrapRef.current) {
+          gsap.to(videoWrapRef.current, {
+            scale: 1.1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+          });
+        }
+      }
+    }, heroRef);
+
+    return () => ctx.revert();
   }, []);
 
   const scrollToContent = () => {
@@ -24,9 +66,12 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative w-full h-screen min-h-[640px] flex items-center justify-center overflow-hidden bg-[#000000] pt-16 sm:pt-20">
-      {/* Full-Screen Video Background with Poster & Responsive Sources */}
-      <div className="absolute inset-0 z-0">
+    <section
+      ref={heroRef}
+      className="relative w-full h-screen min-h-[640px] flex items-center justify-center overflow-hidden bg-[#000000] pt-16 sm:pt-20"
+    >
+      {/* Full-Screen Video Background with Parallax Scrub */}
+      <div ref={videoWrapRef} className="absolute inset-0 z-0 will-change-transform">
         <LuxuryVideo
           desktopSrc={VIDEO_CONFIG.hero.src}
           webmSrc={VIDEO_CONFIG.hero.webmSrc}
@@ -40,8 +85,11 @@ export function HeroSection() {
         />
       </div>
 
-      {/* Hero Typography & Content Overlay (Strict Black, White & Silver) */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
+      {/* Hero Typography & Content Overlay (Scrubbed on Scroll) */}
+      <div
+        ref={contentRef}
+        className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center will-change-transform"
+      >
         {/* Sub-header Brand Crest */}
         <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[11px] uppercase tracking-[0.3em] text-white mb-6 shadow-lg">
           <Sparkles className="w-3.5 h-3.5 text-[#BFC3C8]" />
@@ -68,7 +116,8 @@ export function HeroSection() {
         <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center gap-3 sm:gap-6 w-full sm:w-auto">
           <Link
             href="/shop"
-            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-white hover:bg-[#BFC3C8] text-black font-semibold text-xs uppercase tracking-[0.22em] transition-all duration-300 shadow-[0_10px_30px_rgba(255,255,255,0.25)] flex items-center justify-center gap-2 group cursor-pointer"
+            prefetch={true}
+            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-white hover:bg-[#BFC3C8] text-black font-semibold text-xs uppercase tracking-[0.22em] transition-all duration-300 shadow-[0_10px_30px_rgba(255,255,255,0.25)] flex items-center justify-center gap-2 group cursor-pointer active:scale-95"
           >
             <span>Explore Collection</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-black" />
@@ -76,7 +125,8 @@ export function HeroSection() {
 
           <Link
             href="/story"
-            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-black/60 hover:bg-white/10 text-white font-medium text-xs uppercase tracking-[0.22em] border border-white/20 hover:border-white/50 backdrop-blur-md transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+            prefetch={true}
+            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-black/60 hover:bg-white/10 text-white font-medium text-xs uppercase tracking-[0.22em] border border-white/20 hover:border-white/50 backdrop-blur-md transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95"
           >
             <span>Discover Our Story</span>
           </Link>

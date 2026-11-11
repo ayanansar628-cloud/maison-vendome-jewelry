@@ -1,15 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Filter } from "lucide-react";
+import { Sparkles, ArrowRight } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PRODUCTS } from "@/data/products";
 import { ProductCard } from "@/components/product/ProductCard";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 type FilterTab = "all" | "haute" | "bestsellers" | "new" | "bridal";
 
 export function CuratedProductGrid() {
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const filteredProducts = PRODUCTS.filter((p) => {
     if (activeTab === "haute") return p.isHauteJoaillerie;
@@ -19,11 +29,62 @@ export function CuratedProductGrid() {
     return true;
   });
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const isMobile = window.innerWidth < 768;
+    const offset = isMobile ? 50 : 120;
+
+    const ctx = gsap.context(() => {
+      // 1. Header scrub from left
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { x: -offset, opacity: 0.15 },
+          {
+            x: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: headerRef.current,
+              start: "top 85%",
+              end: "top 55%",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+
+      // 2. Product cards staggered scrub elevation
+      if (gridRef.current) {
+        const cards = gridRef.current.children;
+        gsap.fromTo(
+          cards,
+          { y: 60, opacity: 0.25 },
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.05,
+            ease: "none",
+            scrollTrigger: {
+              trigger: gridRef.current,
+              start: "top 85%",
+              end: "top 45%",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [activeTab]);
+
   return (
-    <section id="curated-catalog" className="relative w-full py-14 sm:py-20 md:py-24 bg-[#000000] text-white border-t border-white/10">
+    <section ref={sectionRef} id="curated-catalog" className="relative w-full py-14 sm:py-20 md:py-24 bg-[#000000] text-white border-t border-white/10 overflow-hidden">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 md:px-12">
-        {/* Header & Tabs */}
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 sm:mb-10 gap-6 sm:gap-8">
+        {/* Header & Tabs (Scrubbed from Left) */}
+        <div ref={headerRef} className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 sm:mb-10 gap-6 sm:gap-8 will-change-transform">
           <div>
             <div className="flex items-center gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#BFC3C8] mb-2 sm:mb-3">
               <Sparkles className="w-3.5 h-3.5" />
@@ -50,7 +111,7 @@ export function CuratedProductGrid() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as FilterTab)}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-sans uppercase tracking-wider whitespace-nowrap transition-all duration-300 cursor-pointer ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-sans uppercase tracking-wider whitespace-nowrap transition-all duration-300 cursor-pointer active:scale-95 ${
                   activeTab === tab.id
                     ? "bg-[#BFC3C8] text-black font-semibold shadow-md"
                     : "bg-white/5 hover:bg-white/10 text-white/70 border border-white/10"
@@ -63,7 +124,7 @@ export function CuratedProductGrid() {
         </div>
 
         {/* Product Grid: 2 Columns on Mobile, 4 Columns on Desktop */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div ref={gridRef} className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 will-change-transform">
           {filteredProducts.slice(0, 8).map((product, idx) => (
             <ProductCard
               key={product.id}
@@ -78,14 +139,14 @@ export function CuratedProductGrid() {
         <div className="mt-16 text-center">
           <Link
             href="/shop"
-            className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white/10 hover:bg-[#BFC3C8] hover:text-black text-white font-sans text-xs uppercase tracking-[0.22em] font-semibold border border-white/20 transition-all duration-300 shadow-xl group"
+            prefetch={true}
+            className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-[#BFC3C8] text-black font-semibold text-xs uppercase tracking-[0.22em] transition-all shadow-[0_10px_30px_rgba(255,255,255,0.2)] active:scale-95"
           >
-            <span>Explore Complete Archive ({PRODUCTS.length} Masterpieces)</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            <span>Explore Entire 240+ Creation Vault</span>
+            <ArrowRight className="w-4 h-4 text-black" />
           </Link>
         </div>
       </div>
     </section>
   );
 }
-

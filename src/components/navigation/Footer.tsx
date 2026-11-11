@@ -1,12 +1,70 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, ShieldCheck, Check } from "lucide-react";
+import { Sparkles, ArrowRight, Check } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export function Footer() {
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
+
+  const footerRef = useRef<HTMLElement>(null);
+  const newsletterRef = useRef<HTMLDivElement>(null);
+  const columnsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const ctx = gsap.context(() => {
+      // 1. Newsletter scrub entrance
+      if (newsletterRef.current) {
+        gsap.fromTo(
+          newsletterRef.current,
+          { y: 40, opacity: 0.2 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: newsletterRef.current,
+              start: "top 90%",
+              end: "top 60%",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+
+      // 2. Columns scrub entrance
+      if (columnsRef.current) {
+        const cols = columnsRef.current.children;
+        gsap.fromTo(
+          cols,
+          { y: 35, opacity: 0.2 },
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.06,
+            ease: "none",
+            scrollTrigger: {
+              trigger: columnsRef.current,
+              start: "top 90%",
+              end: "top 65%",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,9 +77,9 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative bg-[#030304] border-t border-white/10 text-white font-sans overflow-hidden">
-      {/* Top Newsletter / VIP Gazette Banner */}
-      <div className="border-b border-white/10 py-16 px-6 md:px-12 bg-[#060608]">
+    <footer ref={footerRef} className="relative bg-[#030304] border-t border-white/10 text-white font-sans overflow-hidden">
+      {/* Top Newsletter / VIP Gazette Banner (Scrubbed on Scroll) */}
+      <div ref={newsletterRef} className="border-b border-white/10 py-16 px-6 md:px-12 bg-[#060608] will-change-transform">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="max-w-xl text-center lg:text-left">
             <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
@@ -54,7 +112,7 @@ export function Footer() {
                 />
                 <button
                   type="submit"
-                  className="px-6 py-3 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 shrink-0"
+                  className="px-6 py-3 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer"
                 >
                   <span>Subscribe</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -65,9 +123,9 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Main Multi-Column Footer */}
+      {/* Main Multi-Column Footer (Scrubbed on Scroll) */}
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+        <div ref={columnsRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16 will-change-transform">
           {/* Brand Col */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="inline-block group">
@@ -108,17 +166,6 @@ export function Footer() {
                   <path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.374 14.5 5 15.667 5H18V0h-3.808C10.597 0 9 1.583 9 4.615V8z"/>
                 </svg>
               </a>
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="X (Twitter)"
-                className="hover:text-[#BFC3C8] transition-colors"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                </svg>
-              </a>
             </div>
           </div>
 
@@ -129,33 +176,28 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-xs text-white/60">
               <li>
-                <Link href="/shop?category=necklaces" className="hover:text-white transition-colors">
+                <Link href="/shop?category=necklaces" prefetch={true} className="hover:text-white transition-colors">
                   Necklaces & Sautoirs
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=rings" className="hover:text-white transition-colors">
+                <Link href="/shop?category=rings" prefetch={true} className="hover:text-white transition-colors">
                   Solitaire Rings
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=earrings" className="hover:text-white transition-colors">
+                <Link href="/shop?category=earrings" prefetch={true} className="hover:text-white transition-colors">
                   Fine Earrings
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=bracelets" className="hover:text-white transition-colors">
+                <Link href="/shop?category=bracelets" prefetch={true} className="hover:text-white transition-colors">
                   Bracelets & Rivières
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=bangles" className="hover:text-white transition-colors">
-                  Heritage Bangles
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop?category=bridal" className="hover:text-white transition-colors">
-                  Royal Bridal Tiaras
+                <Link href="/shop" prefetch={true} className="hover:text-white transition-colors">
+                  The Complete Collection
                 </Link>
               </li>
             </ul>
@@ -168,66 +210,61 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-xs text-white/60">
               <li>
-                <Link href="/story" className="hover:text-white transition-colors">
-                  Our Story
+                <Link href="/story" prefetch={true} className="hover:text-white transition-colors">
+                  Atelier Heritage 1894
                 </Link>
               </li>
               <li>
-                <Link href="/story" className="hover:text-white transition-colors">
-                  About Us
+                <Link href="/story#craftsmanship" prefetch={true} className="hover:text-white transition-colors">
+                  The Art of Savoir-Faire
                 </Link>
               </li>
               <li>
-                <Link href="/story#craftsmanship" className="hover:text-white transition-colors">
-                  Atelier Savoir-Faire
+                <Link href="/story#ethical" prefetch={true} className="hover:text-white transition-colors">
+                  Ethical Gemstone Sourcing
                 </Link>
               </li>
               <li>
-                <Link href="/story#gemology" className="hover:text-white transition-colors">
-                  Gemological Standards
+                <Link href="/contact" prefetch={true} className="hover:text-white transition-colors">
+                  Place Vendôme Flagship
                 </Link>
               </li>
               <li>
-                <Link href="/account" className="hover:text-white transition-colors">
-                  L&apos;Étoile Privée VIP
+                <Link href="/account" prefetch={true} className="hover:text-white transition-colors">
+                  Private Client Salon
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Client Concierge & Support */}
+          {/* Concierge & Client Service */}
           <div>
             <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#BFC3C8] font-semibold mb-4">
-              Client Support
+              Client Service
             </h4>
             <ul className="space-y-2.5 text-xs text-white/60">
               <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
-                  Customer Support
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
+                <Link href="/contact" prefetch={true} className="hover:text-white transition-colors">
                   Book Salon Appointment
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
+                <Link href="/contact" prefetch={true} className="hover:text-white transition-colors">
+                  Bespoke Commissions
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" prefetch={true} className="hover:text-white transition-colors">
                   Shipping and Returns
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
+                <Link href="/contact" prefetch={true} className="hover:text-white transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-white transition-colors">
+                <Link href="/contact" prefetch={true} className="hover:text-white transition-colors">
                   Terms and Conditions
                 </Link>
               </li>

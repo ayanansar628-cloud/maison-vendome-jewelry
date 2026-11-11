@@ -105,7 +105,29 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const images =
     product.galleryImages && product.galleryImages.length > 0
       ? product.galleryImages
-      : [product.primaryImage, product.secondaryImage];
+      : [product.primaryImage, product.secondaryImage].filter(Boolean);
+
+  // Synchronize state and preload all product images immediately on product change
+  useEffect(() => {
+    setActiveImageIndex(0);
+    setActiveMode("visuals");
+    setSelectedSize(product.availableSizes ? product.availableSizes[0] : "");
+    setQuantity(1);
+    setRotY(0);
+    setRotX(0);
+    setZoomLevel(1.0);
+    setMotionStage(1);
+
+    // Preload gallery images to eliminate any flash between product selections
+    if (typeof window !== "undefined") {
+      images.forEach((src) => {
+        if (src) {
+          const img = new window.Image();
+          img.src = src;
+        }
+      });
+    }
+  }, [product.id]);
 
   // 3D View Drag Handlers (Desktop & Mobile Touch)
   const handleStart3D = (clientX: number, clientY: number) => {
@@ -300,11 +322,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   title="Click to inspect full-screen high resolution"
                 >
                   <Image
+                    key={`${product.id}-${activeImageIndex}`}
                     src={images[activeImageIndex] || product.primaryImage}
                     alt={product.name}
                     fill
                     priority
-                    className="object-cover object-center filter brightness-105 transition-transform duration-500 group-hover:scale-103"
+                    className="object-cover object-center filter brightness-105 transition-transform duration-500 group-hover:scale-103 animate-fadeIn"
                     sizes="(max-width: 1024px) 100vw, 700px"
                   />
                   <div className="absolute bottom-4 right-4 p-2.5 rounded-full bg-black/60 hover:bg-black text-white/90 border border-white/20 backdrop-blur-md transition-colors shadow-lg">
@@ -371,11 +394,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                         }}
                       >
                         <Image
+                          key={`${product.id}-3d-${rotY > 90 && rotY < 270 ? 'sec' : 'pri'}`}
                           src={active3DImage}
                           alt={`${product.name} 3D Angle`}
                           fill
                           priority
-                          className="object-contain filter brightness-110 drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)]"
+                          className="object-contain filter brightness-110 drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] animate-fadeIn"
                           sizes="(max-width: 1024px) 100vw, 700px"
                         />
 
@@ -423,11 +447,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                         }}
                       >
                         <Image
+                          key={`${product.id}-motion-${motionStage}`}
                           src={m.img}
                           alt={`${product.name} in motion stage ${motionStage}`}
                           fill
                           priority
-                          className="object-contain filter brightness-110 drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
+                          className="object-contain filter brightness-110 drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)] animate-fadeIn"
                           sizes="(max-width: 1024px) 100vw, 700px"
                         />
 

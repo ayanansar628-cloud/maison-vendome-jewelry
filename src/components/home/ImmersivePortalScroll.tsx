@@ -12,16 +12,82 @@ import {
   RotateCw,
   Gem,
 } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PRODUCTS } from "@/data/products";
 import { useQuickView } from "@/context/QuickViewContext";
 
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 export function ImmersivePortalScroll() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const p1Ref = useRef<HTMLDivElement>(null);
+  const p2Ref = useRef<HTMLDivElement>(null);
+  const p3Ref = useRef<HTMLDivElement>(null);
   const { openQuickView } = useQuickView();
 
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [activePedestal, setActivePedestal] = useState<number>(1); // 0: Left (Necklace), 1: Center (Solitaire), 2: Right (Sapphire)
+  const [activePedestal, setActivePedestal] = useState<number>(1);
   const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const isMobile = window.innerWidth < 768;
+    const offset = isMobile ? 40 : 100;
+
+    const ctx = gsap.context(() => {
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { y: -30, opacity: 0.2 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: headerRef.current,
+              start: "top 85%",
+              end: "top 55%",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+
+      if (p1Ref.current && p2Ref.current && p3Ref.current) {
+        const pedTrigger = {
+          trigger: p2Ref.current,
+          start: "top 85%",
+          end: "center 50%",
+          scrub: 0.8,
+        };
+
+        gsap.fromTo(
+          p1Ref.current,
+          { x: -offset, opacity: 0.2, scale: 0.95 },
+          { x: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: pedTrigger }
+        );
+
+        gsap.fromTo(
+          p3Ref.current,
+          { x: offset, opacity: 0.2, scale: 0.95 },
+          { x: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: pedTrigger }
+        );
+
+        gsap.fromTo(
+          p2Ref.current,
+          { y: 60, opacity: 0.2, scale: 0.93 },
+          { y: 0, opacity: 1, scale: 1, ease: "none", scrollTrigger: pedTrigger }
+        );
+      }
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   // Products featured in the 3D Showroom World
   const centerRing = PRODUCTS[2]; // L'Étoile Solitaire 5.20ct
@@ -70,7 +136,7 @@ export function ImmersivePortalScroll() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10">
         {/* Header HUD: World Indicator & Navigation */}
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 sm:mb-16 gap-6">
+        <div ref={headerRef} className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 sm:mb-16 gap-6 will-change-transform">
           <div>
             <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#FFFFFF] mb-4 shadow-[0_0_20px_rgba(255,255,255,0.15)]">
               <span className="w-2 h-2 rounded-full bg-white animate-ping" />
@@ -144,7 +210,8 @@ export function ImmersivePortalScroll() {
                 PEDESTAL 1 (LEFT): The Royal Diamond Rivière Necklace
             ========================================================= */}
             <div
-              className={`relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer pedestal-float-1 ${
+              ref={p1Ref}
+              className={`relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer pedestal-float-1 will-change-transform ${
                 activePedestal === 0
                   ? "border-white ring-2 ring-white/50 scale-103 sm:-translate-y-4 shadow-[0_35px_90px_rgba(255,255,255,0.18)] z-20"
                   : "border-white/15 hover:border-white/40 sm:translate-y-2 opacity-85 hover:opacity-100 z-10"
@@ -220,7 +287,8 @@ export function ImmersivePortalScroll() {
                 PEDESTAL 2 (CENTER HERO): The 5.20ct Imperial Solitaire Ring
             ========================================================= */}
             <div
-              className={`relative rounded-3xl p-6 sm:p-7 md:p-8 bg-gradient-to-b from-[#181818] via-[#0d0d0d] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_40px_100px_rgba(0,0,0,0.95)] preserve-3d cursor-pointer pedestal-float-2 ${
+              ref={p2Ref}
+              className={`relative rounded-3xl p-6 sm:p-7 md:p-8 bg-gradient-to-b from-[#181818] via-[#0d0d0d] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_40px_100px_rgba(0,0,0,0.95)] preserve-3d cursor-pointer pedestal-float-2 will-change-transform ${
                 activePedestal === 1
                   ? "border-white ring-2 ring-white/60 scale-105 sm:-translate-y-5 shadow-[0_40px_110px_rgba(255,255,255,0.25)] z-30"
                   : "border-white/20 hover:border-white sm:translate-y-0 opacity-90 hover:opacity-100 z-15"
@@ -327,7 +395,8 @@ export function ImmersivePortalScroll() {
                 PEDESTAL 3 (RIGHT): The Ceylon Sapphire Halo Ring
             ========================================================= */}
             <div
-              className={`relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer pedestal-float-3 ${
+              ref={p3Ref}
+              className={`relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer pedestal-float-3 will-change-transform ${
                 activePedestal === 2
                   ? "border-white ring-2 ring-white/50 scale-103 sm:-translate-y-4 shadow-[0_35px_90px_rgba(255,255,255,0.18)] z-20"
                   : "border-white/15 hover:border-white/40 sm:translate-y-2 opacity-85 hover:opacity-100 z-10"
