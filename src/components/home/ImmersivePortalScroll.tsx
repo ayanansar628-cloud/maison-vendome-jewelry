@@ -92,7 +92,7 @@ export function ImmersivePortalScroll() {
           <div className="max-w-md">
             <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans leading-relaxed mb-4">
               Step inside our illuminated 3D digital salon. Move your cursor to explore spatial depth,
-              inspect the floating masterworks, and seamlessly enter the 3D Solitaire Masterwork Lab.
+              inspect the floating masterworks, and seamlessly enter the Cinematic Macro Gemology Experience.
             </p>
             {/* Showroom Selector Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -292,10 +292,10 @@ export function ImmersivePortalScroll() {
                   </Link>
 
                   <a
-                    href="#3d-masterwork-lab"
+                    href="#macro-experience"
                     className="text-xs font-mono text-[#BFC3C8] hover:text-white flex items-center gap-1 transition-colors"
                   >
-                    <span>To 3D Lab</span>
+                    <span>To Macro View</span>
                     <ArrowDown className="w-3 h-3" />
                   </a>
                 </div>
@@ -374,20 +374,20 @@ export function ImmersivePortalScroll() {
           </div>
         </div>
 
-        {/* Bottom Gateway Transition Bar to 3D Masterwork Lab */}
+        {/* Bottom Gateway Transition Bar to Macro Gemology */}
         <div className="mt-14 sm:mt-20 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex items-center gap-3">
             <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
             <span className="text-xs font-mono uppercase tracking-[0.25em] text-white">
-              Gateway to 3D Real-Time Facet Refraction Lab
+              Gateway to Cinematic Macro Gemology & Optical Fire
             </span>
           </div>
 
           <a
-            href="#3d-masterwork-lab"
+            href="#macro-experience"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] font-semibold text-white hover:text-[#BFC3C8] transition-colors group"
           >
-            <span>Proceed to 3D Masterwork Lab</span>
+            <span>Proceed to Macro Gemology</span>
             <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-1 text-white" />
           </a>
         </div>

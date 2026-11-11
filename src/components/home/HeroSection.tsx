@@ -14,9 +14,7 @@ export function HeroSection() {
   }, []);
 
   const scrollToContent = () => {
-    const target =
-      document.getElementById("3d-masterwork-lab") ||
-      document.getElementById("macro-experience");
+    const target = document.getElementById("macro-experience");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     }

@@ -1,7 +1,6 @@
 import { Header } from "@/components/navigation/Header";
 import { HeroSection } from "@/components/home/HeroSection";
 import { ImmersivePortalScroll } from "@/components/home/ImmersivePortalScroll";
-import { Jewellery3DStudioSection } from "@/components/home/Jewellery3DStudioSection";
 import { JewelleryMacroSection } from "@/components/home/JewelleryMacroSection";
 import { Layered3DShowcase } from "@/components/home/Layered3DShowcase";
 import { LifestyleModelSection } from "@/components/home/LifestyleModelSection";
@@ -22,7 +21,6 @@ export default function HomePage() {
       <div className="pt-[100px]">
         <HeroSection />
         <ImmersivePortalScroll />
-        <Jewellery3DStudioSection />
         <JewelleryMacroSection />
         <Layered3DShowcase />
         <LifestyleModelSection />

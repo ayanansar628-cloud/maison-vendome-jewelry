@@ -71,8 +71,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [isAdded, setIsAdded] = useState(false);
   const [activeTab, setActiveTab] = useState<"specifications" | "heritage" | "packaging">("specifications");
 
-  // 3D View interactive state
-  const [threeDSubMode, setThreeDSubMode] = useState<"webgl" | "photo">("webgl");
+  // 3D View interactive state (Defaults to Photorealistic 360° Spin)
+  const [threeDSubMode, setThreeDSubMode] = useState<"webgl" | "photo">("photo");
   const [rotY, setRotY] = useState(0);
   const [rotX, setRotX] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1.0);
