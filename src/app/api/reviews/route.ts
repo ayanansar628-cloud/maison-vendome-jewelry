@@ -1,0 +1,93 @@
+import { NextResponse } from "next/server";
+import { INITIAL_REVIEWS, Review, getReviewsStats } from "@/data/reviews";
+
+// In-memory reviews store persisting through session
+let reviewsStore: Review[] = [...INITIAL_REVIEWS];
+
+export async function GET() {
+  const stats = getReviewsStats(reviewsStore);
+  return NextResponse.json({
+    reviews: reviewsStore,
+    stats,
+  });
+}
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const {
+      author,
+      location = "Global Collector",
+      rating,
+      title,
+      comment,
+      productName = "Haute Joaillerie Creation",
+      productSlug = "vendome-riviere-diamond-necklace",
+      image,
+    } = body;
+
+    // Validation
+    if (!author || typeof author !== "string" || author.trim().length < 2) {
+      return NextResponse.json(
+        { error: "Please provide a valid client name." },
+        { status: 400 }
+      );
+    }
+
+    if (!rating || typeof rating !== "number" || rating < 1 || rating > 5) {
+      return NextResponse.json(
+        { error: "Rating must be between 1 and 5 stars." },
+        { status: 400 }
+      );
+    }
+
+    if (!title || typeof title !== "string" || title.trim().length < 3) {
+      return NextResponse.json(
+        { error: "Please provide an appraisal headline." },
+        { status: 400 }
+      );
+    }
+
+    if (!comment || typeof comment !== "string" || comment.trim().length < 10) {
+      return NextResponse.json(
+        { error: "Appraisal commentary must be at least 10 characters." },
+        { status: 400 }
+      );
+    }
+
+    const newReview: Review = {
+      id: `rev-${Date.now()}`,
+      author: author.trim(),
+      location: location.trim() || "Private Client",
+      verified: true,
+      rating: Math.round(rating),
+      date: new Date().toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }),
+      title: title.trim(),
+      comment: comment.trim(),
+      productName: productName.trim(),
+      productSlug: productSlug.trim(),
+      image: image || undefined,
+      helpfulCount: 0,
+      // Status marked pending moderation
+      status: "pending",
+    };
+
+    reviewsStore = [newReview, ...reviewsStore];
+
+    return NextResponse.json({
+      success: true,
+      message:
+        "Your appraisal has been received with gratitude and submitted for Maison Vendôme curator review.",
+      review: newReview,
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Failed to process appraisal submission." },
+      { status: 500 }
+    );
+  }
+}

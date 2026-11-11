@@ -29,6 +29,8 @@ import {
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { ProductCard } from "@/components/product/ProductCard";
+import { Jewellery3DCanvas } from "@/components/3d/Jewellery3DCanvas";
+import { CustomerReviewsSection } from "@/components/reviews/CustomerReviewsSection";
 import { Product } from "@/types";
 import { PRODUCTS } from "@/data/products";
 import { useCart } from "@/context/CartContext";
@@ -70,12 +72,31 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [activeTab, setActiveTab] = useState<"specifications" | "heritage" | "packaging">("specifications");
 
   // 3D View interactive state
+  const [threeDSubMode, setThreeDSubMode] = useState<"webgl" | "photo">("webgl");
   const [rotY, setRotY] = useState(0);
   const [rotX, setRotX] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1.0);
   const [isDragging3D, setIsDragging3D] = useState(false);
   const dragStartPos = useRef({ x: 0, y: 0 });
   const startRotation = useRef({ x: 0, y: 0 });
+
+  const derivedGemstone: "diamond" | "emerald" | "sapphire" | "ruby" | "champagne" =
+    product.gemstone?.toLowerCase().includes("emerald")
+      ? "emerald"
+      : product.gemstone?.toLowerCase().includes("sapphire")
+      ? "sapphire"
+      : product.gemstone?.toLowerCase().includes("ruby")
+      ? "ruby"
+      : product.gemstone?.toLowerCase().includes("champagne")
+      ? "champagne"
+      : "diamond";
+
+  const derivedMetal: "white-gold" | "yellow-gold" | "rose-gold" =
+    product.metal?.toLowerCase().includes("yellow")
+      ? "yellow-gold"
+      : product.metal?.toLowerCase().includes("rose")
+      ? "rose-gold"
+      : "white-gold";
 
   // In Motion interactive state
   const [motionStage, setMotionStage] = useState(1);
@@ -296,56 +317,94 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   MODE 2: 3D VIEW (True Interactive 360° Rotatable Stage)
               ========================================================= */}
               {activeMode === "3d" && (
-                <div
-                  className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(25,25,32,1)_0%,#050507_100%)] cursor-grab active:cursor-grabbing p-6"
-                  onMouseDown={(e) => handleStart3D(e.clientX, e.clientY)}
-                  onMouseMove={(e) => handleMove3D(e.clientX, e.clientY)}
-                  onMouseUp={handleEnd3D}
-                  onMouseLeave={handleEnd3D}
-                  onTouchStart={(e) => handleStart3D(e.touches[0].clientX, e.touches[0].clientY)}
-                  onTouchMove={(e) => handleMove3D(e.touches[0].clientX, e.touches[0].clientY)}
-                  onTouchEnd={handleEnd3D}
-                >
-                  {/* Rotating 3D Jewellery Layer with Perspective */}
-                  <div
-                    className="relative w-4/5 h-4/5 transition-transform ease-out duration-75 will-change-transform"
-                    style={{
-                      transform: `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${zoomLevel})`,
-                    }}
-                  >
-                    <Image
-                      src={active3DImage}
-                      alt={`${product.name} 3D Angle`}
-                      fill
-                      priority
-                      className="object-contain filter brightness-110 drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)]"
-                      sizes="(max-width: 1024px) 100vw, 700px"
-                    />
+                <div className="relative w-full h-full">
+                  {/* Mode Selector Pill: WebGL 3D Model vs 360° Photo */}
+                  <div className="absolute top-4 left-4 z-20 flex items-center bg-black/85 backdrop-blur-md rounded-full p-1 border border-white/20 shadow-xl">
+                    <button
+                      onClick={() => setThreeDSubMode("webgl")}
+                      className={`px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all cursor-pointer ${
+                        threeDSubMode === "webgl"
+                          ? "bg-[#BFA77A] text-black font-bold shadow-md"
+                          : "text-white/70 hover:text-white"
+                      }`}
+                    >
+                      3D WebGL Canvas
+                    </button>
+                    <button
+                      onClick={() => setThreeDSubMode("photo")}
+                      className={`px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all cursor-pointer ${
+                        threeDSubMode === "photo"
+                          ? "bg-[#BFA77A] text-black font-bold shadow-md"
+                          : "text-white/70 hover:text-white"
+                      }`}
+                    >
+                      360° Photo Spin
+                    </button>
+                  </div>
 
-                    {/* Specular Light Bar Reflection Sweep */}
+                  {threeDSubMode === "webgl" ? (
+                    <div className="relative w-full h-full">
+                      <Jewellery3DCanvas
+                        initialGemstone={derivedGemstone}
+                        initialMetal={derivedMetal}
+                        height="h-full"
+                        productName={product.name}
+                        showControls={true}
+                      />
+                    </div>
+                  ) : (
                     <div
-                      className="absolute inset-0 pointer-events-none mix-blend-screen opacity-65"
-                      style={{
-                        background: `linear-gradient(${
-                          (rotY * 1.5) % 360
-                        }deg, transparent 35%, rgba(255,255,255,0.7) 50%, transparent 65%)`,
-                      }}
-                    />
-                  </div>
+                      className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(25,25,32,1)_0%,#050507_100%)] cursor-grab active:cursor-grabbing p-6"
+                      onMouseDown={(e) => handleStart3D(e.clientX, e.clientY)}
+                      onMouseMove={(e) => handleMove3D(e.clientX, e.clientY)}
+                      onMouseUp={handleEnd3D}
+                      onMouseLeave={handleEnd3D}
+                      onTouchStart={(e) => handleStart3D(e.touches[0].clientX, e.touches[0].clientY)}
+                      onTouchMove={(e) => handleMove3D(e.touches[0].clientX, e.touches[0].clientY)}
+                      onTouchEnd={handleEnd3D}
+                    >
+                      {/* Rotating 3D Jewellery Layer with Perspective */}
+                      <div
+                        className="relative w-4/5 h-4/5 transition-transform ease-out duration-75 will-change-transform"
+                        style={{
+                          transform: `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${zoomLevel})`,
+                        }}
+                      >
+                        <Image
+                          src={active3DImage}
+                          alt={`${product.name} 3D Angle`}
+                          fill
+                          priority
+                          className="object-contain filter brightness-110 drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)]"
+                          sizes="(max-width: 1024px) 100vw, 700px"
+                        />
 
-                  {/* 3D Telemetry HUD Overlay */}
-                  <div className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFA77A]/40 text-[10px] text-[#DFCCA4] font-mono flex items-center gap-2 shadow-lg">
-                    <span>Azimuth: {rotY}°</span>
-                    <span>•</span>
-                    <span>Zoom: {zoomLevel.toFixed(1)}x</span>
-                  </div>
+                        {/* Specular Light Bar Reflection Sweep */}
+                        <div
+                          className="absolute inset-0 pointer-events-none mix-blend-screen opacity-65"
+                          style={{
+                            background: `linear-gradient(${
+                              (rotY * 1.5) % 360
+                            }deg, transparent 35%, rgba(255,255,255,0.7) 50%, transparent 65%)`,
+                          }}
+                        />
+                      </div>
 
-                  {/* Drag Gesture Hint */}
-                  <div className="absolute bottom-4 inset-x-4 z-10 pointer-events-none flex justify-center">
-                    <span className="px-3.5 py-1 rounded-full bg-black/85 backdrop-blur-md border border-white/15 text-[10px] text-white/80 uppercase tracking-widest font-sans">
-                      Drag with mouse or swipe finger to rotate 360°
-                    </span>
-                  </div>
+                      {/* 3D Telemetry HUD Overlay */}
+                      <div className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFA77A]/40 text-[10px] text-[#DFCCA4] font-mono flex items-center gap-2 shadow-lg">
+                        <span>Azimuth: {rotY}°</span>
+                        <span>•</span>
+                        <span>Zoom: {zoomLevel.toFixed(1)}x</span>
+                      </div>
+
+                      {/* Drag Gesture Hint */}
+                      <div className="absolute bottom-4 inset-x-4 z-10 pointer-events-none flex justify-center">
+                        <span className="px-3.5 py-1 rounded-full bg-black/85 backdrop-blur-md border border-white/15 text-[10px] text-white/80 uppercase tracking-widest font-sans">
+                          Drag with mouse or swipe finger to rotate 360°
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -917,6 +976,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           </div>
         </div>
       )}
+
+      {/* Verified Patron Appraisals for this Creation */}
+      <CustomerReviewsSection
+        productSlug={product.slug}
+        productName={product.name}
+      />
 
       <Footer />
     </main>

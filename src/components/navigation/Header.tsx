@@ -10,10 +10,12 @@ import {
   X,
   ChevronDown,
   Globe,
+  Sparkles,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { SearchModal } from "./SearchModal";
+import { AnnouncementBar, GlossyMetallicOrb } from "./AnnouncementBar";
 import { Currency } from "@/types";
 
 export function Header() {
@@ -27,7 +29,7 @@ export function Header() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 30) {
+      if (window.scrollY > 20) {
         setIsScrolled(true);
       } else {
         setIsScrolled(false);
@@ -44,35 +46,48 @@ export function Header() {
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
           isScrolled
-            ? "bg-[#050505]/95 backdrop-blur-xl border-b border-white/10 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.8)]"
-            : "bg-gradient-to-b from-black/80 via-black/30 to-transparent py-5 sm:py-6"
+            ? "bg-[#050507]/98 backdrop-blur-2xl border-b border-white/10 shadow-[0_12px_35px_rgba(0,0,0,0.85)]"
+            : "bg-gradient-to-b from-[#050507] via-[#050507]/90 to-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex items-center justify-between">
-          {/* LEFT: Brand Logo */}
+        {/* Main Luxury Navigation Bar */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 py-4 flex items-center justify-between">
+          {/* LEFT: Brand Logo with Glossy Metallic Accent */}
           <Link href="/" className="group flex flex-col items-start shrink-0">
-            <span className="font-display tracking-[0.28em] text-base sm:text-lg md:text-xl font-medium text-white group-hover:text-[#DFCCA4] transition-colors">
-              MAISON VENDÔME
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-display tracking-[0.28em] text-base sm:text-lg md:text-xl font-medium text-white group-hover:text-[#DFCCA4] transition-colors">
+                MAISON VENDÔME
+              </span>
+              <span
+                className="w-2 h-2 rounded-full inline-block"
+                style={{
+                  background:
+                    "radial-gradient(circle at 30% 30%, #ffffff 0%, #DFCCA4 30%, #BFA77A 60%, #4a3e25 100%)",
+                  boxShadow: "0 0 6px rgba(191,167,122,0.7)",
+                }}
+              />
+            </div>
             <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.35em] text-[#BFA77A] font-sans -mt-0.5">
               Haute Joaillerie Paris
             </span>
           </Link>
 
-          {/* CENTER: One or Two Primary Category Links Only */}
-          <nav className="hidden md:flex items-center gap-10 text-[12px] uppercase tracking-[0.25em] font-sans font-medium text-white/80">
+          {/* CENTER: Clean Primary Category Links with Metallic Hover Accents */}
+          <nav className="hidden md:flex items-center gap-10 text-[12px] uppercase tracking-[0.26em] font-sans font-medium text-white/80">
             <Link
               href="/shop"
-              className="hover:text-[#DFCCA4] transition-colors py-1 relative group"
+              className="hover:text-[#DFCCA4] transition-colors py-1 relative group flex items-center gap-2"
             >
-              High Jewellery
+              <span>High Jewellery</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#BFA77A] opacity-0 group-hover:opacity-100 transition-opacity" />
               <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#BFA77A] transition-all duration-300 group-hover:w-full" />
             </Link>
             <Link
               href="/shop?category=new-arrivals"
-              className="hover:text-[#DFCCA4] transition-colors py-1 relative group"
+              className="hover:text-[#DFCCA4] transition-colors py-1 relative group flex items-center gap-2"
             >
-              Creations
+              <span>Creations</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#BFA77A] opacity-0 group-hover:opacity-100 transition-opacity" />
               <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#BFA77A] transition-all duration-300 group-hover:w-full" />
             </Link>
           </nav>
@@ -83,18 +98,18 @@ export function Header() {
             <div className="relative">
               <button
                 onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
-                className="flex items-center gap-1.5 text-xs font-sans text-white/80 hover:text-[#DFCCA4] transition-colors px-2 py-1 rounded border border-white/10 hover:border-white/30 bg-white/5 cursor-pointer"
+                className="flex items-center gap-1.5 text-xs font-sans text-white/85 hover:text-[#DFCCA4] transition-colors px-2.5 py-1 rounded-full border border-white/15 hover:border-[#BFA77A]/50 bg-white/5 cursor-pointer shadow-sm"
                 aria-label="Select currency"
               >
                 <Globe className="w-3.5 h-3.5 text-[#BFA77A]" />
-                <span className="font-mono font-medium tracking-wider text-[11px] sm:text-xs">
+                <span className="font-mono font-medium tracking-wider text-[11px] sm:text-xs text-[#DFCCA4]">
                   {currency}
                 </span>
                 <ChevronDown className="w-3 h-3 text-white/40" />
               </button>
 
               {isCurrencyDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-28 bg-[#0e0e12] border border-white/15 rounded-lg shadow-2xl py-1 z-50">
+                <div className="absolute right-0 top-full mt-2 w-28 bg-[#0c0c10] border border-white/20 rounded-xl shadow-2xl py-1.5 z-50">
                   {currencies.map((c) => (
                     <button
                       key={c}
@@ -107,7 +122,16 @@ export function Header() {
                       }`}
                     >
                       <span className="font-mono">{c}</span>
-                      {currency === c && <span className="w-1.5 h-1.5 rounded-full bg-[#BFA77A]" />}
+                      {currency === c && (
+                        <span
+                          className="w-1.5 h-1.5 rounded-full inline-block"
+                          style={{
+                            background:
+                              "radial-gradient(circle at 30% 30%, #ffffff 0%, #BFA77A 70%, #1a160e 100%)",
+                            boxShadow: "0 0 5px rgba(191,167,122,0.8)",
+                          }}
+                        />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -132,7 +156,7 @@ export function Header() {
               <User className="w-4 h-4 sm:w-5 sm:h-5" />
             </Link>
 
-            {/* Cart */}
+            {/* Cart with Glossy Metallic Badge */}
             <button
               onClick={openCart}
               aria-label="Shopping Bag"
@@ -140,13 +164,20 @@ export function Header() {
             >
               <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#BFA77A] text-black text-[10px] font-bold flex items-center justify-center animate-pulse">
+                <span
+                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-black text-[9px] font-bold flex items-center justify-center animate-pulse"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 30% 30%, #ffffff 0%, #DFCCA4 35%, #BFA77A 70%, #5a4b2e 100%)",
+                    boxShadow: "0 0 8px rgba(191,167,122,0.8)",
+                  }}
+                >
                   {itemCount}
                 </span>
               )}
             </button>
 
-            {/* Mobile Hamburger Menu Toggle */}
+            {/* Mobile Menu Hamburger */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open mobile menu"
@@ -156,6 +187,9 @@ export function Header() {
             </button>
           </div>
         </div>
+
+        {/* Glossy Announcement Bar Embedded Immediately Below Header */}
+        <AnnouncementBar />
       </header>
 
       {/* Simplified Luxury Mobile Drawer */}
@@ -214,7 +248,7 @@ export function Header() {
                 <button
                   key={c}
                   onClick={() => setCurrency(c)}
-                  className={`px-3 py-1.5 text-xs font-mono rounded border ${
+                  className={`px-3 py-1.5 text-xs font-mono rounded-full border ${
                     currency === c
                       ? "border-[#BFA77A] text-[#BFA77A] bg-[#BFA77A]/15 font-bold"
                       : "border-white/10 text-white/60"
