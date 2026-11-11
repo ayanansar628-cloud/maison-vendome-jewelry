@@ -208,7 +208,7 @@ export function KineticEditorialScroll() {
                 className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] text-xs uppercase tracking-widest font-semibold transition-all flex items-center justify-center gap-1.5 shadow-lg cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" />
-                <span>Inspect 360°</span>
+                <span>Quick View</span>
               </button>
 
               <Link

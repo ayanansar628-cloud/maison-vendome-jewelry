@@ -50,7 +50,7 @@ export const VIDEO_CONFIG: Record<
     title: "Prismatic Light Dispersion",
     src: "/videos/diamond-light.mp4",
     poster: "/videos/posters/diamond-poster.jpg",
-    description: "360-degree scintillation of certified D-Flawless diamonds.",
+    description: "Full prismatic scintillation of certified D-Flawless diamonds.",
   },
 };
 

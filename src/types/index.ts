@@ -110,5 +110,5 @@ export interface Order {
   giftMessage?: string;
 }
 
-export type Currency = "USD" | "EUR" | "GBP" | "JPY";
+export type Currency = "USD" | "INR" | "EUR" | "GBP" | "JPY";
 

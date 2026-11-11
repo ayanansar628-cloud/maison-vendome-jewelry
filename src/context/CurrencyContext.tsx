@@ -10,11 +10,12 @@ interface CurrencyContextType {
   symbol: string;
 }
 
-const RATES: Record<Currency, { rate: number; symbol: string; prefix: boolean }> = {
-  USD: { rate: 1.0, symbol: "$", prefix: true },
-  EUR: { rate: 0.92, symbol: "€", prefix: false },
-  GBP: { rate: 0.79, symbol: "£", prefix: true },
-  JPY: { rate: 154.5, symbol: "¥", prefix: true },
+const RATES: Record<Currency, { rate: number; symbol: string; prefix: boolean; locale: string }> = {
+  USD: { rate: 1.0, symbol: "$", prefix: true, locale: "en-US" },
+  INR: { rate: 86.5, symbol: "₹", prefix: true, locale: "en-IN" },
+  EUR: { rate: 0.92, symbol: "€", prefix: false, locale: "de-DE" },
+  GBP: { rate: 0.79, symbol: "£", prefix: true, locale: "en-GB" },
+  JPY: { rate: 154.5, symbol: "¥", prefix: true, locale: "ja-JP" },
 };
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
@@ -43,10 +44,10 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   };
 
   const formatPrice = (amountInUSD: number): string => {
-    const { rate, symbol, prefix } = RATES[currency];
-    const converted = Math.round(amountInUSD * rate);
-    const formatted = converted.toLocaleString("en-US");
-    return prefix ? `${symbol}${formatted}` : `${formatted} ${symbol}`;
+    const config = RATES[currency] || RATES.USD;
+    const converted = Math.round(amountInUSD * config.rate);
+    const formatted = converted.toLocaleString(config.locale || "en-US");
+    return config.prefix ? `${config.symbol}${formatted}` : `${formatted} ${config.symbol}`;
   };
 
   return (

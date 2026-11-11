@@ -36,7 +36,10 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const currencies: Currency[] = ["USD", "EUR", "GBP", "JPY"];
+  const currencies: { code: Currency; label: string; symbol: string }[] = [
+    { code: "USD", label: "USD ($)", symbol: "$" },
+    { code: "INR", label: "INR (₹ / Rs.)", symbol: "₹" },
+  ];
 
   return (
     <>
@@ -154,7 +157,7 @@ export function Header() {
 
           {/* RIGHT: Currency Selector (USD), Search, Account, Cart */}
           <div className="flex items-center gap-2 sm:gap-4 md:gap-5">
-            {/* Currency Selector (Defaults to USD in Frosted Glass Pill) */}
+            {/* Currency Selector (USD First, Dropdown to INR / Rs.) */}
             <div className="relative">
               <button
                 onClick={() => setIsCurrencyDropdownOpen(!isCurrencyDropdownOpen)}
@@ -163,26 +166,29 @@ export function Header() {
               >
                 <Globe className="w-3.5 h-3.5 text-[#BFC3C8]" />
                 <span className="font-mono font-medium tracking-wider text-[11px] sm:text-xs text-white">
-                  {currency}
+                  {currency === "INR" ? "₹ INR" : "$ USD"}
                 </span>
                 <ChevronDown className="w-3 h-3 text-white/50" />
               </button>
 
               {isCurrencyDropdownOpen && (
-                <div className="absolute right-0 top-full mt-3 w-32 bg-[#0c0c10]/95 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-50">
+                <div className="absolute right-0 top-full mt-3 w-40 bg-[#0c0c10]/95 backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-50">
                   {currencies.map((c) => (
                     <button
-                      key={c}
+                      key={c.code}
                       onClick={() => {
-                        setCurrency(c);
+                        setCurrency(c.code);
                         setIsCurrencyDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-1.5 rounded-lg text-xs hover:bg-white/10 transition-colors flex items-center justify-between cursor-pointer ${
-                        currency === c ? "text-white font-semibold bg-white/5" : "text-white/70"
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white/10 transition-colors flex items-center justify-between cursor-pointer ${
+                        currency === c.code ? "text-white font-semibold bg-white/10" : "text-white/70"
                       }`}
                     >
-                      <span className="font-mono">{c}</span>
-                      {currency === c && (
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-medium text-white">{c.code}</span>
+                        <span className="text-[10px] text-white/50">{c.code === "INR" ? "Rs. (₹)" : "($)"}</span>
+                      </div>
+                      {currency === c.code && (
                         <span
                           className="w-1.5 h-1.5 rounded-full inline-block"
                           style={{

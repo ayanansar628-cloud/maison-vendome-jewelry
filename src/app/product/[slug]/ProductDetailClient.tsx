@@ -41,7 +41,7 @@ interface ProductDetailClientProps {
   product: Product;
 }
 
-type ViewMode = "visuals" | "3d" | "motion";
+type ViewMode = "visuals" | "motion";
 
 const MOTION_STAGES = [
   { id: 1, name: "1. Front View", description: "Front-facing high jewellery silhouette" },
@@ -50,7 +50,7 @@ const MOTION_STAGES = [
   { id: 4, name: "4. Sweep Right", description: "Smooth lateral glide toward right perspective" },
   { id: 5, name: "5. Back View", description: "Under-gallery setting and hallmark inspection" },
   { id: 6, name: "6. Close-Up", description: "Macro detailing into pavilion facets" },
-  { id: 7, name: "7. 360° Orbit", description: "Continuous rotational orbit with prismatic flare" },
+  { id: 7, name: "7. Rotational Orbit", description: "Continuous rotational orbit with prismatic flare" },
   { id: 8, name: "8. Front Finish", description: "Flawless resolution to original front presentation" },
 ];
 
@@ -71,33 +71,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [isAdded, setIsAdded] = useState(false);
   const [activeTab, setActiveTab] = useState<"specifications" | "heritage" | "packaging">("specifications");
 
-  // 3D View interactive state (Defaults to Photorealistic 360° Spin)
-  const [threeDSubMode, setThreeDSubMode] = useState<"webgl" | "photo">("photo");
-  const [rotY, setRotY] = useState(0);
-  const [rotX, setRotX] = useState(0);
-  const [zoomLevel, setZoomLevel] = useState(1.0);
-  const [isDragging3D, setIsDragging3D] = useState(false);
-  const dragStartPos = useRef({ x: 0, y: 0 });
-  const startRotation = useRef({ x: 0, y: 0 });
-
-  const derivedGemstone: "diamond" | "emerald" | "sapphire" | "ruby" | "champagne" =
-    product.gemstone?.toLowerCase().includes("emerald")
-      ? "emerald"
-      : product.gemstone?.toLowerCase().includes("sapphire")
-      ? "sapphire"
-      : product.gemstone?.toLowerCase().includes("ruby")
-      ? "ruby"
-      : product.gemstone?.toLowerCase().includes("champagne")
-      ? "champagne"
-      : "diamond";
-
-  const derivedMetal: "white-gold" | "yellow-gold" | "rose-gold" =
-    product.metal?.toLowerCase().includes("yellow")
-      ? "yellow-gold"
-      : product.metal?.toLowerCase().includes("rose")
-      ? "rose-gold"
-      : "white-gold";
-
   // In Motion interactive state
   const [motionStage, setMotionStage] = useState(1);
   const [isMotionPlaying, setIsMotionPlaying] = useState(true);
@@ -113,9 +86,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     setActiveMode("visuals");
     setSelectedSize(product.availableSizes ? product.availableSizes[0] : "");
     setQuantity(1);
-    setRotY(0);
-    setRotX(0);
-    setZoomLevel(1.0);
     setMotionStage(1);
 
     // Preload gallery images to eliminate any flash between product selections
@@ -128,37 +98,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       });
     }
   }, [product.id]);
-
-  // 3D View Drag Handlers (Desktop & Mobile Touch)
-  const handleStart3D = (clientX: number, clientY: number) => {
-    setIsDragging3D(true);
-    dragStartPos.current = { x: clientX, y: clientY };
-    startRotation.current = { x: rotX, y: rotY };
-  };
-
-  const handleMove3D = (clientX: number, clientY: number) => {
-    if (!isDragging3D) return;
-    const deltaX = clientX - dragStartPos.current.x;
-    const deltaY = clientY - dragStartPos.current.y;
-
-    let newRotY = (startRotation.current.y + deltaX * 0.75) % 360;
-    if (newRotY < 0) newRotY += 360;
-
-    let newRotX = Math.max(-45, Math.min(45, startRotation.current.x - deltaY * 0.5));
-    setRotY(Math.round(newRotY));
-    setRotX(Math.round(newRotX));
-  };
-
-  const handleEnd3D = () => {
-    setIsDragging3D(false);
-  };
-
-  // 3D Preset Angle Selector
-  const apply3DPreset = (targetY: number, targetX: number = 0, targetZoom: number = 1.0) => {
-    setRotY(targetY);
-    setRotX(targetX);
-    setZoomLevel(targetZoom);
-  };
 
   // Automated In-Motion sequence player
   useEffect(() => {
@@ -233,11 +172,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     (p) => p.id !== product.id && (p.category === product.category || p.gemstone === product.gemstone)
   ).slice(0, 4);
 
-  // Active image for 3D quadrant mapping
-  const active3DImage = rotY > 90 && rotY < 270 && product.secondaryImage
-    ? product.secondaryImage
-    : product.primaryImage;
-
   return (
     <main className="min-h-screen bg-[#000000] text-white">
       <Header />
@@ -267,7 +201,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column: Media Stage & Mode Selectors (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
-            {/* Mode Switcher Tabs: 1. View Visuals | 2. 3D View | 3. In Motion */}
+            {/* Mode Switcher Tabs: 1. View Visuals | 2. In Motion */}
             <div className="flex items-center justify-between p-1.5 rounded-2xl bg-[#0f0f14] border border-white/10 text-xs">
               <button
                 onClick={() => setActiveMode("visuals")}
@@ -279,18 +213,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span className="text-[11px] sm:text-xs">View Visuals</span>
-              </button>
-
-              <button
-                onClick={() => setActiveMode("3d")}
-                className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeMode === "3d"
-                    ? "bg-[#BFC3C8] text-black shadow-md"
-                    : "text-white/70 hover:text-white"
-                }`}
-              >
-                <RotateCw className="w-3.5 h-3.5" />
-                <span className="text-[11px] sm:text-xs">3D View (360°)</span>
               </button>
 
               <button
@@ -337,103 +259,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               )}
 
               {/* =========================================================
-                  MODE 2: 3D VIEW (True Interactive 360° Rotatable Stage)
-              ========================================================= */}
-              {activeMode === "3d" && (
-                <div className="relative w-full h-full">
-                  {/* Mode Selector Pill: WebGL 3D Model vs 360° Photo */}
-                  <div className="absolute top-4 left-4 z-20 flex items-center bg-black/85 backdrop-blur-md rounded-full p-1 border border-white/20 shadow-xl">
-                    <button
-                      onClick={() => setThreeDSubMode("webgl")}
-                      className={`px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all cursor-pointer ${
-                        threeDSubMode === "webgl"
-                          ? "bg-[#BFC3C8] text-black font-bold shadow-md"
-                          : "text-white/70 hover:text-white"
-                      }`}
-                    >
-                      3D WebGL Canvas
-                    </button>
-                    <button
-                      onClick={() => setThreeDSubMode("photo")}
-                      className={`px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all cursor-pointer ${
-                        threeDSubMode === "photo"
-                          ? "bg-[#BFC3C8] text-black font-bold shadow-md"
-                          : "text-white/70 hover:text-white"
-                      }`}
-                    >
-                      360° Photo Spin
-                    </button>
-                  </div>
-
-                  {threeDSubMode === "webgl" ? (
-                    <div className="relative w-full h-full">
-                      <Jewellery3DCanvas
-                        initialGemstone={derivedGemstone}
-                        initialMetal={derivedMetal}
-                        height="h-full"
-                        productName={product.name}
-                        showControls={true}
-                      />
-                    </div>
-                  ) : (
-                    <div
-                      className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(25,25,32,1)_0%,#050507_100%)] cursor-grab active:cursor-grabbing p-6"
-                      onMouseDown={(e) => handleStart3D(e.clientX, e.clientY)}
-                      onMouseMove={(e) => handleMove3D(e.clientX, e.clientY)}
-                      onMouseUp={handleEnd3D}
-                      onMouseLeave={handleEnd3D}
-                      onTouchStart={(e) => handleStart3D(e.touches[0].clientX, e.touches[0].clientY)}
-                      onTouchMove={(e) => handleMove3D(e.touches[0].clientX, e.touches[0].clientY)}
-                      onTouchEnd={handleEnd3D}
-                    >
-                      {/* Rotating 3D Jewellery Layer with Perspective */}
-                      <div
-                        className="relative w-4/5 h-4/5 transition-transform ease-out duration-75 will-change-transform"
-                        style={{
-                          transform: `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${zoomLevel})`,
-                        }}
-                      >
-                        <Image
-                          key={`${product.id}-3d-${rotY > 90 && rotY < 270 ? 'sec' : 'pri'}`}
-                          src={active3DImage}
-                          alt={`${product.name} 3D Angle`}
-                          fill
-                          priority
-                          className="object-contain filter brightness-110 drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)] animate-fadeIn"
-                          sizes="(max-width: 1024px) 100vw, 700px"
-                        />
-
-                        {/* Specular Light Bar Reflection Sweep */}
-                        <div
-                          className="absolute inset-0 pointer-events-none mix-blend-screen opacity-65"
-                          style={{
-                            background: `linear-gradient(${
-                              (rotY * 1.5) % 360
-                            }deg, transparent 35%, rgba(255,255,255,0.7) 50%, transparent 65%)`,
-                          }}
-                        />
-                      </div>
-
-                      {/* 3D Telemetry HUD Overlay */}
-                      <div className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFC3C8]/40 text-[10px] text-[#E8E8E8] font-mono flex items-center gap-2 shadow-lg">
-                        <span>Azimuth: {rotY}°</span>
-                        <span>•</span>
-                        <span>Zoom: {zoomLevel.toFixed(1)}x</span>
-                      </div>
-
-                      {/* Drag Gesture Hint */}
-                      <div className="absolute bottom-4 inset-x-4 z-10 pointer-events-none flex justify-center">
-                        <span className="px-3.5 py-1 rounded-full bg-black/85 backdrop-blur-md border border-white/15 text-[10px] text-white/80 uppercase tracking-widest font-sans">
-                          Drag with mouse or swipe finger to rotate 360°
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* =========================================================
-                  MODE 3: IN MOTION (8-Stage Cinematic Sequence)
+                  MODE 2: IN MOTION (8-Stage Cinematic Sequence)
               ========================================================= */}
               {activeMode === "motion" && (
                 <div className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(22,22,28,1)_0%,#030305_100%)] p-6 overflow-hidden">
@@ -517,73 +343,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
 
             {/* Contextual Mode Controls Underneath Viewport */}
-
-            {/* 3D View Presets & Zoom Controls */}
-            {activeMode === "3d" && (
-              <div className="p-4 rounded-xl bg-[#0d0d12] border border-white/10 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs uppercase tracking-wider text-[#BFC3C8] font-semibold">
-                    Preset Perspectives
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => setZoomLevel((z) => Math.min(2.2, z + 0.2))}
-                      className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white border border-white/10"
-                      title="Zoom In"
-                    >
-                      <ZoomIn className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => setZoomLevel((z) => Math.max(0.8, z - 0.2))}
-                      className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white border border-white/10"
-                      title="Zoom Out"
-                    >
-                      <ZoomOut className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => apply3DPreset(0, 0, 1.0)}
-                      className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white border border-white/10"
-                      title="Reset View"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 text-xs">
-                  <button
-                    onClick={() => apply3DPreset(0, 0, 1.0)}
-                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
-                  >
-                    Front View (0°)
-                  </button>
-                  <button
-                    onClick={() => apply3DPreset(90, 0, 1.1)}
-                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
-                  >
-                    Right Profile (90°)
-                  </button>
-                  <button
-                    onClick={() => apply3DPreset(180, 0, 1.0)}
-                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
-                  >
-                    Back View (180°)
-                  </button>
-                  <button
-                    onClick={() => apply3DPreset(270, 0, 1.1)}
-                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
-                  >
-                    Left Profile (270°)
-                  </button>
-                  <button
-                    onClick={() => apply3DPreset(0, 25, 1.6)}
-                    className="col-span-2 sm:col-span-1 px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
-                  >
-                    Macro Close-Up
-                  </button>
-                </div>
-              </div>
-            )}
 
             {/* In-Motion 8-Stage Direct Selector Pills */}
             {activeMode === "motion" && (
@@ -914,11 +673,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => setActiveMode(activeMode === "3d" ? "motion" : "3d")}
-            className="p-2.5 rounded-full bg-white/10 hover:bg-[#BFC3C8] text-white hover:text-black border border-white/20 transition-colors cursor-pointer shadow-md text-xs flex items-center gap-1"
+            onClick={() => setActiveMode(activeMode === "motion" ? "visuals" : "motion")}
+            className="p-2.5 rounded-full bg-white/10 hover:bg-[#BFC3C8] text-white hover:text-black border border-white/20 transition-colors cursor-pointer shadow-md text-xs flex items-center gap-1.5"
           >
-            <RotateCw className="w-3.5 h-3.5 text-[#BFC3C8]" />
-            <span className="text-[10px] uppercase font-bold">{activeMode === "3d" ? "Motion" : "3D"}</span>
+            <Film className="w-3.5 h-3.5 text-[#BFC3C8]" />
+            <span className="text-[10px] uppercase font-bold">{activeMode === "motion" ? "Photos" : "In Motion"}</span>
           </button>
 
           <button

@@ -323,10 +323,10 @@ export function ImmersivePortalScroll() {
                     <div className="w-1/2 h-[220%] -top-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent transform rotate-35 animate-shimmer-sheen" />
                   </div>
 
-                  {/* Direct 3D Atelier Jump Pill */}
+                  {/* Masterwork Solitaire Pill */}
                   <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/85 backdrop-blur-md border border-white/20 text-[9px] font-mono text-[#BFC3C8] flex items-center gap-1 shadow-md">
-                    <RotateCw className="w-3 h-3 text-white animate-spin-slow" />
-                    <span>3D Ready</span>
+                    <Sparkles className="w-3 h-3 text-white" />
+                    <span>Solitaire Vault</span>
                   </div>
 
                   <button
@@ -355,7 +355,7 @@ export function ImmersivePortalScroll() {
                     {centerRing.name}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans line-clamp-2 mt-2 leading-relaxed">
-                    Sculpted with six hand-filed cathedral talon prongs allowing 360° light ingestion through the pavilion.
+                    Sculpted with six hand-filed cathedral talon prongs allowing full prismatic light ingestion through the pavilion.
                   </p>
                 </div>
               </div>

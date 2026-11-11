@@ -50,7 +50,7 @@ export default function HomePage() {
         {/* Multi-Directional Kinetic Storytelling (Emerald, Ring & Articulated Platinum) */}
         <DirectionalScrollStory />
 
-        {/* 5 AI-Generated Masterwork Concepts & Expanding Video Portal Suite */}
+        {/* 5 Masterwork Film Chapters & Expanding Video Portal Suite */}
         <CinematicVideoPortal />
 
         {/* Curated Collection Categories with Count & French Heritage Titles */}
