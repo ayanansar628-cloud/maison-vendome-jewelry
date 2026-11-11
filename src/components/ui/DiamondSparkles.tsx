@@ -69,9 +69,9 @@ export function DiamondSparkles({ density = 35 }: { density?: number }) {
         // Draw diamond glint cross
         ctx.save();
         ctx.translate(s.x, s.y);
-        ctx.fillStyle = `rgba(223, 204, 164, ${Math.max(0, s.opacity)})`;
-        ctx.shadowColor = "#BFC3C8";
-        ctx.shadowBlur = 6;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, s.opacity)})`;
+        ctx.shadowColor = "#FFFFFF";
+        ctx.shadowBlur = 8;
 
         // Draw central sparkle dot
         ctx.beginPath();

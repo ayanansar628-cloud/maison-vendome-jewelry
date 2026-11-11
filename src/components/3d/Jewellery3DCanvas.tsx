@@ -286,32 +286,50 @@ export function Jewellery3DCanvas({
       }
     }
 
-    // 6f. Center Gemstone: Multi-faceted Brilliant Solitaire Gem
-    // Octahedron with detail 2 yields 128 sharp triangular facets mimicking an ideal diamond cut
-    const gemGeometry = new THREE.OctahedronGeometry(0.85, 2);
+    // 6f. Center Gemstone: Authentic Brilliant Solitaire Gem with Crown, Table & Pavilion
+    const gemGroup = new THREE.Group();
+    gemGroup.position.set(0, 1.65, 0);
+    masterGroup.add(gemGroup);
 
     const initialGemConfig = GEMSTONES[initialGemstone];
     const gemMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(initialGemConfig.color),
-      metalness: 0.0,
-      roughness: initialGemConfig.roughness,
-      transmission: initialGemConfig.transmission,
-      thickness: 1.25,
+      metalness: 0.08,
+      roughness: 0.02,
+      transmission: 0.92,
+      thickness: 1.5,
       ior: initialGemConfig.ior,
       dispersion: initialGemConfig.dispersion,
-      specularIntensity: 1.0,
-      specularColor: new THREE.Color(initialGemConfig.specular),
+      specularIntensity: 2.5,
+      specularColor: new THREE.Color(0xffffff),
       clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
-      attenuationDistance: 0.7,
-      attenuationColor: new THREE.Color(initialGemConfig.color),
+      clearcoatRoughness: 0.0,
+      flatShading: true, // Razor-sharp optical facets
     });
 
-    const gemMesh = new THREE.Mesh(gemGeometry, gemMat);
-    gemMesh.position.set(0, 1.72, 0);
-    gemMesh.rotation.y = Math.PI / 4;
-    gemMeshRef.current = gemMesh;
-    masterGroup.add(gemMesh);
+    // Crown (Upper facets & Table)
+    const crownGeom = new THREE.CylinderGeometry(0.52, 0.78, 0.38, 16, 1);
+    const crownMesh = new THREE.Mesh(crownGeom, gemMat);
+    crownMesh.position.y = 0.19;
+    gemGroup.add(crownMesh);
+
+    // Pavilion (Inverted pyramid to culet point)
+    const pavGeom = new THREE.ConeGeometry(0.78, 0.65, 16, 1);
+    const pavMesh = new THREE.Mesh(pavGeom, gemMat);
+    pavMesh.rotation.x = Math.PI;
+    pavMesh.position.y = -0.32;
+    gemGroup.add(pavMesh);
+
+    gemMeshRef.current = crownMesh; // Reference for dynamic color updates
+
+    // Dynamic Facet Glint Sparkle Sprites
+    const sparkleLight1 = new THREE.PointLight(0xffffff, 4.0, 8);
+    sparkleLight1.position.set(0.5, 2.2, 0.8);
+    masterGroup.add(sparkleLight1);
+
+    const sparkleLight2 = new THREE.PointLight(0xdde8ff, 3.5, 8);
+    sparkleLight2.position.set(-0.6, 2.0, -0.7);
+    masterGroup.add(sparkleLight2);
 
     // 7. Subtle floating ring oscillation
     masterGroup.position.y = -0.55;

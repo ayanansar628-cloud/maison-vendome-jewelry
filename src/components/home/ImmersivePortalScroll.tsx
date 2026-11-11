@@ -2,235 +2,396 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
-import { Sparkles, Eye, Compass, ShieldCheck, ArrowDown } from "lucide-react";
+import Link from "next/link";
+import {
+  Sparkles,
+  Eye,
+  Compass,
+  ShieldCheck,
+  ArrowRight,
+  ArrowDown,
+  Layers,
+  Gem,
+  RotateCw,
+} from "lucide-react";
+import { PRODUCTS } from "@/data/products";
+import { useQuickView } from "@/context/QuickViewContext";
 
 export function ImmersivePortalScroll() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const { openQuickView } = useQuickView();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      const totalDist = rect.height - windowHeight;
-      if (totalDist <= 0) return;
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [activePedestal, setActivePedestal] = useState<number>(1); // 0: Left (Necklace), 1: Center (Solitaire), 2: Right (Sapphire)
+  const [isHovered, setIsHovered] = useState(false);
 
-      // Calculate progress 0 to 1 through this section
-      const progress = Math.max(0, Math.min(1, -rect.top / totalDist));
-      setScrollProgress(progress);
-    };
+  // Products featured in the 3D Showroom World
+  const centerRing = PRODUCTS[2]; // L'Étoile Solitaire 5.20ct
+  const leftNecklace = PRODUCTS[0]; // Vendôme Royal Rivière
+  const rightSapphire = PRODUCTS[3]; // Ceylon Sapphire Halo
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  // Mouse Parallax for 3D Camera Tilt
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 to 0.5
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setMousePos({ x: x * 20, y: y * 20 });
+  };
 
-  // Compute 3D scene values from scrollProgress (0 to 1)
-  // Scene 1 to 2: 0.00 - 0.25 (Threshold & Camera Forward Motion)
-  // Scene 3 to 4: 0.25 - 0.55 (Layered Architecture & Flanking Jewels)
-  // Scene 5 to 6: 0.55 - 0.85 (Deep Sanctum & Foreground Solitaire)
-  // Scene 7: 0.85 - 1.00 (Smooth transition into 3D Masterwork Lab)
-
-  const cameraZ = scrollProgress * 1200; // Moving camera forward in Z space
-  const bgScale = 1.0 + scrollProgress * 0.45;
-  const tunnelOpacity = Math.max(0.15, Math.min(1, 1 - Math.abs(scrollProgress - 0.5) * 1.5));
-
-  // Flanking jewels 3D positions
-  const leftJewelTranslateX = -60 + scrollProgress * 45; // Enters from left
-  const rightJewelTranslateX = 60 - scrollProgress * 45; // Enters from right
-  const flankingOpacity =
-    scrollProgress > 0.15 && scrollProgress < 0.85
-      ? Math.min(1, (scrollProgress - 0.15) * 4) * Math.min(1, (0.85 - scrollProgress) * 4)
-      : 0.05;
-
-  // Foreground diamond emergence
-  const diamondScale = scrollProgress > 0.4 ? Math.min(1.25, 0.4 + (scrollProgress - 0.4) * 1.8) : 0.4;
-  const diamondOpacity = scrollProgress > 0.4 ? Math.min(1, (scrollProgress - 0.4) * 3.5) : 0;
-  const diamondZ = (scrollProgress - 0.5) * 600;
+  const resetMouseMove = () => {
+    setMousePos({ x: 0, y: 0 });
+  };
 
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[240vh] bg-[#000000] text-white select-none"
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        resetMouseMove();
+      }}
+      className="relative w-full min-h-[920px] lg:min-h-[1000px] py-20 md:py-32 bg-[#000000] text-white overflow-hidden border-t border-white/10 [perspective:1400px]"
     >
-      {/* Sticky Fullscreen 3D Viewport */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center [perspective:1400px]">
-        {/* Layer 0: Deep Spatial Background & Architectural Light Rings */}
-        <div
-          className="absolute inset-0 pointer-events-none will-change-transform flex items-center justify-center"
-          style={{
-            transform: `scale(${bgScale})`,
-            transition: "transform 0.1s ease-out",
-          }}
-        >
-          {/* Subtle Silver Blueprint Grid */}
-          <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#BFC3C8_1px,transparent_1px)] [background-size:40px_40px]" />
+      {/* Dynamic Background Showroom Illumination */}
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Overhead Spotlights illuminating the 3 Showroom Pedestals */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[90vw] max-w-[1200px] h-[600px] bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.14)_0%,rgba(191,195,200,0.06)_40%,transparent_75%)]" />
+        <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-[#000000] via-[#000000]/80 to-transparent z-10" />
 
-          {/* Concentric Silver Portal Arches */}
-          <div
-            className="w-[85vw] max-w-[1200px] aspect-square rounded-full border border-white/10 opacity-30 transition-transform duration-200"
-            style={{
-              transform: `scale(${1 + scrollProgress * 0.8})`,
-            }}
-          />
-          <div
-            className="absolute w-[65vw] max-w-[900px] aspect-square rounded-full border border-[#BFC3C8]/15 opacity-40 transition-transform duration-200"
-            style={{
-              transform: `scale(${1 + scrollProgress * 1.2})`,
-            }}
-          />
-          <div
-            className="absolute w-[45vw] max-w-[600px] aspect-square rounded-full border border-white/20 opacity-50 transition-transform duration-200"
-            style={{
-              transform: `scale(${1 + scrollProgress * 1.8})`,
-            }}
-          />
+        {/* Ambient Silver Floor Light Grid */}
+        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#BFC3C8_1.2px,transparent_1.2px)] [background-size:48px_48px]" />
 
-          {/* Soft Center Silver Ambient Halo */}
-          <div className="absolute w-[400px] h-[400px] rounded-full bg-white/5 blur-[90px] pointer-events-none" />
-        </div>
+        {/* Floating Diamond Dust Particles */}
+        <div className="absolute top-1/4 left-1/6 w-2 h-2 rounded-full bg-white blur-[1px] animate-pulse" />
+        <div className="absolute top-1/3 right-1/5 w-1.5 h-1.5 rounded-full bg-[#BFC3C8] blur-[0.5px] animate-ping" />
+        <div className="absolute top-2/3 left-1/4 w-2 h-2 rounded-full bg-white/80 blur-[1px] animate-pulse" />
+      </div>
 
-        {/* Layer 1: Left Flanking High Jewellery Portal (Rivière Diamond Masterwork) */}
-        <div
-          className="absolute left-4 sm:left-12 md:left-24 top-1/2 -translate-y-1/2 w-48 sm:w-64 md:w-80 aspect-4/5 rounded-2xl overflow-hidden bg-[#080808]/90 border border-white/15 p-4 flex flex-col justify-between shadow-[0_20px_60px_rgba(0,0,0,0.9)] will-change-transform"
-          style={{
-            transform: `translateX(${leftJewelTranslateX}px) translateZ(${cameraZ * 0.3}px) rotateY(18deg)`,
-            opacity: flankingOpacity,
-            transition: "opacity 0.2s ease-out",
-          }}
-        >
-          <div className="relative w-full h-3/4 rounded-xl overflow-hidden bg-black mb-3">
-            <Image
-              src="/images/products/necklace-001-front.jpg"
-              alt="Rivière Diamond Masterwork"
-              fill
-              className="object-cover filter brightness-105"
-              sizes="320px"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-          </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 relative z-10">
+        {/* Header HUD: World Indicator & Navigation */}
+        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 sm:mb-16 gap-6">
           <div>
-            <span className="text-[9px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono block">
-              Haute Joaillerie
-            </span>
-            <h4 className="font-serif text-sm sm:text-base text-white truncate">
-              The Royal Diamond Rivière
-            </h4>
-            <span className="text-[10px] font-mono text-white/50">38.50 Carats • D-Flawless</span>
-          </div>
-        </div>
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#FFFFFF] mb-4 shadow-[0_0_20px_rgba(255,255,255,0.15)]">
+              <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+              <span>3D Haute Joaillerie Sanctuary</span>
+              <span className="text-white/40">•</span>
+              <span className="text-[#BFC3C8]">Place Vendôme Paris</span>
+            </div>
 
-        {/* Layer 2: Right Flanking High Jewellery Portal (Ceylon Sapphire Crown Ring) */}
-        <div
-          className="absolute right-4 sm:right-12 md:right-24 top-1/2 -translate-y-1/2 w-48 sm:w-64 md:w-80 aspect-4/5 rounded-2xl overflow-hidden bg-[#080808]/90 border border-white/15 p-4 flex flex-col justify-between shadow-[0_20px_60px_rgba(0,0,0,0.9)] will-change-transform"
-          style={{
-            transform: `translateX(${rightJewelTranslateX}px) translateZ(${cameraZ * 0.3}px) rotateY(-18deg)`,
-            opacity: flankingOpacity,
-            transition: "opacity 0.2s ease-out",
-          }}
-        >
-          <div className="relative w-full h-3/4 rounded-xl overflow-hidden bg-black mb-3">
-            <Image
-              src="/images/products/ring-002-front.jpg"
-              alt="Ceylon Sapphire Ring"
-              fill
-              className="object-cover filter brightness-105"
-              sizes="320px"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-          </div>
-          <div>
-            <span className="text-[9px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono block">
-              Atelier Vendôme
-            </span>
-            <h4 className="font-serif text-sm sm:text-base text-white truncate">
-              Ceylon Sapphire Halo
-            </h4>
-            <span className="text-[10px] font-mono text-white/50">Unheated Royal Velvet</span>
-          </div>
-        </div>
-
-        {/* Layer 3: Center Foreground Diamond Solitaire (Scene 6 Hero Emergence) */}
-        <div
-          className="relative z-20 flex flex-col items-center justify-center text-center pointer-events-none will-change-transform"
-          style={{
-            transform: `scale(${diamondScale}) translateZ(${diamondZ}px)`,
-            opacity: diamondOpacity,
-            transition: "opacity 0.15s ease-out",
-          }}
-        >
-          {/* Floating Solitaire Halo Graphic */}
-          <div className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 mb-6">
-            <Image
-              src="/images/products/ring-001-front.jpg"
-              alt="L'Étoile Solitaire Diamond"
-              fill
-              className="object-contain filter drop-shadow-[0_25px_60px_rgba(255,255,255,0.25)] brightness-110"
-              sizes="(max-width: 768px) 280px, 400px"
-            />
-            {/* Specular Ray Shimmer */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent mix-blend-screen animate-pulse" />
+            <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white font-light tracking-tight leading-[1.08]">
+              The Virtual Showroom
+              <br />
+              <span className="italic font-light silver-gradient-text">
+                World & Masterpiece Portals.
+              </span>
+            </h2>
           </div>
 
-          <div className="max-w-md px-6">
-            <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] font-mono block mb-2">
-              Scene 06 • Sanctum of Solitaires
-            </span>
-            <h3 className="font-serif text-2xl sm:text-4xl md:text-5xl text-white font-light leading-tight mb-2">
-              Entering The Virtual Atelier
-            </h3>
-            <p className="text-xs sm:text-sm text-white/70 font-sans leading-relaxed">
-              Step across the threshold into the 3D Solitaire Masterwork Lab.
+          <div className="max-w-md">
+            <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans leading-relaxed mb-4">
+              Step inside our illuminated 3D digital salon. Move your cursor to explore spatial depth,
+              inspect the floating masterworks, and seamlessly enter the 3D Solitaire Masterwork Lab.
             </p>
+            {/* Showroom Selector Pills */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+              <button
+                onClick={() => setActivePedestal(0)}
+                className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all cursor-pointer border ${
+                  activePedestal === 0
+                    ? "bg-white text-black border-white font-bold shadow-lg"
+                    : "bg-white/5 text-white/70 hover:text-white border-white/15"
+                }`}
+              >
+                1. Royal Rivière
+              </button>
+              <button
+                onClick={() => setActivePedestal(1)}
+                className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all cursor-pointer border ${
+                  activePedestal === 1
+                    ? "bg-white text-black border-white font-bold shadow-lg"
+                    : "bg-white/5 text-white/70 hover:text-white border-white/15"
+                }`}
+              >
+                2. Imperial Solitaire
+              </button>
+              <button
+                onClick={() => setActivePedestal(2)}
+                className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all cursor-pointer border ${
+                  activePedestal === 2
+                    ? "bg-white text-black border-white font-bold shadow-lg"
+                    : "bg-white/5 text-white/70 hover:text-white border-white/15"
+                }`}
+              >
+                3. Sapphire Halo
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Layer 4: Initial Scene 1 & 2 Intro HUD (Fades out smoothly as user scrolls deeper) */}
+        {/* ===================================================================
+            3D SHOWROOM RUNWAY: 3 MONUMENTAL PEDESTALS WITH SPATIAL DEPTH
+        =================================================================== */}
         <div
-          className="absolute inset-x-0 bottom-16 sm:bottom-20 z-10 flex flex-col items-center justify-center text-center pointer-events-none transition-opacity duration-300"
+          className="relative w-full py-8 sm:py-12 flex items-center justify-center transition-transform duration-300 ease-out preserve-3d"
           style={{
-            opacity: Math.max(0, 1 - scrollProgress * 3),
+            transform: `rotateY(${mousePos.x}deg) rotateX(${-mousePos.y * 0.7}deg)`,
           }}
         >
-          <div className="flex items-center gap-2 mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-white inline-block animate-ping" />
-            <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.28em] text-[#BFC3C8]">
-              Place Vendôme 3D Experience
-            </span>
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 w-full items-center preserve-3d">
+            {/* =========================================================
+                PEDESTAL 1 (LEFT): The Royal Diamond Rivière Necklace
+            ========================================================= */}
+            <div
+              className={`relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer ${
+                activePedestal === 0
+                  ? "border-white ring-1 ring-white/40 scale-103 sm:-translate-y-4 shadow-[0_35px_90px_rgba(255,255,255,0.15)] z-20"
+                  : "border-white/15 hover:border-white/40 sm:translate-y-2 opacity-85 hover:opacity-100 z-10"
+              }`}
+              onClick={() => setActivePedestal(0)}
+            >
+              {/* Floating Badge */}
+              <div className="flex items-center justify-between mb-4">
+                <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-white">
+                  Pedestal 01 • Masterpiece
+                </span>
+                <span className="text-xs font-mono text-[#BFC3C8]">38.50 Carats</span>
+              </div>
 
-          <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white font-light tracking-wide mb-3">
-            The Haute Joaillerie
-            <br />
-            <span className="italic font-light silver-gradient-text">
-              Portal & Sanctuary.
-            </span>
-          </h2>
+              {/* Masterpiece Floating Stage with Caustic Glow */}
+              <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#050505] mb-5 border border-white/10 group-hover:border-white/30 transition-colors">
+                <Image
+                  src={leftNecklace.primaryImage}
+                  alt={leftNecklace.name}
+                  fill
+                  priority
+                  className="object-cover object-center filter brightness-105 group-hover:scale-108 transition-transform duration-700 ease-out"
+                  sizes="(max-width: 768px) 100vw, 380px"
+                />
 
-          <p className="text-xs sm:text-sm text-white/60 max-w-md font-sans px-6 mb-6">
-            Scroll down to advance through the private showroom arches into the 3D Masterwork Lab.
-          </p>
+                {/* Shimmer Light Bar Sweep */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent mix-blend-screen opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-          <div className="flex items-center gap-2 text-[10px] font-mono text-white/40 border border-white/10 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md">
-            <ArrowDown className="w-3.5 h-3.5 animate-bounce text-[#BFC3C8]" />
-            <span>SCROLL TO ENTER PORTAL</span>
+                {/* Corner Quick View CTA */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openQuickView(leftNecklace);
+                  }}
+                  className="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer"
+                  title="Inspect Masterwork"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Information & Action */}
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono block">
+                  {leftNecklace.metal} • D-Flawless
+                </span>
+                <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate">
+                  {leftNecklace.name}
+                </h3>
+                <p className="text-xs text-white/60 font-sans line-clamp-2 mt-2 leading-relaxed">
+                  {leftNecklace.shortDescription}
+                </p>
+
+                <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                  <Link
+                    href={`/product/${leftNecklace.slug}`}
+                    className="text-xs uppercase tracking-widest font-semibold text-white hover:text-[#BFC3C8] flex items-center gap-1.5 transition-colors group/link"
+                  >
+                    <span>Inspect Creation</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-link:translate-x-1" />
+                  </Link>
+                  <span className="text-[10px] font-mono text-white/40">GIA Certified</span>
+                </div>
+              </div>
+            </div>
+
+            {/* =========================================================
+                PEDESTAL 2 (CENTER HERO): The 5.20ct Imperial Solitaire Ring
+            ========================================================= */}
+            <div
+              className={`relative rounded-3xl p-7 sm:p-8 bg-gradient-to-b from-[#181818] via-[#0d0d0d] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_40px_100px_rgba(0,0,0,0.95)] preserve-3d cursor-pointer ${
+                activePedestal === 1
+                  ? "border-white ring-2 ring-white/50 scale-105 sm:-translate-y-6 shadow-[0_40px_110px_rgba(255,255,255,0.22)] z-30"
+                  : "border-white/20 hover:border-white sm:translate-y-0 opacity-90 hover:opacity-100 z-15"
+              }`}
+              onClick={() => setActivePedestal(1)}
+            >
+              {/* Center Spotlight Beacon */}
+              <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-white/15 rounded-full blur-[50px] pointer-events-none" />
+
+              {/* Top Center Badge */}
+              <div className="flex items-center justify-between mb-4 relative z-10">
+                <span className="px-3.5 py-1 rounded-full bg-white text-black text-[9px] sm:text-[10px] font-mono uppercase tracking-widest font-bold shadow-[0_0_15px_rgba(255,255,255,0.4)]">
+                  Crown Centrepiece
+                </span>
+                <span className="text-xs font-mono text-white font-semibold">5.20 Carats FL</span>
+              </div>
+
+              {/* Monumental Center Gemstone Showcase */}
+              <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black mb-5 border border-white/20 group-hover:border-white transition-colors shadow-2xl">
+                <Image
+                  src={centerRing.primaryImage}
+                  alt={centerRing.name}
+                  fill
+                  priority
+                  className="object-cover object-center filter brightness-110 group-hover:scale-110 transition-transform duration-700 ease-out"
+                  sizes="(max-width: 768px) 100vw, 420px"
+                />
+
+                {/* Animated Specular Light Ray Sweep */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-transparent mix-blend-screen animate-pulse pointer-events-none" />
+
+                {/* Direct 3D Atelier Jump Pill */}
+                <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[9px] font-mono text-[#BFC3C8] flex items-center gap-1">
+                  <RotateCw className="w-3 h-3 text-white" />
+                  <span>3D Ready</span>
+                </div>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openQuickView(centerRing);
+                  }}
+                  className="absolute bottom-3 right-3 p-3 rounded-full bg-white text-black hover:bg-[#BFC3C8] transition-all shadow-xl cursor-pointer"
+                  title="Inspect Solitaire Masterpiece"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Information & Direct Action */}
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono">
+                    Type IIa Nitrogen-Free
+                  </span>
+                  <span className="text-white/40">•</span>
+                  <span className="text-[10px] font-mono text-white/60">Platinum 950</span>
+                </div>
+
+                <h3 className="font-serif text-xl sm:text-2xl text-white group-hover:text-white transition-colors">
+                  {centerRing.name}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans line-clamp-2 mt-2 leading-relaxed">
+                  Sculpted with six hand-filed cathedral talon prongs allowing 360° light ingestion through the pavilion.
+                </p>
+
+                <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between">
+                  <Link
+                    href={`/product/${centerRing.slug}`}
+                    className="px-5 py-2.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] transition-all text-xs uppercase tracking-widest font-semibold flex items-center gap-2 shadow-lg group/btn"
+                  >
+                    <span>Experience Creation</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
+                  </Link>
+
+                  <a
+                    href="#3d-masterwork-lab"
+                    className="text-xs font-mono text-[#BFC3C8] hover:text-white flex items-center gap-1 transition-colors"
+                  >
+                    <span>To 3D Lab</span>
+                    <ArrowDown className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* =========================================================
+                PEDESTAL 3 (RIGHT): The Ceylon Sapphire Halo Ring
+            ========================================================= */}
+            <div
+              className={`relative rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-[#111111] via-[#090909] to-[#040404] border transition-all duration-700 flex flex-col justify-between group shadow-[0_30px_80px_rgba(0,0,0,0.9)] preserve-3d cursor-pointer ${
+                activePedestal === 2
+                  ? "border-white ring-1 ring-white/40 scale-103 sm:-translate-y-4 shadow-[0_35px_90px_rgba(255,255,255,0.15)] z-20"
+                  : "border-white/15 hover:border-white/40 sm:translate-y-2 opacity-85 hover:opacity-100 z-10"
+              }`}
+              onClick={() => setActivePedestal(2)}
+            >
+              {/* Floating Badge */}
+              <div className="flex items-center justify-between mb-4">
+                <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-white">
+                  Pedestal 03 • Rare Gemstone
+                </span>
+                <span className="text-xs font-mono text-[#BFC3C8]">Unheated Royal Velvet</span>
+              </div>
+
+              {/* Masterpiece Floating Stage */}
+              <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#050505] mb-5 border border-white/10 group-hover:border-white/30 transition-colors">
+                <Image
+                  src={rightSapphire.primaryImage}
+                  alt={rightSapphire.name}
+                  fill
+                  priority
+                  className="object-cover object-center filter brightness-105 group-hover:scale-108 transition-transform duration-700 ease-out"
+                  sizes="(max-width: 768px) 100vw, 380px"
+                />
+
+                {/* Shimmer Light Bar */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent mix-blend-screen opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openQuickView(rightSapphire);
+                  }}
+                  className="absolute bottom-3 right-3 p-2.5 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all shadow-xl cursor-pointer"
+                  title="Inspect Masterwork"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Information & Action */}
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono block">
+                  {rightSapphire.metal} • Sri Lankan Mine
+                </span>
+                <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#FFFFFF] transition-colors mt-0.5 truncate">
+                  {rightSapphire.name}
+                </h3>
+                <p className="text-xs text-white/60 font-sans line-clamp-2 mt-2 leading-relaxed">
+                  {rightSapphire.shortDescription}
+                </p>
+
+                <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
+                  <Link
+                    href={`/product/${rightSapphire.slug}`}
+                    className="text-xs uppercase tracking-widest font-semibold text-white hover:text-[#BFC3C8] flex items-center gap-1.5 transition-colors group/link"
+                  >
+                    <span>Inspect Creation</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-link:translate-x-1" />
+                  </Link>
+                  <span className="text-[10px] font-mono text-white/40">Gübelin Dossier</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Scene Progress Telemetry Bar */}
-        <div className="absolute bottom-6 inset-x-8 z-30 flex items-center justify-between text-[10px] font-mono text-white/40 pointer-events-none">
-          <span>PORTAL DEPTH: {Math.round(scrollProgress * 100)}%</span>
-          <div className="w-32 sm:w-48 h-[2px] bg-white/10 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-white via-[#BFC3C8] to-[#858585] transition-all duration-150"
-              style={{ width: `${scrollProgress * 100}%` }}
-            />
+        {/* Bottom Gateway Transition Bar to 3D Masterwork Lab */}
+        <div className="mt-14 sm:mt-20 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div className="flex items-center gap-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-white">
+              Gateway to 3D Real-Time Facet Refraction Lab
+            </span>
           </div>
-          <span>SCENE 0{Math.min(7, Math.max(1, Math.floor(scrollProgress * 7) + 1))} / 07</span>
+
+          <a
+            href="#3d-masterwork-lab"
+            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] font-semibold text-white hover:text-[#BFC3C8] transition-colors group"
+          >
+            <span>Proceed to 3D Masterwork Lab</span>
+            <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-1 text-white" />
+          </a>
         </div>
       </div>
     </section>
   );
 }
-
