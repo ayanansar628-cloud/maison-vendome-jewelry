@@ -5,10 +5,10 @@ import {
   getAllCustomers,
   getAllDiscounts,
   getEffectiveCatalogProducts,
-  getAllReviews,
-  getAllConciergeRequests,
+  getStoreSettings,
   OrderStatus,
 } from "@/lib/db";
+import { resolveDateBounds, isWithinResolvedRange } from "@/lib/dateRange";
 
 const ALL_STATUSES: OrderStatus[] = [
   "ORDER PLACED",
@@ -22,7 +22,7 @@ const ALL_STATUSES: OrderStatus[] = [
   "RETURNED",
 ];
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const admin = await getAuthenticatedAdmin();
     if (!admin) {
@@ -32,20 +32,44 @@ export async function GET() {
       );
     }
 
-    const [orders, customers, discounts, products, reviews, conciergeRequests] =
-      await Promise.all([
-        getAllOrders(),
-        getAllCustomers(),
-        getAllDiscounts(),
-        Promise.resolve(getEffectiveCatalogProducts()),
-        getAllReviews(),
-        getAllConciergeRequests(),
-      ]);
+    const { searchParams } = new URL(request.url);
+    const bounds = resolveDateBounds(
+      searchParams.get("preset"),
+      searchParams.get("from"),
+      searchParams.get("to")
+    );
 
-    const activeOrders = orders.filter((o) => o.orderStatus !== "CANCELLED");
-    const cancelledOrders = orders.filter((o) => o.orderStatus === "CANCELLED");
+    const [orders, customers, discounts, products, settings] = await Promise.all([
+      getAllOrders(),
+      getAllCustomers(),
+      getAllDiscounts(),
+      Promise.resolve(
+        getEffectiveCatalogProducts({ includeUnpublished: true, includeArchived: false })
+      ),
+      Promise.resolve(getStoreSettings()),
+    ]);
 
-    const totalRevenue = activeOrders.reduce((sum, o) => sum + o.total, 0);
+    const todayBounds = resolveDateBounds("today");
+    const monthBounds = resolveDateBounds("month");
+
+    const allNonCancelled = orders.filter((o) => o.orderStatus !== "CANCELLED");
+    const totalSalesAllTime = allNonCancelled.reduce((sum, o) => sum + o.total, 0);
+    const todaySales = allNonCancelled
+      .filter((o) => isWithinResolvedRange(o.createdAt, todayBounds))
+      .reduce((sum, o) => sum + o.total, 0);
+    const monthSales = allNonCancelled
+      .filter((o) => isWithinResolvedRange(o.createdAt, monthBounds))
+      .reduce((sum, o) => sum + o.total, 0);
+
+    const scopedOrders =
+      bounds.preset === "all"
+        ? orders
+        : orders.filter((o) => isWithinResolvedRange(o.createdAt, bounds));
+
+    const activeOrders = scopedOrders.filter((o) => o.orderStatus !== "CANCELLED");
+    const cancelledOrders = scopedOrders.filter((o) => o.orderStatus === "CANCELLED");
+
+    const rangeSales = activeOrders.reduce((sum, o) => sum + o.total, 0);
     const grossSales = activeOrders.reduce((sum, o) => sum + o.subtotal, 0);
     const totalDiscountsGranted = activeOrders.reduce(
       (sum, o) => sum + (o.discount || 0),
@@ -58,19 +82,19 @@ export async function GET() {
       .filter((o) => o.paymentStatus === "PENDING")
       .reduce((sum, o) => sum + o.total, 0);
     const averageOrderValue =
-      activeOrders.length > 0 ? Math.round(totalRevenue / activeOrders.length) : 0;
+      activeOrders.length > 0 ? Math.round(rangeSales / activeOrders.length) : 0;
 
-    const deliveredOrdersCount = orders.filter(
+    const deliveredOrdersCount = scopedOrders.filter(
       (o) => o.orderStatus === "DELIVERED"
     ).length;
-    const pendingFulfillmentCount = orders.filter((o) =>
+    const pendingFulfillmentCount = scopedOrders.filter((o) =>
       ["ORDER PLACED", "CONFIRMED", "PROCESSING", "SHIPPED", "OUT FOR DELIVERY"].includes(
         o.orderStatus
       )
     ).length;
 
     const statusDistribution = ALL_STATUSES.map((status) => {
-      const matching = orders.filter((o) => o.orderStatus === status);
+      const matching = scopedOrders.filter((o) => o.orderStatus === status);
       return {
         status,
         count: matching.length,
@@ -93,7 +117,7 @@ export async function GET() {
         const canonical =
           productLookup.get(item.productId) ||
           products.find((p) => p.slug === item.slug);
-        const category = canonical?.category || "Haute Joaillerie";
+        const category = canonical?.category || "Other";
 
         const existingProd = productSalesMap.get(item.productId) || {
           productId: item.productId,
@@ -139,71 +163,77 @@ export async function GET() {
       (a, b) => b.revenue - a.revenue
     );
 
+    const threshold = Math.max(1, settings.lowStockThreshold || 2);
     const lowStockProducts = products
       .filter(
         (p) =>
           !p.inStock ||
-          (typeof p.stockCount === "number" && p.stockCount <= 3)
+          p.availabilityStatus === "sold" ||
+          (typeof p.stockCount === "number" && p.stockCount <= threshold)
       )
       .map((p) => ({
         id: p.id,
         name: p.name,
         category: p.category,
         inStock: p.inStock,
+        availabilityStatus: p.availabilityStatus,
         stockCount: p.stockCount ?? null,
         primaryImage: p.primaryImage,
       }));
 
     const clientCustomers = customers.filter((c) => c.role !== "admin");
-    const activeDiscounts = discounts.filter((d) => d.isActive);
-    const totalCouponRedemptions = discounts.reduce(
-      (sum, d) => sum + (d.usedCount || 0),
-      0
-    );
-    const pendingReviewsCount = reviews.filter(
-      (r) => r.status === "pending"
+    const newCustomersInRange =
+      bounds.preset === "all"
+        ? clientCustomers.filter((c) => isWithinResolvedRange(c.createdAt, monthBounds)).length
+        : clientCustomers.filter((c) => isWithinResolvedRange(c.createdAt, bounds)).length;
+
+    const availableProductsCount = products.filter(
+      (p) => p.published && p.inStock && p.availabilityStatus !== "sold"
     ).length;
-    const newConciergeCount = conciergeRequests.filter(
-      (c) => c.status === "NEW"
+    const outOfStockCount = products.filter(
+      (p) => !p.inStock || p.availabilityStatus === "out_of_stock" || p.availabilityStatus === "sold"
     ).length;
 
+    const activeDiscounts = discounts.filter((d) => d.isActive);
+
     return NextResponse.json({
+      range: bounds,
       metrics: {
-        totalRevenue,
+        totalSales: totalSalesAllTime,
+        todaySales,
+        monthSales,
+        rangeSales,
+        totalRevenue: rangeSales,
         grossSales,
         totalDiscountsGranted,
         paidRevenue,
         codPendingAmount,
         averageOrderValue,
-        totalOrders: orders.length,
+        totalOrders: scopedOrders.length,
         activeOrdersCount: activeOrders.length,
         cancelledOrdersCount: cancelledOrders.length,
         deliveredOrdersCount,
         pendingFulfillmentCount,
         totalCustomers: clientCustomers.length,
-        totalAccounts: customers.length,
+        newCustomers: newCustomersInRange,
+        totalProducts: products.length,
+        availableProductsCount,
+        outOfStockCount,
+        discountedProductsCount: products.filter((p) => p.discountPercent > 0).length,
         activeDiscountsCount: activeDiscounts.length,
         totalDiscountsCount: discounts.length,
-        totalCouponRedemptions,
-        pendingReviewsCount,
-        totalReviewsCount: reviews.length,
-        newConciergeCount,
-        totalConciergeCount: conciergeRequests.length,
-        discountedProductsCount: products.filter((p) => p.discountPercent > 0).length,
-        outOfStockCount: products.filter((p) => !p.inStock).length,
       },
       statusDistribution,
       categoryRevenue,
       topProducts,
       lowStockProducts,
-      recentOrders: orders.slice(0, 6),
+      recentOrders: scopedOrders.slice(0, 8),
       activeCoupons: activeDiscounts.slice(0, 5),
-      recentConcierge: conciergeRequests.slice(0, 5),
     });
   } catch (error) {
     console.error("Admin Overview Error:", error);
     return NextResponse.json(
-      { error: "Failed to load Maison Vendôme command metrics." },
+      { error: "Failed to load admin overview metrics." },
       { status: 500 }
     );
   }

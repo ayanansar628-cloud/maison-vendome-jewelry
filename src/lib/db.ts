@@ -2,8 +2,9 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { PRODUCTS } from "@/data/products";
+import { CATEGORIES } from "@/data/categories";
 import { INITIAL_REVIEWS, Review } from "@/data/reviews";
-import { Product } from "@/types";
+import { Category, Product } from "@/types";
 
 export interface CustomerAddress {
   id: string;
@@ -28,6 +29,8 @@ export interface Customer {
   passwordSalt: string;
   role: "customer" | "admin";
   status: "active" | "suspended";
+  marketingOptIn?: boolean;
+  notes?: string;
   createdAt: string;
   updatedAt: string;
   lastLoginAt?: string;
@@ -113,22 +116,133 @@ export interface DiscountCoupon {
   minOrderValue: number; // USD base amount
   maxDiscountCap?: number | null; // Optional USD cap for % discounts
   appliesTo: string; // "all" or category slug
+  productIds?: string[]; // Optional specific product IDs / slugs
   usageLimit?: number | null;
   usedCount: number;
+  startsAt?: string | null;
   expiresAt?: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
+export type ProductAvailabilityStatus = "available" | "out_of_stock" | "sold" | "unsold";
+
 export interface ProductOverride {
   productId: string;
+  name?: string;
+  frenchTitle?: string;
+  collection?: string;
+  shortDescription?: string;
+  description?: string;
+  story?: string;
+  category?: Product["category"];
+  sku?: string;
   customPrice?: number;
-  discountPercent?: number; // Direct catalog offer 0..80
+  originalPriceOverride?: number;
+  discountPercent?: number; // Direct catalog offer 0..90
   inStock?: boolean;
   stockCount?: number;
+  availabilityStatus?: ProductAvailabilityStatus;
+  published?: boolean;
+  archived?: boolean;
+  deleted?: boolean;
+  galleryImages?: string[];
+  primaryImage?: string;
+  secondaryImage?: string;
+  metal?: string;
+  weight?: string;
+  gemstone?: string;
+  caratWeight?: string;
+  clarity?: string;
+  colorGrade?: string;
+  cut?: string;
+  dimensions?: string;
+  certificate?: string;
   isFeatured?: boolean;
   isNew?: boolean;
+  updatedAt: string;
+}
+
+export interface CustomProduct extends Product {
+  sku?: string;
+  basePrice?: number;
+  discountPercent?: number;
+  stockCount?: number;
+  availabilityStatus?: ProductAvailabilityStatus;
+  published: boolean;
+  archived?: boolean;
+  isCustom: true;
+  isFeatured?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CategoryRecord extends Category {
+  published: boolean;
+  sortOrder?: number;
+  isCustom?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CommunicationRecipientRecord {
+  customerId: string;
+  name: string;
+  target: string;
+  status: string;
+  providerMessageId?: string;
+  error?: string;
+}
+
+export interface CommunicationLog {
+  id: string;
+  channel: "email" | "whatsapp";
+  segment: string;
+  subject: string;
+  body: string;
+  contentHash: string;
+  discountCode?: string;
+  productId?: string;
+  totalTargeted: number;
+  sentCount: number;
+  skippedOptOutCount: number;
+  skippedDuplicateCount: number;
+  failedCount: number;
+  unconfiguredCount: number;
+  recipients: CommunicationRecipientRecord[];
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  entityType:
+    | "product"
+    | "category"
+    | "order"
+    | "customer"
+    | "discount"
+    | "settings"
+    | "communication"
+    | "import_export";
+  entityId?: string;
+  summary: string;
+  actor: string;
+  details?: string;
+  createdAt: string;
+}
+
+export interface StoreSettings {
+  storeName: string;
+  contactEmail: string;
+  contactPhone: string;
+  storeAddress: string;
+  announcementBanner: string;
+  defaultCurrency: "USD" | "INR" | "EUR" | "GBP";
+  codEnabled: boolean;
+  lowStockThreshold: number;
   updatedAt: string;
 }
 
@@ -154,6 +268,11 @@ export interface DatabaseSchema {
   orders: Order[];
   discounts?: DiscountCoupon[];
   productOverrides?: Record<string, ProductOverride>;
+  customProducts?: CustomProduct[];
+  categories?: CategoryRecord[];
+  communicationLogs?: CommunicationLog[];
+  auditLogs?: AuditLogEntry[];
+  settings?: StoreSettings;
   conciergeRequests?: ConciergeRequest[];
   reviews?: Review[];
 }
@@ -406,12 +525,51 @@ function getDefaultConciergeRequests(): ConciergeRequest[] {
   ];
 }
 
+function getDefaultCategories(): CategoryRecord[] {
+  const now = new Date().toISOString();
+  return CATEGORIES.map((cat, idx) => ({
+    ...cat,
+    published: true,
+    sortOrder: idx,
+    isCustom: false,
+    createdAt: now,
+    updatedAt: now,
+  }));
+}
+
+function getDefaultStoreSettings(): StoreSettings {
+  return {
+    storeName: "Maison Vendôme Paris",
+    contactEmail: "concierge@maisonvendome.com",
+    contactPhone: "+33 1 42 68 55 00",
+    storeAddress: "12 Place Vendôme, 75001 Paris · New Delhi Private Salon",
+    announcementBanner:
+      "Complimentary armored insured Cash on Delivery nationwide across India.",
+    defaultCurrency: "INR",
+    codEnabled: true,
+    lowStockThreshold: 2,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
   if (!Array.isArray(db.customers)) db.customers = [];
+  for (const c of db.customers) {
+    if (c.marketingOptIn === undefined) c.marketingOptIn = true;
+  }
   if (!Array.isArray(db.addresses)) db.addresses = [];
   if (!Array.isArray(db.orders)) db.orders = [];
   if (!Array.isArray(db.discounts)) db.discounts = getDefaultDiscounts();
   if (!db.productOverrides || typeof db.productOverrides !== "object") db.productOverrides = {};
+  if (!Array.isArray(db.customProducts)) db.customProducts = [];
+  if (!Array.isArray(db.categories) || db.categories.length === 0) {
+    db.categories = getDefaultCategories();
+  }
+  if (!Array.isArray(db.communicationLogs)) db.communicationLogs = [];
+  if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
+  if (!db.settings || typeof db.settings !== "object") {
+    db.settings = getDefaultStoreSettings();
+  }
   if (!Array.isArray(db.conciergeRequests)) db.conciergeRequests = getDefaultConciergeRequests();
   if (!Array.isArray(db.reviews)) db.reviews = [...INITIAL_REVIEWS];
   return db;
@@ -474,6 +632,7 @@ export async function createCustomer(data: {
   mobile: string;
   password: string;
   role?: "customer" | "admin";
+  marketingOptIn?: boolean;
 }): Promise<Customer> {
   const { hash, salt } = hashPassword(data.password);
   const now = new Date().toISOString();
@@ -486,6 +645,7 @@ export async function createCustomer(data: {
     passwordSalt: salt,
     role: data.role || "customer",
     status: "active",
+    marketingOptIn: data.marketingOptIn !== undefined ? Boolean(data.marketingOptIn) : true,
     createdAt: now,
     updatedAt: now,
   };
@@ -620,6 +780,7 @@ export async function updateOrderStatus(
     courierPartner?: string;
     trackingNumber?: string;
     adminNotes?: string;
+    deliveryAddress?: Partial<Order["deliveryAddress"]>;
   }
 ): Promise<Order | null> {
   let updatedOrder: Order | null = null;
@@ -642,6 +803,17 @@ export async function updateOrderStatus(
         if (logistics.adminNotes !== undefined) {
           order.adminNotes = logistics.adminNotes.trim() || undefined;
         }
+        if (logistics.deliveryAddress) {
+          order.deliveryAddress = {
+            fullName: logistics.deliveryAddress.fullName?.trim() || order.deliveryAddress.fullName,
+            mobile: logistics.deliveryAddress.mobile?.trim() || order.deliveryAddress.mobile,
+            fullAddress:
+              logistics.deliveryAddress.fullAddress?.trim() || order.deliveryAddress.fullAddress,
+            district: logistics.deliveryAddress.district?.trim() || order.deliveryAddress.district,
+            state: logistics.deliveryAddress.state?.trim() || order.deliveryAddress.state,
+            pinCode: logistics.deliveryAddress.pinCode?.trim() || order.deliveryAddress.pinCode,
+          };
+        }
       }
       order.updatedAt = now;
       order.statusTimeline.push({
@@ -657,43 +829,348 @@ export async function updateOrderStatus(
   return updatedOrder;
 }
 
+export async function decrementStockOnOrder(
+  items: Array<{ productId: string; quantity: number }>
+): Promise<void> {
+  if (!items || items.length === 0) return;
+  const now = new Date().toISOString();
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    for (const item of items) {
+      const qty = Math.max(1, Math.floor(Number(item.quantity) || 1));
+      const custom = (db.customProducts || []).find((p) => p.id === item.productId);
+      const ov = db.productOverrides![item.productId];
+      const knownStock =
+        ov?.stockCount !== undefined
+          ? ov.stockCount
+          : custom?.stockCount !== undefined
+          ? custom.stockCount
+          : undefined;
+
+      if (knownStock !== undefined) {
+        const nextStock = Math.max(0, knownStock - qty);
+        db.productOverrides![item.productId] = {
+          ...(ov || { productId: item.productId, updatedAt: now }),
+          stockCount: nextStock,
+          inStock: nextStock > 0,
+          availabilityStatus: nextStock <= 0 ? "out_of_stock" : ov?.availabilityStatus || "available",
+          updatedAt: now,
+        };
+        if (custom) {
+          custom.stockCount = nextStock;
+          custom.inStock = nextStock > 0;
+          custom.availabilityStatus =
+            nextStock <= 0 ? "out_of_stock" : custom.availabilityStatus || "available";
+          custom.updatedAt = now;
+        }
+      }
+    }
+  });
+}
+
 // ==========================================
-// CATALOG PRICING & OVERRIDE ENGINE
+// CATALOG PRICING, PRODUCTS & OVERRIDE ENGINE
 // ==========================================
 export interface EffectiveProduct extends Product {
+  sku: string;
   basePrice: number;
   discountPercent: number;
   stockCount?: number;
+  availabilityStatus: ProductAvailabilityStatus;
+  published: boolean;
+  archived: boolean;
   isFeatured?: boolean;
+  isCustom?: boolean;
 }
 
-export function getEffectiveCatalogProducts(): EffectiveProduct[] {
+function resolveProductAvailability(
+  baseInStock: boolean,
+  ov?: ProductOverride,
+  custom?: CustomProduct
+): { inStock: boolean; stockCount?: number; availabilityStatus: ProductAvailabilityStatus } {
+  const stockCount =
+    ov?.stockCount !== undefined
+      ? ov.stockCount
+      : custom?.stockCount !== undefined
+      ? custom.stockCount
+      : undefined;
+
+  const explicitStatus = ov?.availabilityStatus ?? custom?.availabilityStatus;
+  const explicitInStock =
+    ov?.inStock !== undefined
+      ? ov.inStock
+      : custom?.inStock !== undefined
+      ? custom.inStock
+      : baseInStock;
+
+  let availabilityStatus: ProductAvailabilityStatus =
+    explicitStatus || (explicitInStock ? "available" : "out_of_stock");
+
+  let inStock = explicitInStock;
+  if (availabilityStatus === "out_of_stock" || availabilityStatus === "sold") {
+    inStock = false;
+  } else if (availabilityStatus === "available" || availabilityStatus === "unsold") {
+    inStock = stockCount !== undefined ? stockCount > 0 && explicitInStock !== false : true;
+    if (stockCount !== undefined && stockCount <= 0) {
+      availabilityStatus = "out_of_stock";
+      inStock = false;
+    }
+  }
+
+  return { inStock, stockCount, availabilityStatus };
+}
+
+function mergeProductRecord(
+  prod: Product,
+  ov: ProductOverride | undefined,
+  customMeta?: CustomProduct
+): EffectiveProduct | null {
+  if (ov?.deleted) return null;
+
+  const archived = ov?.archived ?? customMeta?.archived ?? false;
+  const published = ov?.published ?? customMeta?.published ?? true;
+
+  const basePrice =
+    ov?.customPrice && ov.customPrice > 0
+      ? ov.customPrice
+      : customMeta?.basePrice && customMeta.basePrice > 0
+      ? customMeta.basePrice
+      : prod.price;
+
+  const rawDiscount =
+    ov?.discountPercent !== undefined
+      ? ov.discountPercent
+      : customMeta?.discountPercent !== undefined
+      ? customMeta.discountPercent
+      : 0;
+  const discountPercent = Math.max(0, Math.min(90, Math.round(rawDiscount || 0)));
+
+  const effectivePrice =
+    discountPercent > 0 ? Math.round(basePrice * (1 - discountPercent / 100)) : basePrice;
+
+  const comparePrice =
+    ov?.originalPriceOverride && ov.originalPriceOverride > effectivePrice
+      ? ov.originalPriceOverride
+      : discountPercent > 0
+      ? basePrice
+      : ov?.customPrice && ov.customPrice < prod.price
+      ? prod.price
+      : prod.originalPrice && prod.originalPrice > effectivePrice
+      ? prod.originalPrice
+      : undefined;
+
+  const mergedGallery =
+    ov?.galleryImages && ov.galleryImages.length > 0
+      ? ov.galleryImages
+      : prod.galleryImages && prod.galleryImages.length > 0
+      ? prod.galleryImages
+      : [prod.primaryImage];
+  const primaryImage = ov?.primaryImage || mergedGallery[0] || prod.primaryImage;
+  const secondaryImage = ov?.secondaryImage || mergedGallery[1] || primaryImage;
+
+  const { inStock, stockCount, availabilityStatus } = resolveProductAvailability(
+    prod.inStock,
+    ov,
+    customMeta
+  );
+
+  const defaultSku =
+    customMeta?.sku ||
+    ov?.sku ||
+    `MV-${(ov?.category || prod.category).slice(0, 3).toUpperCase()}-${prod.id.replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase()}`;
+
+  return {
+    ...prod,
+    name: ov?.name || prod.name,
+    frenchTitle: ov?.frenchTitle !== undefined ? ov.frenchTitle : prod.frenchTitle,
+    collection: ov?.collection !== undefined ? ov.collection : prod.collection,
+    shortDescription:
+      ov?.shortDescription !== undefined ? ov.shortDescription : prod.shortDescription,
+    description: ov?.description || prod.description,
+    story: ov?.story !== undefined ? ov.story : prod.story,
+    category: ov?.category || prod.category,
+    sku: ov?.sku || defaultSku,
+    basePrice,
+    price: effectivePrice,
+    originalPrice: comparePrice,
+    discountPercent,
+    primaryImage,
+    secondaryImage,
+    galleryImages: mergedGallery,
+    metal: ov?.metal || prod.metal,
+    weight: ov?.weight !== undefined ? ov.weight : prod.weight,
+    gemstone: ov?.gemstone !== undefined ? ov.gemstone : prod.gemstone,
+    caratWeight: ov?.caratWeight !== undefined ? ov.caratWeight : prod.caratWeight,
+    clarity: ov?.clarity !== undefined ? ov.clarity : prod.clarity,
+    colorGrade: ov?.colorGrade !== undefined ? ov.colorGrade : prod.colorGrade,
+    cut: ov?.cut !== undefined ? ov.cut : prod.cut,
+    dimensions: ov?.dimensions !== undefined ? ov.dimensions : prod.dimensions,
+    certificate: ov?.certificate !== undefined ? ov.certificate : prod.certificate,
+    inStock,
+    stockCount,
+    availabilityStatus,
+    published,
+    archived,
+    isNew: ov?.isNew !== undefined ? ov.isNew : prod.isNew,
+    isFeatured:
+      ov?.isFeatured !== undefined ? ov.isFeatured : Boolean(prod.isHauteJoaillerie),
+    isCustom: Boolean(customMeta),
+  };
+}
+
+export function getEffectiveCatalogProducts(options?: {
+  includeUnpublished?: boolean;
+  includeArchived?: boolean;
+}): EffectiveProduct[] {
+  const includeUnpublished = options?.includeUnpublished ?? false;
+  const includeArchived = options?.includeArchived ?? false;
   const db = readDb();
   const overrides = db.productOverrides || {};
-  return PRODUCTS.map((prod) => {
-    const ov = overrides[prod.id];
-    const basePrice = ov?.customPrice && ov.customPrice > 0 ? ov.customPrice : prod.price;
-    const discountPercent = Math.max(0, Math.min(80, Math.round(ov?.discountPercent || 0)));
-    const effectivePrice =
-      discountPercent > 0 ? Math.round(basePrice * (1 - discountPercent / 100)) : basePrice;
+  const customProducts = db.customProducts || [];
 
-    return {
-      ...prod,
+  const combined: EffectiveProduct[] = [];
+
+  for (const prod of customProducts) {
+    const merged = mergeProductRecord(prod, overrides[prod.id], prod);
+    if (!merged) continue;
+    if (!includeUnpublished && !merged.published) continue;
+    if (!includeArchived && merged.archived) continue;
+    combined.push(merged);
+  }
+
+  for (const prod of PRODUCTS) {
+    const merged = mergeProductRecord(prod, overrides[prod.id]);
+    if (!merged) continue;
+    if (!includeUnpublished && !merged.published) continue;
+    if (!includeArchived && merged.archived) continue;
+    combined.push(merged);
+  }
+
+  return combined;
+}
+
+function slugifyTitle(title: string): string {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return base || `creation-${Date.now()}`;
+}
+
+export async function createCatalogProduct(data: {
+  name: string;
+  frenchTitle?: string;
+  collection?: string;
+  shortDescription?: string;
+  description: string;
+  story?: string;
+  category: Product["category"];
+  price: number;
+  originalPrice?: number;
+  discountPercent?: number;
+  sku?: string;
+  stockCount?: number;
+  availabilityStatus?: ProductAvailabilityStatus;
+  published?: boolean;
+  images?: string[];
+  metal?: string;
+  weight?: string;
+  gemstone?: string;
+  caratWeight?: string;
+  clarity?: string;
+  colorGrade?: string;
+  cut?: string;
+  dimensions?: string;
+  certificate?: string;
+  isFeatured?: boolean;
+  isNew?: boolean;
+}): Promise<EffectiveProduct> {
+  const now = new Date().toISOString();
+  const id = `mv-custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const images = (data.images || []).map((u) => u.trim()).filter(Boolean);
+  const safeImages = images.length > 0 ? images : ["/images/products/solitaire-ring-1.jpg"];
+  const basePrice = Math.max(1, Math.round(Number(data.price) || 1000));
+  const discountPercent = Math.max(0, Math.min(90, Math.round(Number(data.discountPercent) || 0)));
+  const availabilityStatus: ProductAvailabilityStatus =
+    data.availabilityStatus ||
+    (data.stockCount !== undefined && data.stockCount <= 0 ? "out_of_stock" : "available");
+  const inStock = availabilityStatus === "available" || availabilityStatus === "unsold";
+
+  let slugCandidate = slugifyTitle(data.name);
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    const existingSlugs = new Set([
+      ...PRODUCTS.map((p) => p.slug),
+      ...(db.customProducts || []).map((p) => p.slug),
+    ]);
+    if (existingSlugs.has(slugCandidate)) {
+      slugCandidate = `${slugCandidate}-${Date.now().toString(36).slice(-4)}`;
+    }
+
+    const custom: CustomProduct = {
+      id,
+      slug: slugCandidate,
+      name: data.name.trim(),
+      frenchTitle: data.frenchTitle?.trim() || "Haute Joaillerie Paris",
+      collection: data.collection?.trim() || "Maison Vendôme Bespoke",
+      category: data.category,
+      price: basePrice,
       basePrice,
-      price: effectivePrice,
       originalPrice:
-        discountPercent > 0
-          ? basePrice
-          : ov?.customPrice && ov.customPrice < prod.price
-          ? prod.price
-          : prod.originalPrice,
+        data.originalPrice && Number(data.originalPrice) > basePrice
+          ? Math.round(Number(data.originalPrice))
+          : undefined,
       discountPercent,
-      inStock: ov?.inStock !== undefined ? ov.inStock : prod.inStock,
-      isNew: ov?.isNew !== undefined ? ov.isNew : prod.isNew,
-      isFeatured: ov?.isFeatured !== undefined ? ov.isFeatured : Boolean(prod.isHauteJoaillerie),
-      stockCount: ov?.stockCount,
+      rating: 5,
+      reviewsCount: 0,
+      shortDescription:
+        data.shortDescription?.trim() ||
+        data.description.trim().slice(0, 140),
+      description: data.description.trim(),
+      story:
+        data.story?.trim() ||
+        "Individually sculpted at our Place Vendôme atelier with certified ethically sourced precious stones.",
+      primaryImage: safeImages[0],
+      secondaryImage: safeImages[1] || safeImages[0],
+      galleryImages: safeImages,
+      metal: data.metal?.trim() || "18K White Gold",
+      weight: data.weight?.trim() || "Custom Atelier Weight",
+      gemstone: data.gemstone?.trim() || "D-Flawless Diamond",
+      caratWeight: data.caratWeight?.trim() || "Bespoke Carat",
+      clarity: data.clarity?.trim() || "VVS1 - IF",
+      colorGrade: data.colorGrade?.trim() || "D Color",
+      cut: data.cut?.trim() || "Signature Atelier Cut",
+      dimensions: data.dimensions?.trim() || "Bespoke Proportions",
+      certificate: data.certificate?.trim() || "GIA / Maison Vendôme Certified",
+      inStock,
+      stockCount:
+        data.stockCount !== undefined && !Number.isNaN(Number(data.stockCount))
+          ? Math.max(0, Math.floor(Number(data.stockCount)))
+          : 5,
+      availabilityStatus,
+      published: data.published !== undefined ? Boolean(data.published) : true,
+      archived: false,
+      isNew: data.isNew !== undefined ? Boolean(data.isNew) : true,
+      isHauteJoaillerie: Boolean(data.isFeatured),
+      isFeatured: Boolean(data.isFeatured),
+      sku:
+        data.sku?.trim() ||
+        `MV-${data.category.slice(0, 3).toUpperCase()}-${id.slice(-4).toUpperCase()}`,
+      isCustom: true,
+      createdAt: now,
+      updatedAt: now,
     };
+
+    db.customProducts!.unshift(custom);
   });
+
+  const created = getEffectiveCatalogProducts({ includeUnpublished: true, includeArchived: true }).find(
+    (p) => p.id === id
+  );
+  return created!;
 }
 
 export async function upsertProductOverride(
@@ -715,11 +1192,217 @@ export async function upsertProductOverride(
       productId,
       updatedAt: now,
     };
+
+    if (next.availabilityStatus === "out_of_stock" || next.availabilityStatus === "sold") {
+      next.inStock = false;
+    } else if (next.availabilityStatus === "available" || next.availabilityStatus === "unsold") {
+      next.inStock = next.stockCount !== undefined ? next.stockCount > 0 : true;
+    } else if (patch.stockCount !== undefined && patch.stockCount <= 0) {
+      next.inStock = false;
+      next.availabilityStatus = "out_of_stock";
+    } else if (patch.inStock === true && next.availabilityStatus === "out_of_stock") {
+      next.availabilityStatus = "available";
+    } else if (patch.inStock === false && next.availabilityStatus === "available") {
+      next.availabilityStatus = "out_of_stock";
+    }
+
     db.productOverrides![productId] = next;
+
+    // Mirror essential metadata back onto customProducts entry when applicable
+    const customTarget = (db.customProducts || []).find((p) => p.id === productId);
+    if (customTarget) {
+      if (patch.name !== undefined) customTarget.name = patch.name;
+      if (patch.frenchTitle !== undefined) customTarget.frenchTitle = patch.frenchTitle;
+      if (patch.collection !== undefined) customTarget.collection = patch.collection;
+      if (patch.shortDescription !== undefined) customTarget.shortDescription = patch.shortDescription;
+      if (patch.description !== undefined) customTarget.description = patch.description;
+      if (patch.story !== undefined) customTarget.story = patch.story;
+      if (patch.category !== undefined) customTarget.category = patch.category;
+      if (patch.sku !== undefined) customTarget.sku = patch.sku;
+      if (patch.customPrice !== undefined) {
+        customTarget.price = patch.customPrice;
+        customTarget.basePrice = patch.customPrice;
+      }
+      if (patch.originalPriceOverride !== undefined) {
+        customTarget.originalPrice = patch.originalPriceOverride || undefined;
+      }
+      if (patch.discountPercent !== undefined) customTarget.discountPercent = patch.discountPercent;
+      if (patch.galleryImages && patch.galleryImages.length > 0) {
+        customTarget.galleryImages = patch.galleryImages;
+        customTarget.primaryImage = patch.galleryImages[0];
+        customTarget.secondaryImage = patch.galleryImages[1] || patch.galleryImages[0];
+      }
+      if (patch.primaryImage !== undefined) customTarget.primaryImage = patch.primaryImage;
+      if (patch.secondaryImage !== undefined) customTarget.secondaryImage = patch.secondaryImage;
+      if (patch.metal !== undefined) customTarget.metal = patch.metal;
+      if (patch.weight !== undefined) customTarget.weight = patch.weight;
+      if (patch.gemstone !== undefined) customTarget.gemstone = patch.gemstone;
+      if (patch.caratWeight !== undefined) customTarget.caratWeight = patch.caratWeight;
+      if (patch.clarity !== undefined) customTarget.clarity = patch.clarity;
+      if (patch.colorGrade !== undefined) customTarget.colorGrade = patch.colorGrade;
+      if (patch.cut !== undefined) customTarget.cut = patch.cut;
+      if (patch.dimensions !== undefined) customTarget.dimensions = patch.dimensions;
+      if (patch.certificate !== undefined) customTarget.certificate = patch.certificate;
+      if (next.inStock !== undefined) customTarget.inStock = next.inStock;
+      if (next.stockCount !== undefined) customTarget.stockCount = next.stockCount;
+      if (next.availabilityStatus !== undefined)
+        customTarget.availabilityStatus = next.availabilityStatus;
+      if (patch.published !== undefined) customTarget.published = patch.published;
+      if (patch.archived !== undefined) customTarget.archived = patch.archived;
+      if (patch.isNew !== undefined) customTarget.isNew = patch.isNew;
+      if (patch.isFeatured !== undefined) {
+        customTarget.isFeatured = patch.isFeatured;
+        customTarget.isHauteJoaillerie = patch.isFeatured;
+      }
+      customTarget.updatedAt = now;
+    }
+
     saved = next;
   });
 
   return saved!;
+}
+
+export async function deleteOrArchiveCatalogProduct(
+  productId: string,
+  mode: "archive" | "restore" | "delete"
+): Promise<{ success: boolean; mode: string }> {
+  let found = false;
+  const now = new Date().toISOString();
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    const isStatic = PRODUCTS.some((p) => p.id === productId);
+    const customIdx = (db.customProducts || []).findIndex((p) => p.id === productId);
+    if (!isStatic && customIdx === -1) return;
+    found = true;
+
+    if (mode === "delete") {
+      if (customIdx !== -1) {
+        db.customProducts!.splice(customIdx, 1);
+        delete db.productOverrides![productId];
+      } else {
+        db.productOverrides![productId] = {
+          ...(db.productOverrides![productId] || { productId, updatedAt: now }),
+          deleted: true,
+          published: false,
+          archived: true,
+          updatedAt: now,
+        };
+      }
+      return;
+    }
+
+    const archived = mode === "archive";
+    const published = mode === "restore";
+    db.productOverrides![productId] = {
+      ...(db.productOverrides![productId] || { productId, updatedAt: now }),
+      archived,
+      published,
+      deleted: false,
+      updatedAt: now,
+    };
+    if (customIdx !== -1) {
+      db.customProducts![customIdx].archived = archived;
+      db.customProducts![customIdx].published = published;
+      db.customProducts![customIdx].updatedAt = now;
+    }
+  });
+
+  return { success: found, mode };
+}
+
+// ==========================================
+// CATEGORIES REPOSITORY
+// ==========================================
+export function getEffectiveCategories(options?: { includeUnpublished?: boolean }): CategoryRecord[] {
+  const includeUnpublished = options?.includeUnpublished ?? false;
+  const db = readDb();
+  ensureSchemaDefaults(db);
+  const products = getEffectiveCatalogProducts({ includeUnpublished: false, includeArchived: false });
+  const counts = new Map<string, number>();
+  for (const prod of products) {
+    counts.set(prod.category, (counts.get(prod.category) || 0) + 1);
+  }
+
+  return (db.categories || [])
+    .filter((cat) => includeUnpublished || cat.published !== false)
+    .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999))
+    .map((cat) => ({
+      ...cat,
+      itemCount: counts.get(cat.slug) ?? cat.itemCount ?? 0,
+    }));
+}
+
+export async function createCategoryRecord(data: {
+  name: string;
+  slug?: string;
+  frenchName?: string;
+  subtitle?: string;
+  description?: string;
+  image?: string;
+  published?: boolean;
+}): Promise<CategoryRecord> {
+  const now = new Date().toISOString();
+  const slug = slugifyTitle(data.slug || data.name);
+  const record: CategoryRecord = {
+    id: `cat-${slug}-${Math.random().toString(36).slice(2, 5)}`,
+    slug,
+    name: data.name.trim(),
+    frenchName: data.frenchName?.trim() || data.name.trim(),
+    subtitle: data.subtitle?.trim() || "Curated Haute Joaillerie Collection",
+    description:
+      data.description?.trim() ||
+      `Explore exquisite artisanal ${data.name.trim()} sculpted by Maison Vendôme master jewellers.`,
+    image: data.image?.trim() || "/images/categories/necklaces.jpg",
+    itemCount: 0,
+    published: data.published !== undefined ? Boolean(data.published) : true,
+    sortOrder: 99,
+    isCustom: true,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    if (db.categories!.some((c) => c.slug === record.slug)) {
+      record.slug = `${record.slug}-${Date.now().toString(36).slice(-3)}`;
+    }
+    record.sortOrder = db.categories!.length;
+    db.categories!.push(record);
+  });
+
+  return record;
+}
+
+export async function updateCategoryRecord(
+  idOrSlug: string,
+  updates: Partial<Omit<CategoryRecord, "id" | "createdAt">>
+): Promise<CategoryRecord | null> {
+  let updated: CategoryRecord | null = null;
+  const now = new Date().toISOString();
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    const target = db.categories!.find((c) => c.id === idOrSlug || c.slug === idOrSlug);
+    if (target) {
+      Object.assign(target, updates, { updatedAt: now });
+      updated = target;
+    }
+  });
+
+  return updated;
+}
+
+export async function deleteCategoryRecord(idOrSlug: string): Promise<boolean> {
+  let deleted = false;
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    const before = db.categories!.length;
+    db.categories = db.categories!.filter((c) => c.id !== idOrSlug && c.slug !== idOrSlug);
+    deleted = db.categories.length < before;
+  });
+  return deleted;
 }
 
 // ==========================================
@@ -739,7 +1422,9 @@ export async function createDiscount(data: {
   minOrderValue?: number;
   maxDiscountCap?: number | null;
   appliesTo?: string;
+  productIds?: string[];
   usageLimit?: number | null;
+  startsAt?: string | null;
   expiresAt?: string | null;
   isActive?: boolean;
 }): Promise<DiscountCoupon> {
@@ -757,9 +1442,13 @@ export async function createDiscount(data: {
         ? Number(data.maxDiscountCap)
         : null,
     appliesTo: data.appliesTo?.trim() || "all",
+    productIds: Array.isArray(data.productIds)
+      ? data.productIds.map((p) => p.trim()).filter(Boolean)
+      : undefined,
     usageLimit:
       data.usageLimit && Number(data.usageLimit) > 0 ? Math.floor(Number(data.usageLimit)) : null,
     usedCount: 0,
+    startsAt: data.startsAt || null,
     expiresAt: data.expiresAt || null,
     isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
     createdAt: now,
@@ -805,6 +1494,13 @@ export async function deleteDiscount(id: string): Promise<boolean> {
   return deleted;
 }
 
+function parseBoundaryTimestamp(dateStr: string, isEndOfDay: boolean): number {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
+    return new Date(`${dateStr.trim()}T${isEndOfDay ? "23:59:59.999" : "00:00:00.000"}Z`).getTime();
+  }
+  return new Date(dateStr).getTime();
+}
+
 export function validateDiscountCode(params: {
   code: string;
   items?: Array<{ productId?: string; slug?: string; category?: string; subtotal: number }>;
@@ -830,8 +1526,19 @@ export function validateDiscountCode(params: {
     return { valid: false, message: "This privilege code is currently paused.", discountAmount: 0 };
   }
 
+  if (coupon.startsAt) {
+    const startTime = parseBoundaryTimestamp(coupon.startsAt, false);
+    if (!Number.isNaN(startTime) && Date.now() < startTime) {
+      return {
+        valid: false,
+        message: `This privilege code activates on ${coupon.startsAt.slice(0, 10)}.`,
+        discountAmount: 0,
+      };
+    }
+  }
+
   if (coupon.expiresAt) {
-    const expTime = new Date(coupon.expiresAt).getTime();
+    const expTime = parseBoundaryTimestamp(coupon.expiresAt, true);
     if (!Number.isNaN(expTime) && Date.now() > expTime) {
       return { valid: false, message: "This privilege code has expired.", discountAmount: 0 };
     }
@@ -845,12 +1552,33 @@ export function validateDiscountCode(params: {
     };
   }
 
+  const allCatalog = getEffectiveCatalogProducts({ includeUnpublished: true, includeArchived: true });
   let eligibleSubtotal = Math.max(0, params.subtotal);
-  if (coupon.appliesTo !== "all" && params.items && params.items.length > 0) {
+  const specificProducts = (coupon.productIds || []).filter(Boolean);
+
+  if (specificProducts.length > 0 && params.items && params.items.length > 0) {
+    const allowedSet = new Set(specificProducts);
+    eligibleSubtotal = params.items.reduce((sum, item) => {
+      const matched = allCatalog.find((p) => p.id === item.productId || p.slug === item.slug);
+      const isEligible =
+        (item.productId && allowedSet.has(item.productId)) ||
+        (item.slug && allowedSet.has(item.slug)) ||
+        (matched && (allowedSet.has(matched.id) || allowedSet.has(matched.slug)));
+      return isEligible ? sum + Math.max(0, item.subtotal) : sum;
+    }, 0);
+
+    if (eligibleSubtotal <= 0) {
+      return {
+        valid: false,
+        message: `Code ${coupon.code} applies only to selected eligible creations in your collection.`,
+        discountAmount: 0,
+      };
+    }
+  } else if (coupon.appliesTo !== "all" && params.items && params.items.length > 0) {
     eligibleSubtotal = params.items.reduce((sum, item) => {
       const cat =
         item.category ||
-        PRODUCTS.find((p) => p.id === item.productId || p.slug === item.slug)?.category;
+        allCatalog.find((p) => p.id === item.productId || p.slug === item.slug)?.category;
       return cat === coupon.appliesTo || item.productId === coupon.appliesTo
         ? sum + Math.max(0, item.subtotal)
         : sum;
@@ -920,7 +1648,7 @@ export async function getAllAddresses(): Promise<CustomerAddress[]> {
 
 export async function updateCustomerAdminFields(
   customerId: string,
-  updates: Partial<Pick<Customer, "status" | "role" | "lastLoginAt">>
+  updates: Partial<Pick<Customer, "status" | "role" | "lastLoginAt" | "marketingOptIn" | "notes">>
 ): Promise<Customer | null> {
   let updated: Customer | null = null;
   await writeDb((db) => {
@@ -931,6 +1659,333 @@ export async function updateCustomerAdminFields(
     }
   });
   return updated;
+}
+
+export interface SpreadsheetImportReport {
+  totalRows: number;
+  created: number;
+  updated: number;
+  skippedDuplicates: number;
+  failed: Array<{ row: number; identifier: string; reason: string }>;
+}
+
+export async function importCustomersFromRows(
+  rows: Array<Record<string, string>>,
+  updateExisting: boolean = false
+): Promise<SpreadsheetImportReport> {
+  const report: SpreadsheetImportReport = {
+    totalRows: rows.length,
+    created: 0,
+    updated: 0,
+    skippedDuplicates: 0,
+    failed: [],
+  };
+  const now = new Date().toISOString();
+  const seenEmails = new Set<string>();
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+
+    rows.forEach((raw, idx) => {
+      const rowNum = idx + 2;
+      const getField = (...keys: string[]) => {
+        for (const k of keys) {
+          const matchedKey = Object.keys(raw).find(
+            (rk) => rk.toLowerCase().replace(/[^a-z0-9]/g, "") === k.toLowerCase().replace(/[^a-z0-9]/g, "")
+          );
+          if (matchedKey && raw[matchedKey]?.trim()) return raw[matchedKey].trim();
+        }
+        return "";
+      };
+
+      const fullName = getField("fullName", "name", "customerName");
+      const email = getField("email", "emailAddress").toLowerCase();
+      const mobile = getField("mobile", "phone", "mobileNumber").replace(/\D/g, "").slice(-10);
+      const optInRaw = getField("marketingOptIn", "optIn").toLowerCase();
+      const marketingOptIn = optInRaw === "false" || optInRaw === "no" || optInRaw === "0" ? false : true;
+      const statusRaw = getField("status").toLowerCase();
+      const status: "active" | "suspended" = statusRaw === "suspended" ? "suspended" : "active";
+
+      if (!fullName || fullName.length < 2) {
+        report.failed.push({ row: rowNum, identifier: email || mobile || `Row ${rowNum}`, reason: "Missing valid full name" });
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        report.failed.push({ row: rowNum, identifier: fullName, reason: "Invalid or missing email address" });
+        return;
+      }
+      if (!/^[6-9]\d{9}$/.test(mobile)) {
+        report.failed.push({ row: rowNum, identifier: email, reason: "Mobile must be a valid 10-digit Indian mobile number" });
+        return;
+      }
+      if (seenEmails.has(email)) {
+        report.skippedDuplicates += 1;
+        return;
+      }
+      seenEmails.add(email);
+
+      const existing = db.customers.find((c) => c.email.toLowerCase() === email);
+      if (existing) {
+        if (updateExisting) {
+          existing.fullName = fullName;
+          existing.mobile = mobile;
+          existing.marketingOptIn = marketingOptIn;
+          if (existing.role !== "admin") existing.status = status;
+          existing.updatedAt = now;
+          report.updated += 1;
+        } else {
+          report.skippedDuplicates += 1;
+        }
+        return;
+      }
+
+      const { hash, salt } = hashPassword(crypto.randomBytes(12).toString("hex"));
+      const custId = `cust_imp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      db.customers.push({
+        id: custId,
+        fullName,
+        email,
+        mobile,
+        passwordHash: hash,
+        passwordSalt: salt,
+        role: "customer",
+        status,
+        marketingOptIn,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      const fullAddress = getField("address", "fullAddress");
+      const district = getField("district", "city");
+      const state = getField("state");
+      const pinCode = getField("pinCode", "pincode", "zip").replace(/\D/g, "");
+      if (fullAddress && district && state && /^\d{6}$/.test(pinCode)) {
+        db.addresses.push({
+          id: `addr_imp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+          customerId: custId,
+          fullName,
+          mobile,
+          fullAddress,
+          district,
+          state,
+          pinCode,
+          isDefault: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+
+      report.created += 1;
+    });
+  });
+
+  return report;
+}
+
+export async function importCatalogProductsFromRows(
+  rows: Array<Record<string, string>>
+): Promise<SpreadsheetImportReport> {
+  const report: SpreadsheetImportReport = {
+    totalRows: rows.length,
+    created: 0,
+    updated: 0,
+    skippedDuplicates: 0,
+    failed: [],
+  };
+  const now = new Date().toISOString();
+  const validCategories = new Set(getEffectiveCategories({ includeUnpublished: true }).map((c) => c.slug));
+  const existingCatalog = getEffectiveCatalogProducts({ includeUnpublished: true, includeArchived: true });
+  const seenSkus = new Set<string>();
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+
+    rows.forEach((raw, idx) => {
+      const rowNum = idx + 2;
+      const getField = (...keys: string[]) => {
+        for (const k of keys) {
+          const matchedKey = Object.keys(raw).find(
+            (rk) => rk.toLowerCase().replace(/[^a-z0-9]/g, "") === k.toLowerCase().replace(/[^a-z0-9]/g, "")
+          );
+          if (matchedKey && raw[matchedKey]?.trim()) return raw[matchedKey].trim();
+        }
+        return "";
+      };
+
+      const name = getField("name", "productName", "title");
+      const sku = getField("sku").toUpperCase();
+      const categoryRaw = getField("category", "categorySlug").toLowerCase();
+      const priceNum = Number(getField("price", "priceUsd", "sellingPrice").replace(/[^0-9.-]/g, ""));
+      const originalPriceNum = Number(getField("originalPrice", "originalPriceUsd", "mrp").replace(/[^0-9.-]/g, ""));
+      const discountNum = Number(getField("discountPercent", "discount").replace(/[^0-9.]/g, "")) || 0;
+      const stockNumRaw = getField("stockCount", "stock", "quantity");
+      const stockNum = stockNumRaw !== "" ? Math.max(0, Math.floor(Number(stockNumRaw))) : 5;
+      const description = getField("description") || `${name} sculpted by Maison Vendôme Paris.`;
+      const metal = getField("metal") || "18K Gold / Platinum 950";
+      const gemstone = getField("gemstone") || "Natural Gemstone";
+      const publishedRaw = getField("published", "status").toLowerCase();
+      const published = publishedRaw === "false" || publishedRaw === "draft" || publishedRaw === "unpublished" ? false : true;
+      const imageUrl = getField("image", "imageUrl") || "/images/products/solitaire-ring.jpg";
+
+      if (!name || name.length < 2) {
+        report.failed.push({ row: rowNum, identifier: sku || `Row ${rowNum}`, reason: "Missing product name" });
+        return;
+      }
+      if (!Number.isFinite(priceNum) || priceNum <= 0) {
+        report.failed.push({ row: rowNum, identifier: name, reason: "Price must be greater than 0" });
+        return;
+      }
+      const category = (validCategories.has(categoryRaw) ? categoryRaw : "necklaces") as Product["category"];
+      if (sku && seenSkus.has(sku)) {
+        report.skippedDuplicates += 1;
+        return;
+      }
+      if (sku) seenSkus.add(sku);
+
+      const matchByIdOrSku = existingCatalog.find(
+        (p) => (sku && p.sku.toUpperCase() === sku) || p.name.toLowerCase() === name.toLowerCase()
+      );
+
+      if (matchByIdOrSku) {
+        const availabilityStatus: ProductAvailabilityStatus = stockNum > 0 ? "available" : "out_of_stock";
+        db.productOverrides![matchByIdOrSku.id] = {
+          ...(db.productOverrides![matchByIdOrSku.id] || { productId: matchByIdOrSku.id, updatedAt: now }),
+          name,
+          category,
+          customPrice: Math.round(priceNum),
+          originalPriceOverride: originalPriceNum > priceNum ? Math.round(originalPriceNum) : undefined,
+          discountPercent: Math.max(0, Math.min(90, Math.round(discountNum))),
+          stockCount: stockNum,
+          inStock: stockNum > 0,
+          availabilityStatus,
+          published,
+          updatedAt: now,
+        };
+        report.updated += 1;
+        return;
+      }
+
+      const id = `mv-imp-${Date.now().toString(36)}-${idx}-${Math.random().toString(36).slice(2, 5)}`;
+      const baseSlug = slugifyTitle(name);
+      const custom: CustomProduct = {
+        id,
+        slug: `${baseSlug}-${id.slice(-4)}`,
+        name,
+        frenchTitle: "Haute Joaillerie Paris",
+        collection: "Maison Vendôme Bespoke",
+        category,
+        price: Math.round(priceNum),
+        basePrice: Math.round(priceNum),
+        originalPrice: originalPriceNum > priceNum ? Math.round(originalPriceNum) : undefined,
+        discountPercent: Math.max(0, Math.min(90, Math.round(discountNum))),
+        rating: 5,
+        reviewsCount: 0,
+        shortDescription: description.slice(0, 140),
+        description,
+        story:
+          "Individually sculpted at our Place Vendôme atelier with certified ethically sourced precious stones.",
+        primaryImage: imageUrl,
+        secondaryImage: imageUrl,
+        galleryImages: [imageUrl],
+        metal,
+        weight: "Custom Atelier Weight",
+        gemstone,
+        caratWeight: "Bespoke Carat",
+        clarity: "VVS1 - IF",
+        colorGrade: "D Color",
+        cut: "Signature Atelier Cut",
+        dimensions: "Bespoke Proportions",
+        certificate: "GIA / Maison Vendôme Certified",
+        inStock: stockNum > 0,
+        stockCount: stockNum,
+        availabilityStatus: stockNum > 0 ? "available" : "out_of_stock",
+        published,
+        archived: false,
+        sku: sku || `MV-${category.slice(0, 3).toUpperCase()}-${id.slice(-4).toUpperCase()}`,
+        isCustom: true,
+        isNew: true,
+        createdAt: now,
+        updatedAt: now,
+      };
+      db.customProducts!.unshift(custom);
+      report.created += 1;
+    });
+  });
+
+  return report;
+}
+
+// ==========================================
+// COMMUNICATION, AUDIT LOG & STORE SETTINGS
+// ==========================================
+export function getCommunicationLogs(): CommunicationLog[] {
+  const db = readDb();
+  ensureSchemaDefaults(db);
+  return db.communicationLogs || [];
+}
+
+export async function createCommunicationLog(entry: Omit<CommunicationLog, "id" | "createdAt">): Promise<CommunicationLog> {
+  const created: CommunicationLog = {
+    ...entry,
+    id: `comm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    createdAt: new Date().toISOString(),
+  };
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    db.communicationLogs!.unshift(created);
+    if (db.communicationLogs!.length > 200) {
+      db.communicationLogs = db.communicationLogs!.slice(0, 200);
+    }
+  });
+
+  return created;
+}
+
+export function getAuditLogs(): AuditLogEntry[] {
+  const db = readDb();
+  ensureSchemaDefaults(db);
+  return db.auditLogs || [];
+}
+
+export async function recordAuditLog(entry: Omit<AuditLogEntry, "id" | "createdAt">): Promise<AuditLogEntry> {
+  const created: AuditLogEntry = {
+    ...entry,
+    id: `audit_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    createdAt: new Date().toISOString(),
+  };
+
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    db.auditLogs!.unshift(created);
+    if (db.auditLogs!.length > 400) {
+      db.auditLogs = db.auditLogs!.slice(0, 400);
+    }
+  });
+
+  return created;
+}
+
+export function getStoreSettings(): StoreSettings {
+  const db = readDb();
+  ensureSchemaDefaults(db);
+  return db.settings!;
+}
+
+export async function updateStoreSettings(
+  patch: Partial<Omit<StoreSettings, "updatedAt">>
+): Promise<StoreSettings> {
+  let saved: StoreSettings | null = null;
+  await writeDb((db) => {
+    ensureSchemaDefaults(db);
+    db.settings = {
+      ...db.settings!,
+      ...patch,
+      updatedAt: new Date().toISOString(),
+    };
+    saved = db.settings;
+  });
+  return saved!;
 }
 
 // ==========================================

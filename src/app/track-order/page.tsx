@@ -339,8 +339,23 @@ function TrackOrderContent() {
                   </div>
                 </div>
               ))}
-              <div className="pt-2 text-xs font-semibold text-white">
-                Total (COD): {formatPrice(order.total)}
+              <div className="pt-2 space-y-1 text-xs border-t border-white/10">
+                <div className="text-white/60">Subtotal: {formatPrice(order.subtotal)}</div>
+                {order.discount && order.discount > 0 ? (
+                  <div className="text-emerald-300">
+                    Privilege Discount {order.promoCode ? `(${order.promoCode})` : ""}: -{formatPrice(order.discount)}
+                  </div>
+                ) : null}
+                <div className="font-semibold text-white">
+                  Total (COD): {formatPrice(order.total)}
+                </div>
+                {(order.courierPartner || order.trackingNumber) && (
+                  <div className="pt-1.5 text-[11px] text-[#BFC3C8] font-mono">
+                    {order.courierPartner ? `Courier: ${order.courierPartner}` : ""}
+                    {order.courierPartner && order.trackingNumber ? " • " : ""}
+                    {order.trackingNumber ? `Tracking ID: ${order.trackingNumber}` : ""}
+                  </div>
+                )}
               </div>
             </div>
 

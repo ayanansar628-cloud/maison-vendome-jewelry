@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PRODUCTS } from "@/data/products";
+import { useCart } from "@/context/CartContext";
 import { ProductCard } from "@/components/product/ProductCard";
 
 if (typeof window !== "undefined") {
@@ -16,12 +16,13 @@ type FilterTab = "all" | "haute" | "bestsellers" | "new" | "bridal";
 
 export function CuratedProductGrid() {
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
+  const { liveProducts } = useCart();
 
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const filteredProducts = PRODUCTS.filter((p) => {
+  const filteredProducts = liveProducts.filter((p) => {
     if (activeTab === "haute") return p.isHauteJoaillerie;
     if (activeTab === "bestsellers") return p.isBestseller;
     if (activeTab === "new") return p.isNew;

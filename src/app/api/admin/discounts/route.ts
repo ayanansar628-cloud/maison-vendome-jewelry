@@ -5,6 +5,7 @@ import {
   createDiscount,
   updateDiscount,
   deleteDiscount,
+  recordAuditLog,
   DiscountType,
 } from "@/lib/db";
 
@@ -84,13 +85,25 @@ export async function POST(request: Request) {
           ? Math.round(Number(body.maxDiscountCap))
           : null,
       appliesTo: typeof body.appliesTo === "string" && body.appliesTo.trim() ? body.appliesTo.trim() : "all",
+      productIds: Array.isArray(body.productIds)
+        ? body.productIds.map((p: unknown) => String(p).trim()).filter(Boolean)
+        : undefined,
       usageLimit:
         body.usageLimit && Number(body.usageLimit) > 0
           ? Math.floor(Number(body.usageLimit))
           : null,
+      startsAt: body.startsAt ? String(body.startsAt) : null,
       expiresAt: body.expiresAt ? String(body.expiresAt) : null,
       isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
     });
+
+    await recordAuditLog({
+      action: "DISCOUNT_CREATED",
+      entityType: "discount",
+      entityId: created.id,
+      summary: `Created coupon ${created.code} (${created.type === "percentage" ? `${created.value}%` : `$${created.value}`})`,
+      actor: admin.fullName || admin.email,
+    }).catch(console.error);
 
     return NextResponse.json({ success: true, discount: created }, { status: 201 });
   } catch (error) {
@@ -190,6 +203,16 @@ export async function PATCH(request: Request) {
           : null;
     }
 
+    if (body.productIds !== undefined) {
+      patch.productIds = Array.isArray(body.productIds)
+        ? body.productIds.map((p: unknown) => String(p).trim()).filter(Boolean)
+        : [];
+    }
+
+    if (body.startsAt !== undefined) {
+      patch.startsAt = body.startsAt ? String(body.startsAt) : null;
+    }
+
     if (body.expiresAt !== undefined) {
       patch.expiresAt = body.expiresAt ? String(body.expiresAt) : null;
     }
@@ -199,6 +222,15 @@ export async function PATCH(request: Request) {
     }
 
     const updated = await updateDiscount(id, patch);
+
+    await recordAuditLog({
+      action: "DISCOUNT_UPDATED",
+      entityType: "discount",
+      entityId: id,
+      summary: `Updated coupon ${updated?.code || target.code}`,
+      actor: admin.fullName || admin.email,
+    }).catch(console.error);
+
     return NextResponse.json({ success: true, discount: updated });
   } catch (error) {
     console.error("Admin Discounts PATCH Error:", error);
@@ -232,6 +264,14 @@ export async function DELETE(request: Request) {
     if (!deleted) {
       return NextResponse.json({ error: "Privilege code not found." }, { status: 404 });
     }
+
+    await recordAuditLog({
+      action: "DISCOUNT_DELETED",
+      entityType: "discount",
+      entityId: id,
+      summary: `Deleted coupon (${id})`,
+      actor: admin.fullName || admin.email,
+    }).catch(console.error);
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -62,6 +62,7 @@ export default function AccountPage() {
   // Profile Edit State
   const [editName, setEditName] = useState("");
   const [editMobile, setEditMobile] = useState("");
+  const [editMarketingOptIn, setEditMarketingOptIn] = useState(true);
   const [editAddress, setEditAddress] = useState("");
   const [editDistrict, setEditDistrict] = useState("");
   const [editState, setEditState] = useState("");
@@ -89,6 +90,7 @@ export default function AccountPage() {
 
         setEditName(data.customer.fullName || "");
         setEditMobile(data.customer.mobile || "");
+        setEditMarketingOptIn(data.customer.marketingOptIn !== false);
 
         const defAddr = (data.addresses || [])[0];
         if (defAddr) {
@@ -133,6 +135,7 @@ export default function AccountPage() {
         body: JSON.stringify({
           fullName: editName,
           mobile: editMobile,
+          marketingOptIn: editMarketingOptIn,
           fullAddress: editAddress,
           district: editDistrict,
           state: editState,
@@ -860,6 +863,18 @@ export default function AccountPage() {
                 />
               </div>
 
+              <label className="flex items-start gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editMarketingOptIn}
+                  onChange={(e) => setEditMarketingOptIn(e.target.checked)}
+                  className="mt-0.5 rounded border-white/20"
+                />
+                <span className="text-xs text-white/75 leading-relaxed">
+                  Receive private invitations, privilege codes, and new collection releases via Email &amp; WhatsApp.
+                </span>
+              </label>
+
               {profileMessage && (
                 <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white">
                   {profileMessage}
@@ -1009,6 +1024,18 @@ export default function AccountPage() {
                 <p className="font-semibold text-white">Cash on Delivery (COD)</p>
                 <p className="text-white/70">Payment Status: {viewingOrder.paymentStatus}</p>
                 <p className="text-white/70">Order Status: {viewingOrder.orderStatus}</p>
+                <p className="text-white/60 pt-1">Subtotal: {formatPrice(viewingOrder.subtotal)}</p>
+                {viewingOrder.discount && viewingOrder.discount > 0 ? (
+                  <p className="text-emerald-300">
+                    Discount {viewingOrder.promoCode ? `(${viewingOrder.promoCode})` : ""}: -{formatPrice(viewingOrder.discount)}
+                  </p>
+                ) : null}
+                {(viewingOrder.courierPartner || viewingOrder.trackingNumber) && (
+                  <p className="text-[#BFC3C8] font-mono text-[11px] pt-1">
+                    {viewingOrder.courierPartner || "Courier"}
+                    {viewingOrder.trackingNumber ? ` · #${viewingOrder.trackingNumber}` : ""}
+                  </p>
+                )}
                 <p className="font-mono font-bold text-white text-sm pt-2">
                   Total: {formatPrice(viewingOrder.total)}
                 </p>

@@ -4,6 +4,7 @@ import {
   validateDiscountCode,
   incrementDiscountUsage,
   upsertProductOverride,
+  getStoreSettings,
   findCustomerByEmail,
   createCustomer,
   verifyPassword,
@@ -44,6 +45,14 @@ export async function POST(request: Request) {
       );
     }
 
+    const settings = getStoreSettings();
+    if (!settings.codEnabled) {
+      return NextResponse.json(
+        { error: "Cash on Delivery checkout is currently disabled in store settings." },
+        { status: 400 }
+      );
+    }
+
     // 2. SERVER-SIDE PRICE CALCULATION & INTEGRITY CHECK
     // Never trust client prices! Fetch canonical records from PRODUCTS data.
     const validatedItems: OrderItem[] = [];
@@ -64,11 +73,12 @@ export async function POST(request: Request) {
         );
       }
 
-      if (!canonicalProduct.inStock) {
-        return NextResponse.json(
-          { error: `"${canonicalProduct.name}" is currently out of stock in the vault.` },
-          { status: 400 }
-        );
+      if (!canonicalProduct.inStock || canonicalProduct.availabilityStatus === "sold") {
+        const msg =
+          canonicalProduct.availabilityStatus === "sold"
+            ? `"${canonicalProduct.name}" is marked as Sold in the vault.`
+            : `"${canonicalProduct.name}" is currently out of stock in the vault.`;
+        return NextResponse.json({ error: msg }, { status: 400 });
       }
 
       const qty = Math.max(1, Math.min(20, Math.floor(Number(item.quantity) || 1)));

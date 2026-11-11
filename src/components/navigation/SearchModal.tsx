@@ -4,9 +4,9 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, X, ArrowUpRight } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
 import { Product } from "@/types";
 import { useCurrency } from "@/context/CurrencyContext";
+import { useCart } from "@/context/CartContext";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -28,6 +28,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [results, setResults] = useState<Product[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const { formatPrice } = useCurrency();
+  const { liveProducts } = useCart();
 
   useEffect(() => {
     if (isOpen) {
@@ -60,7 +61,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       return;
     }
 
-    const matches = PRODUCTS.filter((p) => {
+    const matches = liveProducts.filter((p) => {
       return (
         p.name.toLowerCase().includes(trimmed) ||
         p.frenchTitle.toLowerCase().includes(trimmed) ||
@@ -73,7 +74,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     });
 
     setResults(matches);
-  }, [query]);
+  }, [query, liveProducts]);
 
   if (!isOpen) return null;
 

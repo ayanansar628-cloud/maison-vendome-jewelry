@@ -1,7 +1,10 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { PRODUCTS } from "@/data/products";
-import { ProductDetailClient } from "./ProductDetailClient";
+import { connection } from "next/server";
 import type { Metadata } from "next";
+import { PRODUCTS } from "@/data/products";
+import { getEffectiveCatalogProducts } from "@/lib/db";
+import { ProductDetailClient } from "./ProductDetailClient";
 
 export function generateStaticParams() {
   return PRODUCTS.map((product) => ({
@@ -14,8 +17,10 @@ interface ProductPageProps {
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const catalog = getEffectiveCatalogProducts({ includeUnpublished: false, includeArchived: false });
+  const product = catalog.find((p) => p.slug === slug);
   if (!product) return { title: "Creation Not Found | Maison Vendôme" };
 
   return {
@@ -29,13 +34,23 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
-export default async function ProductPage({ params }: ProductPageProps) {
+async function DynamicProductContent({ params }: ProductPageProps) {
+  await connection();
   const { slug } = await params;
-  const product = PRODUCTS.find((p) => p.slug === slug);
+  const catalog = getEffectiveCatalogProducts({ includeUnpublished: false, includeArchived: false });
+  const product = catalog.find((p) => p.slug === slug);
 
   if (!product) {
     notFound();
   }
 
   return <ProductDetailClient key={product.id} product={product} />;
+}
+
+export default function ProductPage({ params }: ProductPageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#000000]" />}>
+      <DynamicProductContent params={params} />
+    </Suspense>
+  );
 }

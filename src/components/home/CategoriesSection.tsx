@@ -6,10 +6,9 @@ import Link from "next/link";
 import { ArrowUpRight, ArrowRight, ChevronRight, Eye } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { CATEGORIES } from "@/data/categories";
-import { PRODUCTS } from "@/data/products";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useQuickView } from "@/context/QuickViewContext";
+import { useCart } from "@/context/CartContext";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -18,6 +17,7 @@ if (typeof window !== "undefined") {
 export function CategoriesSection() {
   const { formatPrice } = useCurrency();
   const { openQuickView } = useQuickView();
+  const { liveCategories, liveProducts } = useCart();
 
   const [activeCategorySlug, setActiveCategorySlug] = useState<string>("rings");
 
@@ -28,10 +28,10 @@ export function CategoriesSection() {
   const gridContainerRef = useRef<HTMLDivElement>(null);
 
   const activeCategory =
-    CATEGORIES.find((c) => c.slug === activeCategorySlug) || CATEGORIES[2];
+    liveCategories.find((c) => c.slug === activeCategorySlug) || liveCategories[2] || liveCategories[0];
 
   // Filter matching products for active category preview
-  const matchingProducts = PRODUCTS.filter((p) => {
+  const matchingProducts = liveProducts.filter((p) => {
     if (activeCategorySlug === "diamonds") {
       return (
         p.gemstone?.toLowerCase().includes("diamond") ||
@@ -165,7 +165,7 @@ export function CategoriesSection() {
 
         {/* 1. INTERACTIVE CATEGORY SELECTOR TABS */}
         <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 md:pb-4 md:mb-8 scrollbar-none border-b border-white/10">
-          {CATEGORIES.slice(0, 8).map((cat) => {
+          {liveCategories.slice(0, 10).map((cat) => {
             const isActive = activeCategorySlug === cat.slug;
             return (
               <button
@@ -322,14 +322,14 @@ export function CategoriesSection() {
               The Comprehensive Salon Directory
             </span>
             <span className="text-[11px] sm:text-xs font-mono text-white/40">
-              {CATEGORIES.length} Disciplines
+              {liveCategories.length} Disciplines
             </span>
           </div>
 
           <div ref={gridContainerRef} className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 md:gap-6">
-            {CATEGORIES.map((category, index) => {
+            {liveCategories.map((category, index) => {
               const isFeatured = index === 0 || index === 5;
-              const isMobileLastFull = index === CATEGORIES.length - 1 && !isFeatured;
+              const isMobileLastFull = index === liveCategories.length - 1 && !isFeatured;
 
               return (
                 <Link

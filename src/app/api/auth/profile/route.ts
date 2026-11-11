@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedCustomer } from "@/lib/auth";
-import { updateCustomerProfile, saveOrUpdateAddress } from "@/lib/db";
+import { updateCustomerProfile, updateCustomerAdminFields, saveOrUpdateAddress } from "@/lib/db";
 
 export async function PUT(request: Request) {
   try {
@@ -10,7 +10,11 @@ export async function PUT(request: Request) {
     }
 
     const body = await request.json();
-    const { fullName, mobile, fullAddress, district, state, pinCode } = body;
+    const { fullName, mobile, fullAddress, district, state, pinCode, marketingOptIn } = body;
+
+    if (marketingOptIn !== undefined) {
+      await updateCustomerAdminFields(customer.id, { marketingOptIn: Boolean(marketingOptIn) });
+    }
 
     // Update customer personal info
     if (fullName || mobile) {

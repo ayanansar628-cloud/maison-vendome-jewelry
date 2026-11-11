@@ -56,9 +56,19 @@ const MOTION_STAGES = [
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
-  const { addToCart } = useCart();
+  const { addToCart, resolveLiveProduct, getProductPromos, liveProducts } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
+
+  const liveProduct = resolveLiveProduct(product);
+  const eligiblePromos = getProductPromos(liveProduct);
+  const isAvailable =
+    liveProduct.inStock !== false && liveProduct.availabilityStatus !== "sold";
+  const effectivePrice = liveProduct.price;
+  const effectiveOriginalPrice =
+    liveProduct.originalPrice && liveProduct.originalPrice > liveProduct.price
+      ? liveProduct.originalPrice
+      : undefined;
 
   // Mode Selection: "visuals" | "3d" | "motion"
   const [activeMode, setActiveMode] = useState<ViewMode>("visuals");
@@ -191,18 +201,20 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   };
 
   const handleAddToCart = () => {
-    addToCart(product, quantity, selectedSize, product.metal);
+    if (!isAvailable) return;
+    addToCart(liveProduct, quantity, selectedSize, liveProduct.metal as never);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1500);
   };
 
   const handleBuyNow = () => {
-    addToCart(product, quantity, selectedSize, product.metal);
+    if (!isAvailable) return;
+    addToCart(liveProduct, quantity, selectedSize, liveProduct.metal as never);
     router.push("/checkout");
   };
 
-  const relatedProducts = PRODUCTS.filter(
-    (p) => p.id !== product.id && (p.category === product.category || p.gemstone === product.gemstone)
+  const relatedProducts = (liveProducts.length > 0 ? liveProducts : PRODUCTS).filter(
+    (p) => p.id !== liveProduct.id && (p.category === liveProduct.category || p.gemstone === liveProduct.gemstone)
   ).slice(0, 4);
 
   return (
@@ -469,18 +481,55 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
 
             {/* Price Display */}
-            <div className="flex items-baseline gap-4 py-3 border-y border-white/10">
-              <span className="text-2xl sm:text-3xl font-sans font-medium text-[#E8E8E8]">
-                {formatPrice(product.price)}
-              </span>
-              {product.originalPrice && (
-                <span className="text-sm sm:text-base font-sans line-through text-white/40">
-                  {formatPrice(product.originalPrice)}
+            <div className="space-y-2.5 py-3 border-y border-white/10">
+              <div className="flex items-baseline gap-4 flex-wrap">
+                <span className="text-2xl sm:text-3xl font-sans font-medium text-[#E8E8E8]">
+                  {formatPrice(effectivePrice)}
                 </span>
-              )}
-              <span className="text-[10px] sm:text-[11px] text-white/50 uppercase ml-auto">
-                Duties & Insured Courier Included
-              </span>
+                {effectiveOriginalPrice && (
+                  <span className="text-sm sm:text-base font-sans line-through text-white/40">
+                    {formatPrice(effectiveOriginalPrice)}
+                  </span>
+                )}
+                {liveProduct.discountPercent && liveProduct.discountPercent > 0 ? (
+                  <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-mono font-bold">
+                    {liveProduct.discountPercent}% OFF
+                  </span>
+                ) : null}
+                {!isAvailable && (
+                  <span className="px-2.5 py-0.5 rounded bg-red-600/20 border border-red-400/40 text-red-300 text-xs font-semibold uppercase tracking-wider">
+                    {liveProduct.availabilityStatus === "sold" ? "Sold" : "Out of Stock"}
+                  </span>
+                )}
+                <span className="text-[10px] sm:text-[11px] text-white/50 uppercase ml-auto">
+                  Duties & Insured Courier Included
+                </span>
+              </div>
+
+              {((liveProduct.discountPercent && liveProduct.discountPercent > 0) ||
+                eligiblePromos.length > 0) &&
+                isAvailable && (
+                  <div className="p-3 rounded-xl bg-amber-300/10 border border-amber-300/25 text-xs">
+                    <span className="text-amber-300 font-semibold uppercase tracking-widest text-[10px] block mb-0.5">
+                      Special Discount Available
+                    </span>
+                    {eligiblePromos.length > 0 ? (
+                      <p className="text-white/85">
+                        Apply privilege code{" "}
+                        <strong className="font-mono text-white">{eligiblePromos[0].code}</strong>{" "}
+                        at checkout ({eligiblePromos[0].type === "percentage" ? `${eligiblePromos[0].value}% off` : `${formatPrice(eligiblePromos[0].value)} off`}
+                        {eligiblePromos[0].minOrderValue > 0
+                          ? ` on min order ${formatPrice(eligiblePromos[0].minOrderValue)}`
+                          : ""}
+                        ).
+                      </p>
+                    ) : (
+                      <p className="text-white/85">
+                        Exclusive {liveProduct.discountPercent}% vault price privilege is active on this piece.
+                      </p>
+                    )}
+                  </div>
+                )}
             </div>
 
             {/* Desktop Description */}
@@ -554,10 +603,18 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 {/* Add to Bag (Acquire) */}
                 <button
                   onClick={handleAddToCart}
-                  disabled={isAdded}
-                  className="flex-1 py-3.5 px-4 sm:px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_25px_rgba(191,195,200,0.35)] cursor-pointer"
+                  disabled={isAdded || !isAvailable}
+                  className={`flex-1 py-3.5 px-4 sm:px-6 rounded-full font-semibold text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 ${
+                    !isAvailable
+                      ? "bg-white/10 text-red-300 border border-red-400/30 cursor-not-allowed"
+                      : "bg-[#BFC3C8] hover:bg-white text-black shadow-[0_4px_25px_rgba(191,195,200,0.35)] cursor-pointer"
+                  }`}
                 >
-                  {isAdded ? (
+                  {!isAvailable ? (
+                    <span>
+                      {liveProduct.availabilityStatus === "sold" ? "Creation Sold" : "Out of Stock"}
+                    </span>
+                  ) : isAdded ? (
                     <>
                       <Check className="w-4 h-4 text-emerald-800" />
                       <span>Secured in Bag</span>
@@ -572,17 +629,17 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
                 {/* Wishlist */}
                 <button
-                  onClick={() => toggleWishlist(product)}
+                  onClick={() => toggleWishlist(liveProduct)}
                   aria-label="Wishlist"
                   className={`p-3.5 rounded-full border transition-all cursor-pointer ${
-                    isInWishlist(product.id)
+                    isInWishlist(liveProduct.id)
                       ? "border-rose-400 bg-rose-500/20 text-rose-400"
                       : "border-white/20 hover:border-white/40 text-white"
                   }`}
                 >
                   <Heart
                     className={`w-4 h-4 ${
-                      isInWishlist(product.id) ? "fill-rose-400" : ""
+                      isInWishlist(liveProduct.id) ? "fill-rose-400" : ""
                     }`}
                   />
                 </button>
@@ -591,9 +648,14 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               {/* Direct Buy Now */}
               <button
                 onClick={handleBuyNow}
-                className="w-full py-3 px-6 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium text-xs uppercase tracking-[0.2em] transition-colors cursor-pointer"
+                disabled={!isAvailable}
+                className={`w-full py-3 px-6 rounded-full border font-medium text-xs uppercase tracking-[0.2em] transition-colors ${
+                  isAvailable
+                    ? "bg-white/10 hover:bg-white/20 border-white/20 text-white cursor-pointer"
+                    : "bg-white/5 border-white/10 text-white/30 cursor-not-allowed"
+                }`}
               >
-                Instant Private Checkout
+                {isAvailable ? "Instant Private Checkout" : "Currently Unavailable"}
               </button>
             </div>
 
@@ -797,10 +859,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0a0a0d]/95 backdrop-blur-xl border-t border-white/10 p-3 px-4 flex items-center justify-between gap-3 shadow-[0_-10px_35px_rgba(0,0,0,0.85)]">
         <div className="flex flex-col min-w-0">
           <span className="text-[9px] uppercase tracking-wider text-[#BFC3C8] font-medium truncate">
-            {product.caratWeight.split(" ")[0]} • {product.metal.split(" ")[0]}
+            {liveProduct.caratWeight.split(" ")[0]} • {liveProduct.metal.split(" ")[0]}
           </span>
           <span className="text-base sm:text-lg font-sans font-bold text-[#E8E8E8]">
-            {formatPrice(product.price)}
+            {formatPrice(effectivePrice)}
           </span>
         </div>
 
@@ -815,10 +877,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
           <button
             onClick={handleAddToCart}
-            disabled={isAdded}
-            className="py-2.5 px-4 sm:px-5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-lg cursor-pointer"
+            disabled={isAdded || !isAvailable}
+            className={`py-2.5 px-4 sm:px-5 rounded-full font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-lg ${
+              !isAvailable
+                ? "bg-white/10 text-red-300 border border-red-400/30 cursor-not-allowed"
+                : "bg-[#BFC3C8] hover:bg-white text-black cursor-pointer"
+            }`}
           >
-            {isAdded ? (
+            {!isAvailable ? (
+              <span>{liveProduct.availabilityStatus === "sold" ? "Sold" : "Unavailable"}</span>
+            ) : isAdded ? (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-800" />
                 <span>Added</span>

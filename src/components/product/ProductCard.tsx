@@ -24,15 +24,24 @@ export function ProductCard({
   const [isHovered, setIsHovered] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
 
-  const { addToCart } = useCart();
+  const { addToCart, resolveLiveProduct, getProductPromos } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { openQuickView } = useQuickView();
   const { formatPrice } = useCurrency();
 
+  const liveProduct = resolveLiveProduct(product);
+  const eligiblePromos = getProductPromos(liveProduct);
+  const isAvailable =
+    liveProduct.inStock !== false && liveProduct.availabilityStatus !== "sold";
+  const hasDiscount =
+    Boolean(liveProduct.discountPercent && liveProduct.discountPercent > 0) ||
+    Boolean(liveProduct.originalPrice && liveProduct.originalPrice > liveProduct.price);
+
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, 1);
+    if (!isAvailable) return;
+    addToCart(liveProduct, 1);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1200);
   };
@@ -40,29 +49,29 @@ export function ProductCard({
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleWishlist(product);
+    toggleWishlist(liveProduct);
   };
 
   const handleOpenQuickView = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    openQuickView(product);
+    openQuickView(liveProduct);
   };
 
   const handleMouseEnter = () => {
     setIsHovered(true);
     // Instant prefetch for product images into browser cache for instantaneous detail page transitions
     if (typeof window !== "undefined") {
-      if (product.primaryImage) {
+      if (liveProduct.primaryImage) {
         const pImg = new window.Image();
-        pImg.src = product.primaryImage;
+        pImg.src = liveProduct.primaryImage;
       }
-      if (product.secondaryImage) {
+      if (liveProduct.secondaryImage) {
         const sImg = new window.Image();
-        sImg.src = product.secondaryImage;
+        sImg.src = liveProduct.secondaryImage;
       }
-      if (product.galleryImages && product.galleryImages.length > 0) {
-        product.galleryImages.forEach((src) => {
+      if (liveProduct.galleryImages && liveProduct.galleryImages.length > 0) {
+        liveProduct.galleryImages.forEach((src) => {
           const gImg = new window.Image();
           gImg.src = src;
         });
@@ -122,7 +131,24 @@ export function ProductCard({
         {/* Top Badges */}
         <div className="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex items-start justify-between z-10 pointer-events-none">
           <div className="flex flex-col gap-1 items-start">
-            {product.isHauteJoaillerie && (
+            {!isAvailable && (
+              <span className="px-2 py-0.5 rounded bg-red-600/90 text-white text-[8px] sm:text-[9px] uppercase tracking-widest font-bold shadow-md">
+                {liveProduct.availabilityStatus === "sold" ? "Sold" : "Out of Stock"}
+              </span>
+            )}
+            {isAvailable && hasDiscount && (
+              <span className="px-2 py-0.5 rounded bg-amber-300 text-black text-[8px] sm:text-[9px] uppercase tracking-widest font-bold shadow-md">
+                {liveProduct.discountPercent
+                  ? `Special Discount · -${liveProduct.discountPercent}%`
+                  : "Special Discount"}
+              </span>
+            )}
+            {isAvailable && !hasDiscount && eligiblePromos.length > 0 && (
+              <span className="px-2 py-0.5 rounded bg-white/15 backdrop-blur-md text-white text-[8px] sm:text-[9px] uppercase tracking-widest font-semibold border border-white/25">
+                Offer · {eligiblePromos[0].code}
+              </span>
+            )}
+            {liveProduct.isHauteJoaillerie && (
               <span className="px-2 py-0.5 rounded bg-[#BFC3C8] text-black text-[8px] sm:text-[9px] uppercase tracking-widest font-bold shadow-md">
                 Haute Joaillerie
               </span>
@@ -205,21 +231,39 @@ export function ProductCard({
         {/* Price & Action Row */}
         <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-white/5 flex items-center justify-between">
           <div className="flex flex-col">
-            <span className="text-xs sm:text-base font-sans font-medium text-white">
-              {formatPrice(product.price)}
-            </span>
-            {product.originalPrice && (
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xs sm:text-base font-sans font-medium text-white">
+                {formatPrice(liveProduct.price)}
+              </span>
+              {liveProduct.discountPercent && liveProduct.discountPercent > 0 ? (
+                <span className="text-[9px] sm:text-[10px] font-mono text-emerald-300 font-semibold">
+                  -{liveProduct.discountPercent}%
+                </span>
+              ) : null}
+            </div>
+            {liveProduct.originalPrice && liveProduct.originalPrice > liveProduct.price && (
               <span className="text-[9px] sm:text-[11px] font-sans line-through text-white/40">
-                {formatPrice(product.originalPrice)}
+                {formatPrice(liveProduct.originalPrice)}
               </span>
             )}
           </div>
 
           <button
             onClick={handleAddToCart}
-            className="text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.15em] font-sans font-semibold text-[#BFC3C8] group-hover:text-white flex items-center transition-colors cursor-pointer"
+            disabled={!isAvailable}
+            className={`text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.15em] font-sans font-semibold flex items-center transition-colors ${
+              isAvailable
+                ? "text-[#BFC3C8] group-hover:text-white cursor-pointer"
+                : "text-red-400/70 cursor-not-allowed"
+            }`}
           >
-            <span>Acquire</span>
+            <span>
+              {!isAvailable
+                ? liveProduct.availabilityStatus === "sold"
+                  ? "Sold"
+                  : "Out of Stock"
+                : "Acquire"}
+            </span>
           </button>
         </div>
       </div>

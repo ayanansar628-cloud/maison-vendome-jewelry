@@ -1,7 +1,22 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { Product, CartItem, MetalType } from "@/types";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
+import { Product, CartItem, Category } from "@/types";
+import { PRODUCTS } from "@/data/products";
+import { CATEGORIES } from "@/data/categories";
+
+export interface PublicPromoBanner {
+  code: string;
+  title: string;
+  description?: string;
+  type: "percentage" | "fixed";
+  value: number;
+  minOrderValue: number;
+  appliesTo: string;
+  productIds?: string[];
+  startsAt?: string | null;
+  expiresAt?: string | null;
+}
 
 interface CartContextType {
   items: CartItem[];
@@ -13,7 +28,7 @@ interface CartContextType {
     product: Product,
     quantity?: number,
     selectedSize?: string,
-    selectedMetal?: MetalType,
+    selectedMetal?: string,
     engraving?: string
   ) => void;
   removeFromCart: (productId: string, selectedSize?: string) => void;
@@ -30,6 +45,12 @@ interface CartContextType {
   setIsGiftWrapped: (val: boolean) => void;
   giftMessage: string;
   setGiftMessage: (msg: string) => void;
+  liveProducts: Product[];
+  liveCategories: Category[];
+  publicPromos: PublicPromoBanner[];
+  storeBanner: string;
+  resolveLiveProduct: (product: Product) => Product;
+  getProductPromos: (product: Product) => PublicPromoBanner[];
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -42,6 +63,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
+  const [liveProducts, setLiveProducts] = useState<Product[]>(PRODUCTS);
+  const [liveCategories, setLiveCategories] = useState<Category[]>(CATEGORIES);
+  const [publicPromos, setPublicPromos] = useState<PublicPromoBanner[]>([]);
+  const [storeBanner, setStoreBanner] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -65,37 +90,48 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       setIsMounted(true);
 
-      // Sync live admin catalogue pricing / stock overrides onto cart items
+      // Sync live admin catalogue products, categories, promos, and stock overrides
       try {
         const res = await fetch("/api/catalog/offers");
         const data = res.ok ? await res.json() : null;
-        if (cancelled || !data?.products || !Array.isArray(data.products)) return;
-        const offerMap = new Map<
-          string,
-          { price: number; originalPrice?: number; inStock: boolean }
-        >(
-          data.products.map(
-            (p: { id: string; price: number; originalPrice?: number; inStock: boolean }) => [
-              p.id,
-              p,
-            ]
-          )
-        );
-        setItems((prev) =>
-          prev.map((it) => {
-            const live = offerMap.get(it.product.id);
-            if (!live) return it;
-            return {
-              ...it,
-              product: {
-                ...it.product,
-                price: live.price,
-                originalPrice: live.originalPrice ?? it.product.originalPrice,
-                inStock: live.inStock,
-              },
-            };
-          })
-        );
+        if (cancelled || !data) return;
+
+        if (Array.isArray(data.products) && data.products.length > 0) {
+          setLiveProducts(data.products);
+          const offerMap = new Map<string, Product>(
+            data.products.map((p: Product) => [p.id, p])
+          );
+          setItems((prev) =>
+            prev.map((it) => {
+              const live = offerMap.get(it.product.id);
+              if (!live) return it;
+              return {
+                ...it,
+                product: {
+                  ...it.product,
+                  price: live.price,
+                  originalPrice: live.originalPrice,
+                  discountPercent: live.discountPercent,
+                  inStock: live.inStock,
+                  availabilityStatus: live.availabilityStatus,
+                  stockCount: live.stockCount,
+                },
+              };
+            })
+          );
+        }
+
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          setLiveCategories(data.categories);
+        }
+
+        if (Array.isArray(data.publicPromos)) {
+          setPublicPromos(data.publicPromos);
+        }
+
+        if (data.storeSettings?.announcementBanner) {
+          setStoreBanner(data.storeSettings.announcementBanner);
+        }
       } catch {
         // ignore
       }
@@ -169,7 +205,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     product: Product,
     quantity: number = 1,
     selectedSize?: string,
-    selectedMetal?: MetalType,
+    selectedMetal?: string,
     engraving?: string
   ) => {
     const sizeToUse = selectedSize || (product.availableSizes ? product.availableSizes[0] : undefined);
@@ -300,6 +336,37 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const total = Math.max(0, subtotal - appliedDiscount + shipping);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
+  const liveProductMap = useMemo(
+    () => new Map(liveProducts.map((p) => [p.id, p])),
+    [liveProducts]
+  );
+
+  const resolveLiveProduct = useCallback(
+    (product: Product): Product => {
+      return liveProductMap.get(product.id) || product;
+    },
+    [liveProductMap]
+  );
+
+  const getProductPromos = useCallback(
+    (product: Product): PublicPromoBanner[] => {
+      return publicPromos.filter((promo) => {
+        if (promo.productIds && promo.productIds.length > 0) {
+          return (
+            promo.productIds.includes(product.id) ||
+            promo.productIds.includes(product.slug)
+          );
+        }
+        return (
+          promo.appliesTo === "all" ||
+          promo.appliesTo === product.category ||
+          promo.appliesTo === product.id
+        );
+      });
+    },
+    [publicPromos]
+  );
+
   return (
     <CartContext.Provider
       value={{
@@ -323,6 +390,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setIsGiftWrapped,
         giftMessage,
         setGiftMessage,
+        liveProducts,
+        liveCategories,
+        publicPromos,
+        storeBanner,
+        resolveLiveProduct,
+        getProductPromos,
       }}
     >
       {children}

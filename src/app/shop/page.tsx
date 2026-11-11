@@ -14,13 +14,13 @@ import {
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { ProductCard } from "@/components/product/ProductCard";
-import { PRODUCTS } from "@/data/products";
-import { CATEGORIES } from "@/data/categories";
+import { useCart } from "@/context/CartContext";
 import { CategorySlug, GemstoneType, MetalType } from "@/types";
 
 function ShopContent() {
   const searchParams = useSearchParams();
   const initialCategory = (searchParams.get("category") as CategorySlug) || "all";
+  const { liveProducts, liveCategories } = useCart();
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedMetal, setSelectedMetal] = useState<string>("all");
@@ -31,10 +31,10 @@ function ShopContent() {
   const [isMobileSortSheetOpen, setIsMobileSortSheetOpen] = useState(false);
 
   // Active category details
-  const activeCategoryObj = CATEGORIES.find((c) => c.slug === selectedCategory);
+  const activeCategoryObj = liveCategories.find((c) => c.slug === selectedCategory);
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((p) => {
+    return liveProducts.filter((p) => {
       // Category filter
       if (selectedCategory !== "all") {
         if (selectedCategory === "diamonds") {
@@ -77,7 +77,7 @@ function ShopContent() {
       if (sortBy === "rating") return (b.rating || 5) - (a.rating || 5);
       return 0; // featured
     });
-  }, [selectedCategory, selectedMetal, selectedGemstone, sortBy, searchQuery]);
+  }, [liveProducts, selectedCategory, selectedMetal, selectedGemstone, sortBy, searchQuery]);
 
   const metals: MetalType[] = [
     "Platinum 950",
@@ -143,9 +143,9 @@ function ShopContent() {
                   : "bg-white/5 hover:bg-white/10 text-white/70 border border-white/10"
               }`}
             >
-              All Creations ({PRODUCTS.length})
+              All Creations ({liveProducts.length})
             </button>
-            {CATEGORIES.map((cat) => (
+            {liveCategories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.slug)}
@@ -201,9 +201,9 @@ function ShopContent() {
                   : "bg-white/5 text-white/70 border border-white/10"
               }`}
             >
-              All ({PRODUCTS.length})
+              All ({liveProducts.length})
             </button>
-            {CATEGORIES.map((cat) => (
+            {liveCategories.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.slug)}

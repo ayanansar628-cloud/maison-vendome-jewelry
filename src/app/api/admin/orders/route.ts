@@ -4,9 +4,11 @@ import {
   getAllOrders,
   getOrderById,
   updateOrderStatus,
+  recordAuditLog,
   OrderStatus,
   PaymentStatus,
 } from "@/lib/db";
+import { resolveDateBounds, isWithinResolvedRange } from "@/lib/dateRange";
 
 const VALID_STATUSES: OrderStatus[] = [
   "ORDER PLACED",
@@ -37,12 +39,21 @@ export async function GET(request: Request) {
     const status = searchParams.get("status");
     const paymentStatus = searchParams.get("paymentStatus");
     const customerId = searchParams.get("customerId")?.trim();
+    const bounds = resolveDateBounds(
+      searchParams.get("preset"),
+      searchParams.get("from"),
+      searchParams.get("to")
+    );
 
     const allOrders = await getAllOrders();
     let orders = allOrders;
 
     if (customerId) {
       orders = orders.filter((o) => o.customerId === customerId);
+    }
+
+    if (bounds.preset !== "all") {
+      orders = orders.filter((o) => isWithinResolvedRange(o.createdAt, bounds));
     }
 
     if (status && status !== "ALL") {
@@ -107,6 +118,7 @@ export async function PATCH(request: Request) {
       courierPartner,
       trackingNumber,
       adminNotes,
+      deliveryAddress,
     } = body;
 
     if (!orderId) {
@@ -127,10 +139,25 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Invalid payment status." }, { status: 400 });
     }
 
+    if (deliveryAddress && typeof deliveryAddress === "object") {
+      if (deliveryAddress.pinCode && !/^\d{6}$/.test(String(deliveryAddress.pinCode).trim())) {
+        return NextResponse.json(
+          { error: "Delivery PIN Code must be exactly 6 digits." },
+          { status: 400 }
+        );
+      }
+      if (deliveryAddress.mobile && !/^[6-9]\d{9}$/.test(String(deliveryAddress.mobile).replace(/\D/g, ""))) {
+        return NextResponse.json(
+          { error: "Delivery mobile must be a valid 10-digit Indian mobile number." },
+          { status: 400 }
+        );
+      }
+    }
+
     const statusNote =
       typeof note === "string" && note.trim()
         ? note.trim()
-        : `Atelier dossier updated to ${nextStatus} by ${admin.fullName}`;
+        : `Order updated to ${nextStatus} by ${admin.fullName}`;
 
     const updated = await updateOrderStatus(
       orderId,
@@ -142,8 +169,19 @@ export async function PATCH(request: Request) {
         courierPartner: typeof courierPartner === "string" ? courierPartner : undefined,
         trackingNumber: typeof trackingNumber === "string" ? trackingNumber : undefined,
         adminNotes: typeof adminNotes === "string" ? adminNotes : undefined,
+        deliveryAddress:
+          deliveryAddress && typeof deliveryAddress === "object" ? deliveryAddress : undefined,
       }
     );
+
+    await recordAuditLog({
+      action: "ORDER_UPDATED",
+      entityType: "order",
+      entityId: orderId,
+      summary: `Order ${orderId} updated -> ${nextStatus} (${paymentStatus || existing.paymentStatus})`,
+      actor: admin.fullName || admin.email,
+      details: statusNote,
+    }).catch(console.error);
 
     return NextResponse.json({
       success: true,

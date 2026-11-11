@@ -20,6 +20,7 @@ export async function GET() {
         email: customer.email,
         mobile: customer.mobile,
         role: customer.role,
+        marketingOptIn: customer.marketingOptIn !== false,
         createdAt: customer.createdAt,
       },
       addresses,

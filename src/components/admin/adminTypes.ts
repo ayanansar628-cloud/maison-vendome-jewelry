@@ -1,10 +1,57 @@
-import type { Order, OrderStatus, PaymentStatus, DiscountCoupon, ConciergeRequest, ConciergeStatus } from "@/lib/db";
+import type {
+  Order,
+  OrderStatus,
+  PaymentStatus,
+  DiscountCoupon,
+  ConciergeRequest,
+  ConciergeStatus,
+  CategoryRecord,
+  CommunicationLog,
+  AuditLogEntry,
+  StoreSettings,
+  ProductAvailabilityStatus,
+  SpreadsheetImportReport,
+} from "@/lib/db";
 import type { Review } from "@/data/reviews";
+import type { MessagingProviderStatus } from "@/lib/messaging";
+import type { DateRangePreset } from "@/lib/dateRange";
 
 export type { AdminProfile } from "./AdminLoginCard";
+export type {
+  CategoryRecord,
+  CommunicationLog,
+  AuditLogEntry,
+  StoreSettings,
+  ProductAvailabilityStatus,
+  SpreadsheetImportReport,
+  MessagingProviderStatus,
+  DateRangePreset,
+};
+
+export type AdminTabId =
+  | "overview"
+  | "products"
+  | "categories"
+  | "orders"
+  | "customers"
+  | "discounts"
+  | "reports"
+  | "communication"
+  | "import-export"
+  | "settings";
 
 export interface AdminOverviewData {
+  range: {
+    preset: DateRangePreset;
+    fromIso: string | null;
+    toIso: string | null;
+    label: string;
+  };
   metrics: {
+    totalSales: number;
+    todaySales: number;
+    monthSales: number;
+    rangeSales: number;
     totalRevenue: number;
     grossSales: number;
     totalDiscountsGranted: number;
@@ -17,16 +64,13 @@ export interface AdminOverviewData {
     deliveredOrdersCount: number;
     pendingFulfillmentCount: number;
     totalCustomers: number;
-    totalAccounts: number;
+    newCustomers: number;
+    totalProducts: number;
+    availableProductsCount: number;
+    outOfStockCount: number;
+    discountedProductsCount: number;
     activeDiscountsCount: number;
     totalDiscountsCount: number;
-    totalCouponRedemptions: number;
-    pendingReviewsCount: number;
-    totalReviewsCount: number;
-    newConciergeCount: number;
-    totalConciergeCount: number;
-    discountedProductsCount: number;
-    outOfStockCount: number;
   };
   statusDistribution: Array<{ status: OrderStatus; count: number; value: number }>;
   categoryRevenue: Array<{ category: string; units: number; revenue: number }>;
@@ -48,29 +92,50 @@ export interface AdminOverviewData {
     name: string;
     category: string;
     inStock: boolean;
+    availabilityStatus: ProductAvailabilityStatus;
     stockCount: number | null;
     primaryImage: string;
   }>;
   recentOrders: Order[];
   activeCoupons: DiscountCoupon[];
-  recentConcierge: ConciergeRequest[];
 }
 
 export interface AdminProductRow {
   id: string;
   slug: string;
+  sku: string;
   name: string;
+  frenchTitle: string;
   category: string;
   collection: string;
+  shortDescription: string;
+  description: string;
+  story: string;
   catalogDefaultPrice: number;
   basePrice: number;
   effectivePrice: number;
+  originalPrice: number | null;
   discountPercent: number;
   inStock: boolean;
   stockCount: number | null;
+  availabilityStatus: ProductAvailabilityStatus;
+  published: boolean;
+  archived: boolean;
   isFeatured: boolean;
   isNew: boolean;
+  isCustom: boolean;
   primaryImage: string;
+  secondaryImage: string;
+  galleryImages: string[];
+  metal: string;
+  weight: string;
+  gemstone: string;
+  caratWeight: string;
+  clarity: string;
+  colorGrade: string;
+  cut: string;
+  dimensions: string;
+  certificate: string;
   unitsSold: number;
   revenue: number;
 }
@@ -82,9 +147,14 @@ export interface AdminCustomerRow {
   mobile: string;
   role: "customer" | "admin";
   status: "active" | "suspended";
+  marketingOptIn: boolean;
+  notes: string;
   createdAt: string;
   lastLoginAt: string | null;
   orderCount: number;
+  deliveredOrdersCount: number;
+  cancelledOrdersCount: number;
+  pendingOrdersCount: number;
   totalSpent: number;
   lastOrderAt: string | null;
   defaultAddress: {
@@ -93,6 +163,48 @@ export interface AdminCustomerRow {
     state: string;
     pinCode: string;
   } | null;
+}
+
+export interface CustomerInsightsData {
+  topBySpend: AdminCustomerRow[];
+  mostOrders: AdminCustomerRow[];
+  frequentBuyersCount: number;
+  firstTimeBuyersCount: number;
+  inactiveRecentCount: number;
+  pendingOrdersCount: number;
+}
+
+export interface CustomerFullProfile {
+  id: string;
+  fullName: string;
+  email: string;
+  mobile: string;
+  role: "customer" | "admin";
+  status: "active" | "suspended";
+  marketingOptIn: boolean;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  lastLoginAt: string | null;
+  addresses: Array<{
+    id: string;
+    fullName: string;
+    mobile: string;
+    fullAddress: string;
+    district: string;
+    state: string;
+    pinCode: string;
+    isDefault: boolean;
+  }>;
+  summary: {
+    totalOrders: number;
+    deliveredOrders: number;
+    cancelledOrders: number;
+    pendingOrders: number;
+    totalSpent: number;
+    lastOrderAt: string | null;
+  };
+  orders: Order[];
 }
 
 export type AdminReviewRow = Review;
@@ -152,12 +264,20 @@ export const CONCIERGE_STATUS_BADGES: Record<ConciergeStatus, string> = {
   ARCHIVED: "bg-white/10 text-white/50 border-white/15",
 };
 
-export const CATALOG_CATEGORIES = [
-  { value: "all", label: "All Categories" },
-  { value: "necklaces", label: "Necklaces & Rivières" },
-  { value: "rings", label: "Solitaire & Statement Rings" },
-  { value: "earrings", label: "Chandelier & Fine Earrings" },
-  { value: "bracelets", label: "Tennis Bracelets" },
-  { value: "bangles", label: "Sculpted Bangles & Cuffs" },
-  { value: "bridal", label: "Bridal Vault & Sets" },
-] as const;
+export const AVAILABILITY_BADGES: Record<ProductAvailabilityStatus, { label: string; cls: string }> = {
+  available: { label: "Available", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
+  unsold: { label: "Unsold", cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
+  out_of_stock: { label: "Out of Stock", cls: "bg-red-500/15 text-red-300 border-red-500/30" },
+  sold: { label: "Sold", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+};
+
+export const DATE_PRESETS: Array<{ value: DateRangePreset; label: string }> = [
+  { value: "all", label: "All Time" },
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "7d", label: "Last 7 Days" },
+  { value: "30d", label: "Last 30 Days" },
+  { value: "month", label: "This Month" },
+  { value: "last_month", label: "Last Month" },
+  { value: "custom", label: "Custom Range" },
+];

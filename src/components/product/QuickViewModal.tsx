@@ -19,9 +19,15 @@ import { useCurrency } from "@/context/CurrencyContext";
 
 export function QuickViewModal() {
   const { selectedProduct, closeQuickView } = useQuickView();
-  const { addToCart } = useCart();
+  const { addToCart, resolveLiveProduct, getProductPromos } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
+
+  const liveProduct = selectedProduct ? resolveLiveProduct(selectedProduct) : null;
+  const eligiblePromos = liveProduct ? getProductPromos(liveProduct) : [];
+  const isAvailable = liveProduct
+    ? liveProduct.inStock !== false && liveProduct.availabilityStatus !== "sold"
+    : false;
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string>("");
@@ -33,10 +39,10 @@ export function QuickViewModal() {
     setActiveImageIndex(0);
     setShowVideo(false);
     setSelectedSize("");
-    if (selectedProduct) {
-      const imgs = selectedProduct.galleryImages?.length > 0
-        ? selectedProduct.galleryImages
-        : [selectedProduct.primaryImage, selectedProduct.secondaryImage].filter(Boolean);
+    if (liveProduct) {
+      const imgs = liveProduct.galleryImages?.length > 0
+        ? liveProduct.galleryImages
+        : [liveProduct.primaryImage, liveProduct.secondaryImage].filter(Boolean);
       if (typeof window !== "undefined") {
         imgs.forEach((src) => {
           if (src) {
@@ -46,16 +52,17 @@ export function QuickViewModal() {
         });
       }
     }
-  }, [selectedProduct?.id]);
+  }, [liveProduct?.id]);
 
-  if (!selectedProduct) return null;
+  if (!liveProduct || !selectedProduct) return null;
 
   const currentSize =
     selectedSize ||
-    (selectedProduct.availableSizes ? selectedProduct.availableSizes[0] : "");
+    (liveProduct.availableSizes ? liveProduct.availableSizes[0] : "");
 
   const handleAddToCart = () => {
-    addToCart(selectedProduct, 1, currentSize, selectedProduct.metal);
+    if (!isAvailable) return;
+    addToCart(liveProduct, 1, currentSize, liveProduct.metal as never);
     setIsAdded(true);
     setTimeout(() => {
       setIsAdded(false);
@@ -167,14 +174,35 @@ export function QuickViewModal() {
 
             <div className="flex items-baseline gap-3 pt-1 border-t border-white/10">
               <span className="text-2xl font-sans font-medium text-[#E8E8E8]">
-                {formatPrice(selectedProduct.price)}
+                {formatPrice(liveProduct.price)}
               </span>
-              {selectedProduct.originalPrice && (
+              {liveProduct.originalPrice && liveProduct.originalPrice > liveProduct.price && (
                 <span className="text-sm font-sans line-through text-white/40">
-                  {formatPrice(selectedProduct.originalPrice)}
+                  {formatPrice(liveProduct.originalPrice)}
                 </span>
               )}
+              {liveProduct.discountPercent && liveProduct.discountPercent > 0 ? (
+                <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">
+                  {liveProduct.discountPercent}% OFF
+                </span>
+              ) : null}
             </div>
+
+            {((liveProduct.discountPercent && liveProduct.discountPercent > 0) ||
+              eligiblePromos.length > 0) && (
+              <div className="p-2.5 rounded-lg bg-amber-300/10 border border-amber-300/25 text-[11px] text-amber-100">
+                <span className="font-semibold uppercase tracking-wider text-amber-300 block">
+                  Special Discount Available
+                </span>
+                {eligiblePromos[0] ? (
+                  <span className="text-white/80">
+                    Use code <strong className="font-mono text-white">{eligiblePromos[0].code}</strong> at checkout — {eligiblePromos[0].title}
+                  </span>
+                ) : (
+                  <span className="text-white/80">Special vault price reduction already applied.</span>
+                )}
+              </div>
+            )}
 
             <p className="text-xs text-white/70 leading-relaxed font-sans">
               {selectedProduct.shortDescription}
@@ -235,10 +263,18 @@ export function QuickViewModal() {
             <div className="flex gap-3">
               <button
                 onClick={handleAddToCart}
-                disabled={isAdded}
-                className="flex-1 py-3 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_20px_rgba(191,195,200,0.3)] cursor-pointer"
+                disabled={isAdded || !isAvailable}
+                className={`flex-1 py-3 px-6 rounded-full font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 ${
+                  !isAvailable
+                    ? "bg-white/10 text-red-300 border border-red-400/30 cursor-not-allowed"
+                    : "bg-[#BFC3C8] hover:bg-white text-black shadow-[0_4px_20px_rgba(191,195,200,0.3)] cursor-pointer"
+                }`}
               >
-                {isAdded ? (
+                {!isAvailable ? (
+                  <span>
+                    {liveProduct.availabilityStatus === "sold" ? "Marked as Sold" : "Out of Stock"}
+                  </span>
+                ) : isAdded ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-800" />
                     <span>Added to Bag</span>

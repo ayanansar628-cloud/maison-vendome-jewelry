@@ -28,7 +28,7 @@ export interface Product {
   name: string;
   frenchTitle: string;
   collection: string;
-  category: CategorySlug;
+  category: CategorySlug | string;
   price: number;
   originalPrice?: number;
   rating: number;
@@ -40,8 +40,8 @@ export interface Product {
   shortDescription: string;
   description: string;
   story: string;
-  gemstone: GemstoneType;
-  metal: MetalType;
+  gemstone: GemstoneType | string;
+  metal: MetalType | string;
   caratWeight: string;
   clarity: string;
   colorGrade: string;
@@ -51,6 +51,14 @@ export interface Product {
   certificate: string;
   availableSizes?: string[];
   inStock: boolean;
+  sku?: string;
+  discountPercent?: number;
+  stockCount?: number | null;
+  availabilityStatus?: "available" | "out_of_stock" | "sold" | "unsold";
+  published?: boolean;
+  archived?: boolean;
+  isFeatured?: boolean;
+  isCustom?: boolean;
   primaryImage: string;
   secondaryImage: string;
   galleryImages: string[];
@@ -62,7 +70,7 @@ export interface Product {
 
 export interface Category {
   id: string;
-  slug: CategorySlug;
+  slug: CategorySlug | string;
   name: string;
   frenchName: string;
   subtitle: string;
@@ -76,7 +84,7 @@ export interface CartItem {
   product: Product;
   quantity: number;
   selectedSize?: string;
-  selectedMetal?: MetalType;
+  selectedMetal?: string;
   engraving?: string;
 }
 
