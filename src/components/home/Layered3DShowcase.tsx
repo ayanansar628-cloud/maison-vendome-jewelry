@@ -155,23 +155,23 @@ export function Layered3DShowcase() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full py-16 md:py-24 bg-[#070709] overflow-hidden text-white border-t border-white/10"
+      className="relative w-full py-16 md:py-24 bg-[#080808] overflow-hidden text-white border-t border-white/10"
     >
       {/* Background Radial Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-[radial-gradient(circle,rgba(191,167,122,0.1)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-[radial-gradient(circle,rgba(191,195,200,0.1)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6">
           <div>
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFA77A] mb-2">
+            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
               <Gem className="w-3.5 h-3.5" />
               <span>Interactive 3D Depth Gallery • Click Any Card</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
               The 3D Layered
               <br />
-              <span className="italic font-light text-gradient-gold">
+              <span className="italic font-light silver-gradient-text">
                 Collection Showcase.
               </span>
             </h2>
@@ -189,7 +189,7 @@ export function Layered3DShowcase() {
                   onClick={() => handleSelectCard(idx)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-sans transition-all duration-300 cursor-pointer ${
                     activeCardIndex === idx
-                      ? "bg-[#BFA77A] text-black font-semibold shadow-md scale-105"
+                      ? "bg-[#BFC3C8] text-black font-semibold shadow-md scale-105"
                       : "bg-white/5 hover:bg-white/10 text-white/70 border border-white/10"
                   }`}
                 >
@@ -202,14 +202,14 @@ export function Layered3DShowcase() {
               <button
                 onClick={handlePrev}
                 aria-label="Previous card"
-                className="p-2.5 rounded-full border border-white/15 hover:border-[#BFA77A] bg-white/5 hover:bg-white/10 text-white transition-all cursor-pointer"
+                className="p-2.5 rounded-full border border-white/15 hover:border-[#BFC3C8] bg-white/5 hover:bg-white/10 text-white transition-all cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={handleNext}
                 aria-label="Next card"
-                className="p-2.5 rounded-full border border-white/15 hover:border-[#BFA77A] bg-white/5 hover:bg-white/10 text-white transition-all cursor-pointer"
+                className="p-2.5 rounded-full border border-white/15 hover:border-[#BFC3C8] bg-white/5 hover:bg-white/10 text-white transition-all cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -288,8 +288,8 @@ export function Layered3DShowcase() {
                 <div
                   className={`relative rounded-2xl overflow-hidden bg-[#0d0d12] flex flex-col transition-all duration-500 ${
                     isForeground
-                      ? "border-2 border-[#BFA77A] shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_40px_rgba(191,167,122,0.22)]"
-                      : "border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] hover:border-[#BFA77A]/50"
+                      ? "border-2 border-[#BFC3C8] shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_40px_rgba(191,195,200,0.22)]"
+                      : "border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.85)] hover:border-[#BFC3C8]/50"
                   }`}
                 >
                   {/* Card Visual with Shimmer & Angle Swap */}
@@ -305,8 +305,8 @@ export function Layered3DShowcase() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d12] via-transparent to-transparent opacity-85" />
 
                     {/* Badge */}
-                    <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-[#DFCCA4]">
-                      <Sparkles className="w-3 h-3 text-[#BFA77A]" />
+                    <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-[#E8E8E8]">
+                      <Sparkles className="w-3 h-3 text-[#BFC3C8]" />
                       <span>{isForeground ? "Active Focus" : "Click to Inspect"}</span>
                     </div>
 
@@ -331,7 +331,7 @@ export function Layered3DShowcase() {
                   <div className="p-6 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="uppercase tracking-[0.2em] text-[#BFA77A] font-medium">
+                        <span className="uppercase tracking-[0.2em] text-[#BFC3C8] font-medium">
                           {tier.categoryTitle}
                         </span>
                         <span className="text-white/40 font-mono text-[11px]">
@@ -366,7 +366,7 @@ export function Layered3DShowcase() {
                           className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15 cursor-pointer"
                           aria-label="Quick view"
                         >
-                          <Eye className="w-4 h-4 text-[#BFA77A]" />
+                          <Eye className="w-4 h-4 text-[#BFC3C8]" />
                         </button>
 
                         <button
@@ -376,7 +376,7 @@ export function Layered3DShowcase() {
                             setAddedItemNotice(product.id);
                             setTimeout(() => setAddedItemNotice(null), 1200);
                           }}
-                          className="px-4 py-2.5 rounded-lg bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer shadow-md"
+                          className="px-4 py-2.5 rounded-lg bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer shadow-md"
                         >
                           {addedItemNotice === product.id ? (
                             <>
@@ -407,7 +407,7 @@ export function Layered3DShowcase() {
 
           <Link
             href={`/shop?category=${currentTier.categorySlug}`}
-            className="text-xs uppercase tracking-[0.2em] font-semibold text-[#BFA77A] hover:text-white flex items-center gap-2 transition-colors cursor-pointer"
+            className="text-xs uppercase tracking-[0.2em] font-semibold text-[#BFC3C8] hover:text-white flex items-center gap-2 transition-colors cursor-pointer"
           >
             <span>Explore {currentTier.categoryTitle}</span>
             <ArrowRight className="w-4 h-4" />

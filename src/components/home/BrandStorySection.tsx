@@ -14,18 +14,18 @@ export function BrandStorySection() {
   const stage = CRAFT_STAGES[activeStage];
 
   return (
-    <section className="relative w-full py-16 md:py-24 bg-[#070709] text-white overflow-hidden border-t border-white/10">
+    <section className="relative w-full py-16 md:py-24 bg-[#080808] text-white overflow-hidden border-t border-white/10">
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         {/* Brand Headline */}
         <div className="max-w-3xl mb-12">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-[#BFA77A] mb-3">
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Savoir-Faire • Place Vendôme</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-white leading-[1.08]">
             MORE THAN JEWELLERY.
             <br />
-            <span className="italic font-light text-gradient-gold">
+            <span className="italic font-light silver-gradient-text">
               A LEGACY OF ELEGANCE.
             </span>
           </h2>
@@ -47,7 +47,7 @@ export function BrandStorySection() {
             overlayOpacity={0.4}
           />
           <div className="absolute bottom-8 left-8 z-20 max-w-md hidden sm:block pointer-events-none">
-            <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A] font-semibold">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-semibold">
               Live from Atelier Vendôme
             </span>
             <p className="font-serif text-xl text-white mt-1">
@@ -60,7 +60,7 @@ export function BrandStorySection() {
         <div className="pt-8 border-t border-white/10">
           <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-4">
             <div>
-              <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
                 The Five Acts of Creation
               </span>
               <h3 className="font-serif text-2xl md:text-4xl text-white mt-1">
@@ -76,7 +76,7 @@ export function BrandStorySection() {
                   onClick={() => setActiveStage(idx)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer ${
                     activeStage === idx
-                      ? "bg-[#BFA77A] text-black font-semibold shadow-md"
+                      ? "bg-[#BFC3C8] text-black font-semibold shadow-md"
                       : "bg-white/5 hover:bg-white/10 text-white/60 border border-white/10"
                   }`}
                 >
@@ -96,13 +96,13 @@ export function BrandStorySection() {
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 450px"
               />
-              <div className="absolute top-4 left-4 px-2.5 py-1 rounded bg-black/60 backdrop-blur-md text-[#DFCCA4] text-[10px] uppercase tracking-widest font-mono">
+              <div className="absolute top-4 left-4 px-2.5 py-1 rounded bg-black/60 backdrop-blur-md text-[#E8E8E8] text-[10px] uppercase tracking-widest font-mono">
                 {stage.duration}
               </div>
             </div>
 
             <div className="lg:col-span-7 space-y-4">
-              <span className="font-mono text-3xl font-light text-[#BFA77A]">
+              <span className="font-mono text-3xl font-light text-[#BFC3C8]">
                 {stage.number}
               </span>
               <h4 className="font-serif text-2xl sm:text-3xl text-white">
@@ -114,7 +114,7 @@ export function BrandStorySection() {
               <p className="text-sm text-white/70 font-sans leading-relaxed pt-2">
                 {stage.description}
               </p>
-              <blockquote className="border-l-2 border-[#BFA77A] pl-4 italic font-serif text-base text-[#DFCCA4]/90 pt-2">
+              <blockquote className="border-l-2 border-[#BFC3C8] pl-4 italic font-serif text-base text-[#E8E8E8]/90 pt-2">
                 &ldquo;{stage.quote}&rdquo;
               </blockquote>
             </div>
@@ -128,7 +128,7 @@ export function BrandStorySection() {
               <span className="font-serif text-3xl sm:text-4xl text-white font-medium">
                 {stat.value}
               </span>
-              <h5 className="text-xs uppercase tracking-wider text-[#BFA77A] font-semibold">
+              <h5 className="text-xs uppercase tracking-wider text-[#BFC3C8] font-semibold">
                 {stat.label}
               </h5>
               <p className="text-[11px] text-white/50">{stat.subtext}</p>

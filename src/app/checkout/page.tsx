@@ -67,13 +67,13 @@ export default function CheckoutPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-screen bg-[#000000] text-white">
       <Header />
 
       <div className="pt-28 pb-24 max-w-7xl mx-auto px-6 md:px-12">
         {/* Checkout Header */}
         <div className="text-center max-w-xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFA77A] mb-2">
+          <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Place Vendôme Private Desk</span>
           </div>
@@ -87,12 +87,12 @@ export default function CheckoutPage() {
 
         {step === 4 ? (
           /* Order Confirmation Grand Screen */
-          <div className="max-w-3xl mx-auto bg-[#0a0a0e] border border-[#BFA77A]/40 rounded-3xl p-8 md:p-16 text-center space-y-6 shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
-            <div className="w-16 h-16 rounded-full bg-[#BFA77A]/20 border border-[#BFA77A] flex items-center justify-center mx-auto text-[#DFCCA4]">
+          <div className="max-w-3xl mx-auto bg-[#0a0a0e] border border-[#BFC3C8]/40 rounded-3xl p-8 md:p-16 text-center space-y-6 shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
+            <div className="w-16 h-16 rounded-full bg-[#BFC3C8]/20 border border-[#BFC3C8] flex items-center justify-center mx-auto text-[#E8E8E8]">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
-            <span className="text-[11px] uppercase tracking-[0.25em] text-[#BFA77A] font-semibold block">
+            <span className="text-[11px] uppercase tracking-[0.25em] text-[#BFC3C8] font-semibold block">
               Acquisition Confirmed & Vault Allocated
             </span>
 
@@ -122,7 +122,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between border-b border-white/10 pb-2">
                 <span className="text-white/50">Estimated Dispatch:</span>
-                <span className="text-[#DFCCA4]">Within 24 Hours with Armed Escort</span>
+                <span className="text-[#E8E8E8]">Within 24 Hours with Armed Escort</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-white/50">Total Acquisition:</span>
@@ -133,7 +133,7 @@ export default function CheckoutPage() {
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/account"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors"
               >
                 View in VIP Client Portal
               </Link>
@@ -155,7 +155,7 @@ export default function CheckoutPage() {
                 <button
                   onClick={() => setStep(1)}
                   className={`flex items-center gap-2 cursor-pointer ${
-                    step >= 1 ? "text-[#BFA77A] font-semibold" : "text-white/40"
+                    step >= 1 ? "text-[#BFC3C8] font-semibold" : "text-white/40"
                   }`}
                 >
                   <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px]">
@@ -167,7 +167,7 @@ export default function CheckoutPage() {
                 <button
                   onClick={() => setStep(2)}
                   className={`flex items-center gap-2 cursor-pointer ${
-                    step >= 2 ? "text-[#BFA77A] font-semibold" : "text-white/40"
+                    step >= 2 ? "text-[#BFC3C8] font-semibold" : "text-white/40"
                   }`}
                 >
                   <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px]">
@@ -179,7 +179,7 @@ export default function CheckoutPage() {
                 <button
                   onClick={() => setStep(3)}
                   className={`flex items-center gap-2 cursor-pointer ${
-                    step >= 3 ? "text-[#BFA77A] font-semibold" : "text-white/40"
+                    step >= 3 ? "text-[#BFC3C8] font-semibold" : "text-white/40"
                   }`}
                 >
                   <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px]">
@@ -202,7 +202,7 @@ export default function CheckoutPage() {
                         type="text"
                         value={address.fullName}
                         onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -213,7 +213,7 @@ export default function CheckoutPage() {
                         type="email"
                         value={address.email}
                         onChange={(e) => setAddress({ ...address, email: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -227,7 +227,7 @@ export default function CheckoutPage() {
                         type="tel"
                         value={address.phone}
                         onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -238,7 +238,7 @@ export default function CheckoutPage() {
                         type="text"
                         value={address.country}
                         onChange={(e) => setAddress({ ...address, country: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -251,7 +251,7 @@ export default function CheckoutPage() {
                       type="text"
                       value={address.addressLine1}
                       onChange={(e) => setAddress({ ...address, addressLine1: e.target.value })}
-                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                     />
                   </div>
 
@@ -264,7 +264,7 @@ export default function CheckoutPage() {
                         type="text"
                         value={address.city}
                         onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -275,14 +275,14 @@ export default function CheckoutPage() {
                         type="text"
                         value={address.postalCode}
                         onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <button
                     onClick={() => setStep(2)}
-                    className="w-full mt-6 py-3.5 px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="w-full mt-6 py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <span>Proceed to Delivery Protocol</span>
                     <ArrowRight className="w-4 h-4" />
@@ -300,17 +300,17 @@ export default function CheckoutPage() {
                       onClick={() => setDeliveryMethod("armored")}
                       className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
                         deliveryMethod === "armored"
-                          ? "border-[#BFA77A] bg-[#BFA77A]/10"
+                          ? "border-[#BFC3C8] bg-[#BFC3C8]/10"
                           : "border-white/10 hover:border-white/20 bg-white/5"
                       }`}
                     >
-                      <Truck className="w-5 h-5 text-[#BFA77A] shrink-0 mt-0.5" />
+                      <Truck className="w-5 h-5 text-[#BFC3C8] shrink-0 mt-0.5" />
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-white">
                             White Glove Armored Courier
                           </span>
-                          <span className="text-[10px] text-[#BFA77A] uppercase font-mono">
+                          <span className="text-[10px] text-[#BFC3C8] uppercase font-mono">
                             Complimentary
                           </span>
                         </div>
@@ -324,17 +324,17 @@ export default function CheckoutPage() {
                       onClick={() => setDeliveryMethod("salon")}
                       className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
                         deliveryMethod === "salon"
-                          ? "border-[#BFA77A] bg-[#BFA77A]/10"
+                          ? "border-[#BFC3C8] bg-[#BFC3C8]/10"
                           : "border-white/10 hover:border-white/20 bg-white/5"
                       }`}
                     >
-                      <Building2 className="w-5 h-5 text-[#BFA77A] shrink-0 mt-0.5" />
+                      <Building2 className="w-5 h-5 text-[#BFC3C8] shrink-0 mt-0.5" />
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-white">
                             Place Vendôme Flagship Private Salon
                           </span>
-                          <span className="text-[10px] text-[#BFA77A] uppercase font-mono">
+                          <span className="text-[10px] text-[#BFC3C8] uppercase font-mono">
                             VIP Reception
                           </span>
                         </div>
@@ -354,7 +354,7 @@ export default function CheckoutPage() {
                     </button>
                     <button
                       onClick={() => setStep(3)}
-                      className="flex-1 py-3.5 px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="flex-1 py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer"
                     >
                       <span>Proceed to Payment</span>
                       <ArrowRight className="w-4 h-4" />
@@ -374,11 +374,11 @@ export default function CheckoutPage() {
                       onClick={() => setPaymentMethod("card")}
                       className={`p-3 rounded-xl border text-center transition-all ${
                         paymentMethod === "card"
-                          ? "border-[#BFA77A] bg-[#BFA77A]/15 text-white"
+                          ? "border-[#BFC3C8] bg-[#BFC3C8]/15 text-white"
                           : "border-white/10 text-white/60"
                       }`}
                     >
-                      <CreditCard className="w-5 h-5 mx-auto mb-1 text-[#BFA77A]" />
+                      <CreditCard className="w-5 h-5 mx-auto mb-1 text-[#BFC3C8]" />
                       <span>Card Privilege</span>
                     </button>
 
@@ -387,11 +387,11 @@ export default function CheckoutPage() {
                       onClick={() => setPaymentMethod("applepay")}
                       className={`p-3 rounded-xl border text-center transition-all ${
                         paymentMethod === "applepay"
-                          ? "border-[#BFA77A] bg-[#BFA77A]/15 text-white"
+                          ? "border-[#BFC3C8] bg-[#BFC3C8]/15 text-white"
                           : "border-white/10 text-white/60"
                       }`}
                     >
-                      <Lock className="w-5 h-5 mx-auto mb-1 text-[#BFA77A]" />
+                      <Lock className="w-5 h-5 mx-auto mb-1 text-[#BFC3C8]" />
                       <span>Apple Pay</span>
                     </button>
 
@@ -400,11 +400,11 @@ export default function CheckoutPage() {
                       onClick={() => setPaymentMethod("wire")}
                       className={`p-3 rounded-xl border text-center transition-all ${
                         paymentMethod === "wire"
-                          ? "border-[#BFA77A] bg-[#BFA77A]/15 text-white"
+                          ? "border-[#BFC3C8] bg-[#BFC3C8]/15 text-white"
                           : "border-white/10 text-white/60"
                       }`}
                     >
-                      <Building2 className="w-5 h-5 mx-auto mb-1 text-[#BFA77A]" />
+                      <Building2 className="w-5 h-5 mx-auto mb-1 text-[#BFC3C8]" />
                       <span>Vault Wire</span>
                     </button>
                   </div>
@@ -462,7 +462,7 @@ export default function CheckoutPage() {
 
                   {paymentMethod === "wire" && (
                     <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2 text-xs">
-                      <p className="text-[#DFCCA4] font-medium">Place Vendôme Banque Privée</p>
+                      <p className="text-[#E8E8E8] font-medium">Place Vendôme Banque Privée</p>
                       <p className="text-white/60">
                         IBAN: FR76 3000 4000 1200 0018 9400 12
                       </p>
@@ -483,7 +483,7 @@ export default function CheckoutPage() {
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 py-4 px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_4px_25px_rgba(191,167,122,0.4)]"
+                      className="flex-1 py-4 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_4px_25px_rgba(191,195,200,0.4)]"
                     >
                       <Lock className="w-4 h-4" />
                       <span>Authorize Acquisition ({formatPrice(total)})</span>
@@ -522,7 +522,7 @@ export default function CheckoutPage() {
                       <p className="text-white/50 text-[11px]">
                         Qty: {item.quantity} • {item.selectedSize || item.product.metal}
                       </p>
-                      <p className="text-[#DFCCA4] font-medium mt-1">
+                      <p className="text-[#E8E8E8] font-medium mt-1">
                         {formatPrice(item.product.price * item.quantity)}
                       </p>
                     </div>
@@ -533,7 +533,7 @@ export default function CheckoutPage() {
               {/* Gift Inscription Note if present */}
               {isGiftWrapped && giftMessage && (
                 <div className="p-3 rounded-lg bg-white/5 border border-white/10 text-xs">
-                  <div className="flex items-center gap-1.5 text-[#BFA77A] font-semibold mb-1">
+                  <div className="flex items-center gap-1.5 text-[#BFC3C8] font-semibold mb-1">
                     <Gift className="w-3.5 h-3.5" />
                     <span>Inscribed Calligraphy Note:</span>
                   </div>
@@ -555,13 +555,13 @@ export default function CheckoutPage() {
                 )}
                 <div className="flex justify-between text-white/60">
                   <span>Armored Courier & Insurance</span>
-                  <span className="text-[#BFA77A] uppercase text-[10px] tracking-wider font-semibold">
+                  <span className="text-[#BFC3C8] uppercase text-[10px] tracking-wider font-semibold">
                     Complimentary
                   </span>
                 </div>
                 <div className="flex justify-between text-lg font-serif text-white pt-2 border-t border-white/10">
                   <span>Total</span>
-                  <span className="text-[#DFCCA4] font-medium">{formatPrice(total)}</span>
+                  <span className="text-[#E8E8E8] font-medium">{formatPrice(total)}</span>
                 </div>
               </div>
             </div>

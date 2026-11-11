@@ -70,7 +70,7 @@ export function DiamondSparkles({ density = 35 }: { density?: number }) {
         ctx.save();
         ctx.translate(s.x, s.y);
         ctx.fillStyle = `rgba(223, 204, 164, ${Math.max(0, s.opacity)})`;
-        ctx.shadowColor = "#BFA77A";
+        ctx.shadowColor = "#BFC3C8";
         ctx.shadowBlur = 6;
 
         // Draw central sparkle dot

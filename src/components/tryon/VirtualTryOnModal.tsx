@@ -285,7 +285,7 @@ export function VirtualTryOnModal() {
         const renderHeight = renderWidth * aspect;
 
         // Subtle jewel glow reflection
-        ctx.shadowColor = "#BFA77A";
+        ctx.shadowColor = "#BFC3C8";
         ctx.shadowBlur = 12;
 
         ctx.drawImage(jewelImg, -renderWidth / 2, -renderHeight / 2, renderWidth, renderHeight);
@@ -359,16 +359,16 @@ export function VirtualTryOnModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-2xl">
-      <div className="relative w-full max-w-5xl h-[92vh] max-h-[820px] bg-[#0c0c11] border border-[#BFA77A]/40 rounded-3xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.95)] flex flex-col text-white">
+      <div className="relative w-full max-w-5xl h-[92vh] max-h-[820px] bg-[#0c0c11] border border-[#BFC3C8]/40 rounded-3xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.95)] flex flex-col text-white">
         {/* Top Studio Bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#07070a]">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-[#BFA77A]" />
+            <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
             <div>
               <span className="font-display tracking-[0.2em] text-xs uppercase text-white block">
                 Maison Vendôme AR Studio
               </span>
-              <span className="text-[9px] uppercase tracking-widest text-[#BFA77A]">
+              <span className="text-[9px] uppercase tracking-widest text-[#BFC3C8]">
                 Virtual Jewellery Fitting • {jewelType.toUpperCase()}
               </span>
             </div>
@@ -425,8 +425,8 @@ export function VirtualTryOnModal() {
           {/* Initializing Spinner */}
           {isInitializing && (
             <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center gap-3 z-20">
-              <div className="w-10 h-10 border-2 border-[#BFA77A] border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs uppercase tracking-widest text-[#DFCCA4] font-mono">
+              <div className="w-10 h-10 border-2 border-[#BFC3C8] border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs uppercase tracking-widest text-[#E8E8E8] font-mono">
                 Initiating Optical Sensor & Landmarks...
               </p>
             </div>
@@ -446,7 +446,7 @@ export function VirtualTryOnModal() {
           {/* Snapshot Preview Modal Overlay */}
           {snapshotUrl && (
             <div className="absolute inset-0 bg-black/95 z-30 flex flex-col items-center justify-center p-6 space-y-4">
-              <div className="relative max-w-md w-full aspect-4/3 rounded-2xl overflow-hidden border border-[#BFA77A] shadow-2xl">
+              <div className="relative max-w-md w-full aspect-4/3 rounded-2xl overflow-hidden border border-[#BFC3C8] shadow-2xl">
                 <Image src={snapshotUrl} alt="Captured preview" fill className="object-contain" />
               </div>
               <p className="text-xs text-white/60 font-serif italic">
@@ -455,7 +455,7 @@ export function VirtualTryOnModal() {
               <div className="flex gap-3">
                 <button
                   onClick={handleDownloadSnapshot}
-                  className="px-6 py-2.5 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
+                  className="px-6 py-2.5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Portrait</span>
@@ -479,7 +479,7 @@ export function VirtualTryOnModal() {
                 className="p-3 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md border border-white/20 text-white transition-colors"
                 title="Switch Camera"
               >
-                <SwitchCamera className="w-4 h-4 text-[#BFA77A]" />
+                <SwitchCamera className="w-4 h-4 text-[#BFC3C8]" />
               </button>
             )}
 
@@ -494,7 +494,7 @@ export function VirtualTryOnModal() {
               className="p-3 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md border border-white/20 text-white transition-colors"
               title={cameraActive ? "Switch to Studio Models" : "Start Live Camera"}
             >
-              <Camera className="w-4 h-4 text-[#BFA77A]" />
+              <Camera className="w-4 h-4 text-[#BFC3C8]" />
             </button>
           </div>
 
@@ -504,7 +504,7 @@ export function VirtualTryOnModal() {
               onClick={handleCaptureSnapshot}
               className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 shadow-2xl transition-all hover:scale-105 cursor-pointer"
             >
-              <Camera className="w-4 h-4 text-[#BFA77A]" />
+              <Camera className="w-4 h-4 text-[#BFC3C8]" />
               <span>Capture Fitting Portrait</span>
             </button>
           </div>
@@ -524,7 +524,7 @@ export function VirtualTryOnModal() {
                   step="0.05"
                   value={scaleAdjust}
                   onChange={(e) => setScaleAdjust(parseFloat(e.target.value))}
-                  className="w-24 accent-[#BFA77A] cursor-pointer"
+                  className="w-24 accent-[#BFC3C8] cursor-pointer"
                 />
                 <span className="font-mono text-[10px] w-6">{Math.round(scaleAdjust * 100)}%</span>
               </div>
@@ -538,7 +538,7 @@ export function VirtualTryOnModal() {
                   step="2"
                   value={offsetY}
                   onChange={(e) => setOffsetY(parseInt(e.target.value))}
-                  className="w-24 accent-[#BFA77A] cursor-pointer"
+                  className="w-24 accent-[#BFC3C8] cursor-pointer"
                 />
               </div>
 
@@ -551,7 +551,7 @@ export function VirtualTryOnModal() {
                   step="1"
                   value={rotationAdjust}
                   onChange={(e) => setRotationAdjust(parseInt(e.target.value))}
-                  className="w-20 accent-[#BFA77A] cursor-pointer"
+                  className="w-20 accent-[#BFC3C8] cursor-pointer"
                 />
               </div>
 
@@ -562,7 +562,7 @@ export function VirtualTryOnModal() {
                   setOffsetX(0);
                   setRotationAdjust(0);
                 }}
-                className="text-[11px] text-[#BFA77A] hover:underline flex items-center gap-1"
+                className="text-[11px] text-[#BFC3C8] hover:underline flex items-center gap-1"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset</span>
@@ -579,7 +579,7 @@ export function VirtualTryOnModal() {
               <button
                 onClick={handleAddToCart}
                 disabled={isAddedToBag}
-                className="py-3 px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center gap-2 transition-all cursor-pointer shadow-lg"
+                className="py-3 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center gap-2 transition-all cursor-pointer shadow-lg"
               >
                 {isAddedToBag ? (
                   <>
@@ -610,7 +610,7 @@ export function VirtualTryOnModal() {
                     }}
                     className={`px-2.5 py-1 rounded text-xs transition-colors ${
                       activeModelIndex === idx && !uploadedImage
-                        ? "bg-[#BFA77A] text-black font-semibold"
+                        ? "bg-[#BFC3C8] text-black font-semibold"
                         : "bg-white/5 text-white/60 hover:text-white"
                     }`}
                   >
@@ -620,7 +620,7 @@ export function VirtualTryOnModal() {
               </div>
 
               <label className="flex items-center gap-1.5 px-3 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white cursor-pointer text-xs transition-colors">
-                <Upload className="w-3.5 h-3.5 text-[#BFA77A]" />
+                <Upload className="w-3.5 h-3.5 text-[#BFC3C8]" />
                 <span>Upload Your Portrait</span>
                 <input
                   type="file"

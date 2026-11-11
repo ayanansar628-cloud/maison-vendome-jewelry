@@ -70,14 +70,14 @@ export function LifestyleModelSection() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6">
           <div>
-            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFA77A] mb-2">
+            <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Cinematic Sequence 03 • Portée en Mouvement</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl text-white">
               Haute Joaillerie
               <br />
-              <span className="italic font-light text-gradient-gold">
+              <span className="italic font-light silver-gradient-text">
                 In Living Motion.
               </span>
             </h2>
@@ -106,7 +106,7 @@ export function LifestyleModelSection() {
               overlayOpacity={0.4}
             />
 
-            <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-[9px] uppercase tracking-widest text-[#DFCCA4] border border-white/10 font-mono">
+            <div className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-[9px] uppercase tracking-widest text-[#E8E8E8] border border-white/10 font-mono">
               Campaign Model Edit • Paris Gala
             </div>
           </div>
@@ -120,11 +120,11 @@ export function LifestyleModelSection() {
           >
             {/* Ambient Diamond Halo Rim Glow */}
             <div
-              className="absolute -inset-4 rounded-3xl bg-[radial-gradient(circle,rgba(191,167,122,0.25)_0%,transparent_70%)] pointer-events-none filter blur-2xl"
+              className="absolute -inset-4 rounded-3xl bg-[radial-gradient(circle,rgba(191,195,200,0.25)_0%,transparent_70%)] pointer-events-none filter blur-2xl"
               style={{ transform: `scale(${1 + scrollProgress * 0.2})` }}
             />
 
-            <div className="relative rounded-2xl overflow-hidden bg-[#0c0c11] border-2 border-[#BFA77A]/60 p-6 md:p-8 shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_35px_rgba(191,167,122,0.2)] flex flex-col justify-between group">
+            <div className="relative rounded-2xl overflow-hidden bg-[#0c0c11] border-2 border-[#BFC3C8]/60 p-6 md:p-8 shadow-[0_30px_70px_rgba(0,0,0,0.95),0_0_35px_rgba(191,195,200,0.2)] flex flex-col justify-between group">
               {/* Image Preview with Shimmer */}
               <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-black mb-6 border border-white/10">
                 <Image
@@ -146,17 +146,17 @@ export function LifestyleModelSection() {
                   }}
                 />
 
-                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-[#BFA77A] text-black text-[9px] font-bold uppercase tracking-wider shadow-md">
+                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-[#BFC3C8] text-black text-[9px] font-bold uppercase tracking-wider shadow-md">
                   3D Depth Masterwork
                 </div>
               </div>
 
               {/* Editorial Spec & Actions */}
               <div>
-                <span className="text-[10px] uppercase tracking-[0.22em] text-[#BFA77A] font-medium block">
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#BFC3C8] font-medium block">
                   {featuredRing.collection}
                 </span>
-                <h3 className="font-serif text-2xl md:text-3xl text-white mt-1 group-hover:text-[#DFCCA4] transition-colors leading-snug">
+                <h3 className="font-serif text-2xl md:text-3xl text-white mt-1 group-hover:text-[#E8E8E8] transition-colors leading-snug">
                   {featuredRing.name}
                 </h3>
                 <p className="text-xs text-white/60 line-clamp-2 mt-2 font-sans">
@@ -180,11 +180,11 @@ export function LifestyleModelSection() {
                     className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15"
                     aria-label="Quick view"
                   >
-                    <Eye className="w-4 h-4 text-[#BFA77A]" />
+                    <Eye className="w-4 h-4 text-[#BFC3C8]" />
                   </button>
                   <button
                     onClick={() => addToCart(featuredRing, 1)}
-                    className="px-4 py-2.5 rounded-lg bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-md"
+                    className="px-4 py-2.5 rounded-lg bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-md"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
                     <span>Acquire</span>

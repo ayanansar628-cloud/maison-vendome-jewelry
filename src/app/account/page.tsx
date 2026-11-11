@@ -57,14 +57,14 @@ export default function AccountPage() {
   const { formatPrice } = useCurrency();
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-screen bg-[#000000] text-white">
       <Header />
 
       <div className="pt-28 pb-24 max-w-7xl mx-auto px-6 md:px-12">
         {/* VIP Profile Header */}
-        <div className="rounded-3xl bg-[#0c0c10] border border-white/10 p-8 md:p-12 mb-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+        <div className="rounded-3xl bg-[#080808] border border-white/10 p-8 md:p-12 mb-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
           <div className="flex items-center gap-6">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#BFA77A] to-white flex items-center justify-center text-black font-serif text-3xl font-medium shadow-[0_0_30px_rgba(191,167,122,0.4)]">
+            <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#BFC3C8] to-white flex items-center justify-center text-black font-serif text-3xl font-medium shadow-[0_0_30px_rgba(191,195,200,0.4)]">
               A
             </div>
             <div>
@@ -72,9 +72,9 @@ export default function AccountPage() {
                 <h1 className="font-serif text-2xl sm:text-3xl text-white">
                   Lady Aurelia Montgomery
                 </h1>
-                <Crown className="w-5 h-5 text-[#BFA77A]" />
+                <Crown className="w-5 h-5 text-[#BFC3C8]" />
               </div>
-              <p className="text-xs text-[#BFA77A] uppercase tracking-[0.25em] font-medium mt-1">
+              <p className="text-xs text-[#BFC3C8] uppercase tracking-[0.25em] font-medium mt-1">
                 L&apos;Étoile Privée • Tier Platinum
               </p>
               <p className="text-xs text-white/50 mt-0.5">
@@ -88,7 +88,7 @@ export default function AccountPage() {
               <span className="text-[10px] uppercase tracking-wider text-white/40 block">
                 Privilege Honorarium
               </span>
-              <span className="font-serif text-lg text-[#DFCCA4]">
+              <span className="font-serif text-lg text-[#E8E8E8]">
                 10% VIP Privilege Active
               </span>
             </div>
@@ -101,7 +101,7 @@ export default function AccountPage() {
             onClick={() => setActiveTab("orders")}
             className={`pb-4 transition-all cursor-pointer ${
               activeTab === "orders"
-                ? "text-[#BFA77A] font-semibold border-b-2 border-[#BFA77A] -mb-[1px]"
+                ? "text-[#BFC3C8] font-semibold border-b-2 border-[#BFC3C8] -mb-[1px]"
                 : "text-white/50 hover:text-white"
             }`}
           >
@@ -111,7 +111,7 @@ export default function AccountPage() {
             onClick={() => setActiveTab("wishlist")}
             className={`pb-4 transition-all cursor-pointer ${
               activeTab === "wishlist"
-                ? "text-[#BFA77A] font-semibold border-b-2 border-[#BFA77A] -mb-[1px]"
+                ? "text-[#BFC3C8] font-semibold border-b-2 border-[#BFC3C8] -mb-[1px]"
                 : "text-white/50 hover:text-white"
             }`}
           >
@@ -121,7 +121,7 @@ export default function AccountPage() {
             onClick={() => setActiveTab("concierge")}
             className={`pb-4 transition-all cursor-pointer ${
               activeTab === "concierge"
-                ? "text-[#BFA77A] font-semibold border-b-2 border-[#BFA77A] -mb-[1px]"
+                ? "text-[#BFC3C8] font-semibold border-b-2 border-[#BFC3C8] -mb-[1px]"
                 : "text-white/50 hover:text-white"
             }`}
           >
@@ -143,7 +143,7 @@ export default function AccountPage() {
                   </div>
                   <div>
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs text-[#BFA77A] font-semibold">
+                      <span className="font-mono text-xs text-[#BFC3C8] font-semibold">
                         {order.orderNumber}
                       </span>
                       <span className="text-white/40 text-xs">• {order.date}</span>
@@ -158,7 +158,7 @@ export default function AccountPage() {
                 </div>
 
                 <div className="flex flex-col lg:items-end gap-3 w-full lg:w-auto">
-                  <span className="text-xl font-sans font-medium text-[#DFCCA4]">
+                  <span className="text-xl font-sans font-medium text-[#E8E8E8]">
                     {formatPrice(order.total)}
                   </span>
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-emerald-400">
@@ -176,14 +176,14 @@ export default function AccountPage() {
           <div>
             {wishlist.length === 0 ? (
               <div className="py-20 text-center space-y-4">
-                <Heart className="w-12 h-12 text-[#BFA77A]/40 mx-auto" />
+                <Heart className="w-12 h-12 text-[#BFC3C8]/40 mx-auto" />
                 <h3 className="font-serif text-2xl text-white">No creations saved yet</h3>
                 <p className="text-xs text-white/50 max-w-sm mx-auto">
                   Click the heart icon on any high jewellery piece to curate your private collection.
                 </p>
                 <Link
                   href="/shop"
-                  className="inline-block mt-2 px-6 py-2.5 rounded-full bg-[#BFA77A] text-black text-xs font-semibold uppercase tracking-wider hover:bg-white transition-colors"
+                  className="inline-block mt-2 px-6 py-2.5 rounded-full bg-[#BFC3C8] text-black text-xs font-semibold uppercase tracking-wider hover:bg-white transition-colors"
                 >
                   Explore Creations
                 </Link>
@@ -207,11 +207,11 @@ export default function AccountPage() {
                     </div>
 
                     <div>
-                      <span className="text-[10px] uppercase tracking-widest text-[#BFA77A]">
+                      <span className="text-[10px] uppercase tracking-widest text-[#BFC3C8]">
                         {item.collection}
                       </span>
                       <h4 className="font-serif text-lg text-white truncate">{item.name}</h4>
-                      <p className="text-base font-sans font-medium text-[#DFCCA4] mt-1">
+                      <p className="text-base font-sans font-medium text-[#E8E8E8] mt-1">
                         {formatPrice(item.price)}
                       </p>
                     </div>
@@ -219,7 +219,7 @@ export default function AccountPage() {
                     <div className="mt-4 pt-3 border-t border-white/10 flex gap-2">
                       <button
                         onClick={() => addToCart(item, 1)}
-                        className="flex-1 py-2 rounded-lg bg-[#BFA77A] text-black font-semibold text-xs uppercase tracking-wider hover:bg-white transition-colors flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2 rounded-lg bg-[#BFC3C8] text-black font-semibold text-xs uppercase tracking-wider hover:bg-white transition-colors flex items-center justify-center gap-1.5"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
                         <span>Move to Bag</span>
@@ -243,12 +243,12 @@ export default function AccountPage() {
         {activeTab === "concierge" && (
           <div className="max-w-3xl bg-[#09090c] border border-white/10 rounded-2xl p-8 md:p-12 space-y-6">
             <div className="flex items-center gap-4 border-b border-white/10 pb-6">
-              <div className="w-16 h-16 rounded-full bg-white/10 border border-[#BFA77A] flex items-center justify-center text-[#BFA77A] font-serif text-2xl">
+              <div className="w-16 h-16 rounded-full bg-white/10 border border-[#BFC3C8] flex items-center justify-center text-[#BFC3C8] font-serif text-2xl">
                 PdL
               </div>
               <div>
                 <h3 className="font-serif text-2xl text-white">M. Pierre de Laurent</h3>
-                <p className="text-xs text-[#BFA77A] uppercase tracking-widest">
+                <p className="text-xs text-[#BFC3C8] uppercase tracking-widest">
                   Senior Joaillier Director • Place Vendôme
                 </p>
                 <p className="text-xs text-white/50 mt-0.5">
@@ -266,7 +266,7 @@ export default function AccountPage() {
             <div className="pt-4 flex gap-4">
               <Link
                 href="/contact"
-                className="px-6 py-3 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors inline-block"
+                className="px-6 py-3 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors inline-block"
               >
                 Schedule Private Viewing
               </Link>

@@ -470,7 +470,7 @@ export function Jewellery3DCanvas({
       {/* Fallback if WebGL is unavailable */}
       {!webglSupported && (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-black/95 z-20">
-          <Sparkles className="w-10 h-10 text-[#BFA77A] mb-3 animate-pulse" />
+          <Sparkles className="w-10 h-10 text-[#BFC3C8] mb-3 animate-pulse" />
           <h4 className="font-serif text-xl text-white mb-2">3D WebGL Acceleration Required</h4>
           <p className="text-xs text-white/60 max-w-sm">
             Interactive facet refraction requires WebGL hardware acceleration. Please inspect in standard high-resolution photography.
@@ -494,11 +494,11 @@ export function Jewellery3DCanvas({
               className="w-2 h-2 rounded-full inline-block animate-pulse"
               style={{
                 background:
-                  "radial-gradient(circle at 30% 30%, #ffffff 0%, #DFCCA4 40%, #BFA77A 100%)",
-                boxShadow: "0 0 8px rgba(191,167,122,0.8)",
+                  "radial-gradient(circle at 30% 30%, #ffffff 0%, #E8E8E8 40%, #BFC3C8 100%)",
+                boxShadow: "0 0 8px rgba(191,195,200,0.8)",
               }}
             />
-            <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.25em] text-[#DFCCA4]">
+            <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.25em] text-[#E8E8E8]">
               3D Real-Time Atelier
             </span>
           </div>
@@ -513,19 +513,19 @@ export function Jewellery3DCanvas({
         {/* Right: Telemetry & Auto-rotate Toggle */}
         <div className="flex items-center gap-2 pointer-events-auto">
           <div className="px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[10px] font-mono text-white/80 flex items-center gap-2 shadow-lg">
-            <Compass className="w-3 h-3 text-[#BFA77A]" />
+            <Compass className="w-3 h-3 text-[#BFC3C8]" />
             <span>Az: {azimuth}°</span>
             <span>•</span>
             <span>El: {polar}°</span>
             <span>•</span>
-            <span className="text-[#DFCCA4]">{zoomFactor}x</span>
+            <span className="text-[#E8E8E8]">{zoomFactor}x</span>
           </div>
 
           <button
             onClick={toggleAutoRotate}
             className={`p-2 rounded-full border transition-all cursor-pointer shadow-lg ${
               isAutoRotating
-                ? "bg-[#BFA77A] text-black border-[#BFA77A]"
+                ? "bg-[#BFC3C8] text-black border-[#BFC3C8]"
                 : "bg-black/70 hover:bg-black text-white/80 border-white/20"
             }`}
             title={isAutoRotating ? "Pause 360° rotation" : "Enable ambient 360° rotation"}
@@ -556,36 +556,36 @@ export function Jewellery3DCanvas({
           {/* Row 1: Camera Angle Presets */}
           <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1 scrollbar-none">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="text-[9px] uppercase tracking-widest text-[#BFA77A] font-semibold mr-1 shrink-0 hidden sm:inline">
+              <span className="text-[9px] uppercase tracking-widest text-[#BFC3C8] font-semibold mr-1 shrink-0 hidden sm:inline">
                 Angles:
               </span>
               <button
                 onClick={() => setCameraPreset("hero")}
-                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFA77A]/50 transition-colors cursor-pointer shrink-0"
+                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFC3C8]/50 transition-colors cursor-pointer shrink-0"
               >
                 Hero (45°)
               </button>
               <button
                 onClick={() => setCameraPreset("front")}
-                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFA77A]/50 transition-colors cursor-pointer shrink-0"
+                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFC3C8]/50 transition-colors cursor-pointer shrink-0"
               >
                 Front (0°)
               </button>
               <button
                 onClick={() => setCameraPreset("profile")}
-                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFA77A]/50 transition-colors cursor-pointer shrink-0"
+                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFC3C8]/50 transition-colors cursor-pointer shrink-0"
               >
                 Profile (90°)
               </button>
               <button
                 onClick={() => setCameraPreset("top")}
-                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFA77A]/50 transition-colors cursor-pointer shrink-0"
+                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFC3C8]/50 transition-colors cursor-pointer shrink-0"
               >
                 Table Crown
               </button>
               <button
                 onClick={() => setCameraPreset("pavilion")}
-                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFA77A]/50 transition-colors cursor-pointer shrink-0"
+                className="px-2.5 sm:px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 text-white/80 text-[10px] uppercase tracking-wider font-mono border border-white/10 hover:border-[#BFC3C8]/50 transition-colors cursor-pointer shrink-0"
               >
                 Macro Pavilion
               </button>
@@ -626,7 +626,7 @@ export function Jewellery3DCanvas({
                     onClick={() => setGemstone(key)}
                     className={`px-2.5 sm:px-3 py-1 rounded-full text-[10px] uppercase tracking-wider font-medium flex items-center gap-1.5 transition-all cursor-pointer shrink-0 border ${
                       isActive
-                        ? "bg-white/20 text-white border-[#BFA77A] shadow-[0_0_12px_rgba(191,167,122,0.4)]"
+                        ? "bg-white/20 text-white border-[#BFC3C8] shadow-[0_0_12px_rgba(191,195,200,0.4)]"
                         : "bg-white/5 text-white/60 hover:text-white border-white/10 hover:border-white/20"
                     }`}
                   >
@@ -657,7 +657,7 @@ export function Jewellery3DCanvas({
                     onClick={() => setMetal(mKey)}
                     className={`px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-medium flex items-center gap-1.5 transition-all cursor-pointer border ${
                       isActive
-                        ? "bg-white/20 text-white border-[#BFA77A]"
+                        ? "bg-white/20 text-white border-[#BFC3C8]"
                         : "bg-white/5 text-white/60 hover:text-white border-white/10"
                     }`}
                   >
@@ -678,3 +678,4 @@ export function Jewellery3DCanvas({
     </div>
   );
 }
+

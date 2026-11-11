@@ -82,8 +82,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       {/* Top Bar */}
       <div className="flex items-center justify-between px-6 md:px-16 py-6 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <Sparkles className="w-4 h-4 text-[#BFA77A]" />
-          <span className="font-display tracking-[0.25em] text-xs uppercase text-[#BFA77A]">
+          <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
+          <span className="font-display tracking-[0.25em] text-xs uppercase text-[#BFC3C8]">
             Maison Vendôme Search Archive
           </span>
         </div>
@@ -98,8 +98,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
       {/* Main Search Input Area */}
       <div className="max-w-4xl w-full mx-auto px-6 pt-10 pb-6">
-        <div className="relative border-b-2 border-white/20 focus-within:border-[#BFA77A] transition-colors duration-300">
-          <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-6 text-[#BFA77A]" />
+        <div className="relative border-b-2 border-white/20 focus-within:border-[#BFC3C8] transition-colors duration-300">
+          <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-6 h-6 text-[#BFC3C8]" />
           <input
             ref={inputRef}
             type="text"
@@ -129,7 +129,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 <button
                   key={tag}
                   onClick={() => setQuery(tag)}
-                  className="px-3.5 py-1.5 rounded-full border border-white/10 hover:border-[#BFA77A]/50 bg-white/5 hover:bg-white/10 text-xs text-white/70 hover:text-white transition-all duration-200"
+                  className="px-3.5 py-1.5 rounded-full border border-white/10 hover:border-[#BFC3C8]/50 bg-white/5 hover:bg-white/10 text-xs text-white/70 hover:text-white transition-all duration-200"
                 >
                   {tag}
                 </button>
@@ -157,7 +157,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 key={product.id}
                 href={`/product/${product.slug}`}
                 onClick={onClose}
-                className="group relative flex gap-4 p-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#BFA77A]/40 transition-all duration-300"
+                className="group relative flex gap-4 p-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#BFC3C8]/40 transition-all duration-300"
               >
                 <div className="relative w-24 h-24 shrink-0 rounded overflow-hidden bg-black">
                   <Image
@@ -170,10 +170,10 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 </div>
                 <div className="flex flex-col justify-between flex-1 min-w-0">
                   <div>
-                    <span className="text-[10px] uppercase tracking-widest text-[#BFA77A] font-medium block truncate">
+                    <span className="text-[10px] uppercase tracking-widest text-[#BFC3C8] font-medium block truncate">
                       {product.collection}
                     </span>
-                    <h4 className="font-serif text-base text-white group-hover:text-[#DFCCA4] transition-colors truncate">
+                    <h4 className="font-serif text-base text-white group-hover:text-[#E8E8E8] transition-colors truncate">
                       {product.name}
                     </h4>
                     <p className="text-xs text-white/50 truncate mt-0.5">
@@ -184,7 +184,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                     <span className="text-sm font-sans font-medium text-white">
                       {formatPrice(product.price)}
                     </span>
-                    <span className="text-xs text-[#BFA77A] flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="text-xs text-[#BFC3C8] flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       View Piece <ArrowUpRight className="w-3 h-3" />
                     </span>
                   </div>

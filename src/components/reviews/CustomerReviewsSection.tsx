@@ -135,20 +135,20 @@ export function CustomerReviewsSection({
   return (
     <section
       id="patron-appraisals"
-      className={`relative w-full py-20 md:py-32 bg-[#050505] text-white border-t border-white/10 ${className}`}
+      className={`relative w-full py-20 md:py-32 bg-[#000000] text-white border-t border-white/10 ${className}`}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-6 pb-8 border-b border-white/10">
           <div>
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFA77A] mb-3">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Patron Testimonials & Certified Appraisals</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
               Client Appraisals &
               <br />
-              <span className="italic font-light text-gradient-gold">
+              <span className="italic font-light silver-gradient-text">
                 Collector Chronicles.
               </span>
             </h2>
@@ -157,7 +157,7 @@ export function CustomerReviewsSection({
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="px-6 py-3 rounded-full bg-white text-black hover:bg-[#DFCCA4] transition-all text-xs uppercase tracking-[0.2em] font-semibold flex items-center gap-2 shadow-lg cursor-pointer"
+              className="px-6 py-3 rounded-full bg-white text-black hover:bg-[#E8E8E8] transition-all text-xs uppercase tracking-[0.2em] font-semibold flex items-center gap-2 shadow-lg cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Write an Appraisal</span>
@@ -196,12 +196,12 @@ export function CustomerReviewsSection({
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className="w-5 h-5 fill-[#BFA77A] text-[#BFA77A] filter drop-shadow-[0_0_6px_rgba(191,167,122,0.6)]"
+                  className="w-5 h-5 fill-[#BFC3C8] text-[#BFC3C8] filter drop-shadow-[0_0_6px_rgba(191,195,200,0.6)]"
                 />
               ))}
             </div>
 
-            <p className="text-xs font-mono uppercase tracking-widest text-[#DFCCA4] mb-1">
+            <p className="text-xs font-mono uppercase tracking-widest text-[#E8E8E8] mb-1">
               Place Vendôme Registry
             </p>
             <p className="text-xs text-white/50 font-sans">
@@ -219,7 +219,7 @@ export function CustomerReviewsSection({
                   <span className="w-12 text-right shrink-0">{star} Stars</span>
                   <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-[#DFCCA4] to-[#BFA77A] transition-all duration-700"
+                      className="h-full bg-gradient-to-r from-[#E8E8E8] to-[#BFC3C8] transition-all duration-700"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -231,8 +231,8 @@ export function CustomerReviewsSection({
 
           {/* Col 3: Hallmark Guarantee (3 cols) */}
           <div className="lg:col-span-3 flex flex-col justify-center items-start lg:pl-4 bg-white/2 p-4 rounded-2xl border border-white/5">
-            <div className="flex items-center gap-2 text-xs font-mono text-[#DFCCA4] uppercase tracking-wider mb-2">
-              <ShieldCheck className="w-4 h-4 text-[#BFA77A]" />
+            <div className="flex items-center gap-2 text-xs font-mono text-[#E8E8E8] uppercase tracking-wider mb-2">
+              <ShieldCheck className="w-4 h-4 text-[#BFC3C8]" />
               <span>Certified Integrity</span>
             </div>
             <p className="text-xs text-white/60 font-sans leading-relaxed">
@@ -288,7 +288,7 @@ export function CustomerReviewsSection({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "recent" | "rating")}
-              className="bg-[#0c0c12] border border-white/15 text-xs font-mono text-white rounded-full px-3 py-1.5 focus:outline-none focus:border-[#BFA77A]"
+              className="bg-[#080808] border border-white/15 text-xs font-mono text-white rounded-full px-3 py-1.5 focus:outline-none focus:border-[#BFC3C8]"
             >
               <option value="recent">Most Recent</option>
               <option value="rating">Highest Rated</option>
@@ -301,14 +301,14 @@ export function CustomerReviewsSection({
           {sortedReviews.map((rev) => (
             <div
               key={rev.id}
-              className="relative p-6 sm:p-7 rounded-2xl bg-[#09090d] border border-white/10 hover:border-[#BFA77A]/50 transition-all flex flex-col justify-between group shadow-lg"
+              className="relative p-6 sm:p-7 rounded-2xl bg-[#09090d] border border-white/10 hover:border-[#BFC3C8]/50 transition-all flex flex-col justify-between group shadow-lg"
             >
               <div>
                 {/* Top: Stars, Status & Date */}
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-1">
                     {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-[#BFA77A] text-[#BFA77A]" />
+                      <Star key={i} className="w-3.5 h-3.5 fill-[#BFC3C8] text-[#BFC3C8]" />
                     ))}
                   </div>
 
@@ -319,8 +319,8 @@ export function CustomerReviewsSection({
                         Pending Moderation
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 text-[10px] font-mono text-[#DFCCA4]">
-                        <ShieldCheck className="w-3 h-3 text-[#BFA77A]" />
+                      <span className="flex items-center gap-1 text-[10px] font-mono text-[#E8E8E8]">
+                        <ShieldCheck className="w-3 h-3 text-[#BFC3C8]" />
                         Verified Patron
                       </span>
                     )}
@@ -328,7 +328,7 @@ export function CustomerReviewsSection({
                 </div>
 
                 {/* Review Headline */}
-                <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#DFCCA4] transition-colors mb-3 leading-snug">
+                <h3 className="font-serif text-lg sm:text-xl text-white group-hover:text-[#E8E8E8] transition-colors mb-3 leading-snug">
                   "{rev.title}"
                 </h3>
 
@@ -362,10 +362,10 @@ export function CustomerReviewsSection({
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <span className="text-[9px] uppercase tracking-widest text-[#BFA77A] font-mono block">
+                    <span className="text-[9px] uppercase tracking-widest text-[#BFC3C8] font-mono block">
                       Acquired Piece
                     </span>
-                    <span className="text-xs font-serif text-white group-hover/item:text-[#DFCCA4] truncate block">
+                    <span className="text-xs font-serif text-white group-hover/item:text-[#E8E8E8] truncate block">
                       {rev.productName}
                     </span>
                   </div>
@@ -380,7 +380,7 @@ export function CustomerReviewsSection({
                     disabled={helpfulVotes[rev.id]}
                     className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
                       helpfulVotes[rev.id]
-                        ? "text-[#DFCCA4]"
+                        ? "text-[#E8E8E8]"
                         : "hover:text-white"
                     }`}
                   >
@@ -409,7 +409,7 @@ export function CustomerReviewsSection({
             </button>
 
             <div className="mb-6">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A] font-mono">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono">
                 Place Vendôme Register
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl text-white mt-1">
@@ -443,13 +443,13 @@ export function CustomerReviewsSection({
                       <Star
                         className={`w-6 h-6 ${
                           num <= formData.rating
-                            ? "fill-[#BFA77A] text-[#BFA77A]"
+                            ? "fill-[#BFC3C8] text-[#BFC3C8]"
                             : "text-white/20"
                         }`}
                       />
                     </button>
                   ))}
-                  <span className="text-xs font-mono text-[#DFCCA4] ml-2">
+                  <span className="text-xs font-mono text-[#E8E8E8] ml-2">
                     {formData.rating} of 5 Stars
                   </span>
                 </div>
@@ -467,7 +467,7 @@ export function CustomerReviewsSection({
                     placeholder="e.g. Baroness de Rothschild"
                     value={formData.author}
                     onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-[#BFA77A]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-[#BFC3C8]"
                   />
                 </div>
                 <div>
@@ -479,7 +479,7 @@ export function CustomerReviewsSection({
                     placeholder="e.g. Zurich, Switzerland"
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-[#BFA77A]"
+                    className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-[#BFC3C8]"
                   />
                 </div>
               </div>
@@ -499,7 +499,7 @@ export function CustomerReviewsSection({
                       productName: found ? found.name : formData.productName,
                     });
                   }}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#0c0c12] border border-white/15 text-white text-xs focus:outline-none focus:border-[#BFA77A]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#080808] border border-white/15 text-white text-xs focus:outline-none focus:border-[#BFC3C8]"
                 >
                   {PRODUCTS.map((p) => (
                     <option key={p.id} value={p.slug}>
@@ -520,7 +520,7 @@ export function CustomerReviewsSection({
                   placeholder="e.g. Pure Scintillation and Majestic Weight"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-[#BFA77A]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-[#BFC3C8]"
                 />
               </div>
 
@@ -535,7 +535,7 @@ export function CustomerReviewsSection({
                   placeholder="Describe the fire, setting quality, comfort, and delivery experience..."
                   value={formData.comment}
                   onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-[#BFA77A] resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-[#BFC3C8] resize-none"
                 />
               </div>
 
@@ -549,7 +549,7 @@ export function CustomerReviewsSection({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-full bg-[#DFCCA4] text-black hover:bg-white transition-all text-xs uppercase tracking-[0.2em] font-semibold cursor-pointer shadow-lg disabled:opacity-50"
+                  className="w-full py-3.5 rounded-full bg-[#E8E8E8] text-black hover:bg-white transition-all text-xs uppercase tracking-[0.2em] font-semibold cursor-pointer shadow-lg disabled:opacity-50"
                 >
                   {isSubmitting ? "Submitting to Registry..." : "Submit Certified Appraisal"}
                 </button>
@@ -561,3 +561,4 @@ export function CustomerReviewsSection({
     </section>
   );
 }
+

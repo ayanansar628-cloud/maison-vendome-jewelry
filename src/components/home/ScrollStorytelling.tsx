@@ -47,7 +47,7 @@ export function ScrollStorytelling() {
     <section
       id="scroll-story"
       ref={sectionRef}
-      className="relative w-full h-[280vh] bg-[#050505] text-white"
+      className="relative w-full h-[280vh] bg-[#000000] text-white"
     >
       {/* Sticky Cinematic Viewport Container */}
       <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
@@ -55,14 +55,14 @@ export function ScrollStorytelling() {
         <div
           className="absolute inset-0 pointer-events-none transition-opacity duration-300"
           style={{
-            background: `radial-gradient(circle at 50% 50%, rgba(191,167,122,${
+            background: `radial-gradient(circle at 50% 50%, rgba(191,195,200,${
               spotlightIntensity * 0.22
             }) 0%, rgba(10,10,14,0.85) 60%, #050505 100%)`,
           }}
         />
 
         {/* Ambient Grid Lines (Haute Joaillerie Atelier Architectural Blueprint) */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(#BFA77A_1px,transparent_1px)] [background-size:48px_48px]" />
+        <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(#BFC3C8_1px,transparent_1px)] [background-size:48px_48px]" />
 
         {/* Central Kinetic Jewellery Stage */}
         <div className="relative z-10 w-full max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
@@ -74,7 +74,7 @@ export function ScrollStorytelling() {
               transform: `translateY(${Math.max(0, (0.3 - scrollProgress) * 60)}px)`,
             }}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
               <Sparkles className="w-3 h-3" />
               <span>Genesis of Brilliance • Act I</span>
             </div>
@@ -82,7 +82,7 @@ export function ScrollStorytelling() {
             <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-white leading-tight">
               A Symphony
               <br />
-              <span className="italic font-light text-gradient-gold">
+              <span className="italic font-light silver-gradient-text">
                 of D-Flawless Light.
               </span>
             </h2>
@@ -101,7 +101,7 @@ export function ScrollStorytelling() {
                   transform: `translateY(${(0.5 - scrollProgress) * 30}px)`,
                 }}
               >
-                <div className="flex items-center gap-1.5 text-[#BFA77A] font-semibold mb-1">
+                <div className="flex items-center gap-1.5 text-[#BFC3C8] font-semibold mb-1">
                   <Gem className="w-3.5 h-3.5" />
                   <span>38.50 Carats</span>
                 </div>
@@ -116,7 +116,7 @@ export function ScrollStorytelling() {
                   transform: `translateY(${(0.6 - scrollProgress) * 45}px)`,
                 }}
               >
-                <div className="flex items-center gap-1.5 text-[#BFA77A] font-semibold mb-1">
+                <div className="flex items-center gap-1.5 text-[#BFC3C8] font-semibold mb-1">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Platinum 950</span>
                 </div>
@@ -130,7 +130,7 @@ export function ScrollStorytelling() {
             <div className="pt-2 flex items-center gap-4">
               <button
                 onClick={() => openQuickView(heroProduct)}
-                className="px-6 py-3 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.18em] transition-all flex items-center gap-2 cursor-pointer shadow-lg"
+                className="px-6 py-3 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.18em] transition-all flex items-center gap-2 cursor-pointer shadow-lg"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Examine Creation</span>
@@ -138,7 +138,7 @@ export function ScrollStorytelling() {
 
               <Link
                 href={`/product/${heroProduct.slug}`}
-                className="text-xs uppercase tracking-[0.15em] text-white/80 hover:text-[#DFCCA4] flex items-center gap-1.5 transition-colors"
+                className="text-xs uppercase tracking-[0.15em] text-white/80 hover:text-[#E8E8E8] flex items-center gap-1.5 transition-colors"
               >
                 <span>Full Dossier</span>
                 <ArrowRight className="w-3 h-3" />
@@ -153,7 +153,7 @@ export function ScrollStorytelling() {
               className="absolute w-[420px] h-[420px] rounded-full pointer-events-none transition-all duration-500"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(191,167,122,0.3) 0%, rgba(191,167,122,0.08) 50%, transparent 70%)",
+                  "radial-gradient(circle, rgba(191,195,200,0.3) 0%, rgba(191,195,200,0.08) 50%, transparent 70%)",
                 transform: `scale(${0.9 + scrollProgress * 0.4})`,
                 filter: "blur(40px)",
               }}
@@ -194,7 +194,7 @@ export function ScrollStorytelling() {
           <span>01. The Emergence</span>
           <div className="flex-1 mx-6 h-[1px] bg-white/10 relative overflow-hidden">
             <div
-              className="absolute top-0 left-0 h-full bg-[#BFA77A] transition-all duration-100"
+              className="absolute top-0 left-0 h-full bg-[#BFC3C8] transition-all duration-100"
               style={{ width: `${scrollProgress * 100}%` }}
             />
           </div>

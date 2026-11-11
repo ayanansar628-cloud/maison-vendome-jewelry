@@ -31,16 +31,16 @@ export function VipConciergeSection() {
   };
 
   return (
-    <section className="relative w-full py-28 md:py-36 bg-[#050505] text-white">
+    <section className="relative w-full py-28 md:py-36 bg-[#000000] text-white">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="rounded-3xl bg-gradient-to-br from-[#121217] via-[#09090c] to-black border border-white/10 p-8 md:p-16 relative overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
           {/* Subtle gold radial shimmer */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(191,167,122,0.1)_0%,transparent_70%)] pointer-events-none" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(191,195,200,0.1)_0%,transparent_70%)] pointer-events-none" />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
             {/* Left Column: Salon Invitation */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Salons Privés • Private Joaillier</span>
               </div>
@@ -48,7 +48,7 @@ export function VipConciergeSection() {
               <h2 className="font-serif text-3xl sm:text-5xl text-white leading-tight">
                 Experience Bespoke
                 <br />
-                <span className="italic font-light text-gradient-gold">
+                <span className="italic font-light silver-gradient-text">
                   In Our Private Salons.
                 </span>
               </h2>
@@ -61,15 +61,15 @@ export function VipConciergeSection() {
 
               <div className="space-y-3 pt-4 border-t border-white/10 text-xs">
                 <div className="flex items-center gap-3 text-white/80">
-                  <MapPin className="w-4 h-4 text-[#BFA77A] shrink-0" />
+                  <MapPin className="w-4 h-4 text-[#BFC3C8] shrink-0" />
                   <span>Historic Flagship: 12 Place Vendôme, 75001 Paris, France</span>
                 </div>
                 <div className="flex items-center gap-3 text-white/80">
-                  <Sparkles className="w-4 h-4 text-[#BFA77A] shrink-0" />
+                  <Sparkles className="w-4 h-4 text-[#BFC3C8] shrink-0" />
                   <span>Private Viewings & Bespoke Salon Consultations by Appointment</span>
                 </div>
                 <div className="flex items-center gap-3 text-white/80">
-                  <ShieldCheck className="w-4 h-4 text-[#BFA77A] shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-[#BFC3C8] shrink-0" />
                   <span>Armed Courier & Discretionary Worldwide Delivery</span>
                 </div>
               </div>
@@ -86,7 +86,7 @@ export function VipConciergeSection() {
 
               {isSubmitted ? (
                 <div className="py-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-[#BFA77A]/20 border border-[#BFA77A] flex items-center justify-center mx-auto text-[#DFCCA4]">
+                  <div className="w-12 h-12 rounded-full bg-[#BFC3C8]/20 border border-[#BFC3C8] flex items-center justify-center mx-auto text-[#E8E8E8]">
                     <Check className="w-6 h-6" />
                   </div>
                   <h4 className="font-serif text-xl text-white">
@@ -109,7 +109,7 @@ export function VipConciergeSection() {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="Lady / Lord..."
-                        className="w-full bg-white/5 border border-white/15 rounded-lg px-3.5 py-2.5 text-white placeholder-white/30 focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-white/5 border border-white/15 rounded-lg px-3.5 py-2.5 text-white placeholder-white/30 focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -122,7 +122,7 @@ export function VipConciergeSection() {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="client@vendome.com"
-                        className="w-full bg-white/5 border border-white/15 rounded-lg px-3.5 py-2.5 text-white placeholder-white/30 focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-white/5 border border-white/15 rounded-lg px-3.5 py-2.5 text-white placeholder-white/30 focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -135,7 +135,7 @@ export function VipConciergeSection() {
                       <select
                         value={formData.city}
                         onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                       >
                         <option value="Paris - 12 Place Vendôme">Paris - 12 Place Vendôme</option>
                         <option value="London - New Bond Street">London - New Bond Street</option>
@@ -153,7 +153,7 @@ export function VipConciergeSection() {
                         type="date"
                         value={formData.preferredDate}
                         onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2 text-white focus:border-[#BFA77A] focus:outline-none"
+                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2 text-white focus:border-[#BFC3C8] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -165,7 +165,7 @@ export function VipConciergeSection() {
                     <select
                       value={formData.interest}
                       onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
-                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                     >
                       <option value="Haute Joaillerie Commission">Haute Joaillerie Bespoke Commission</option>
                       <option value="Engagement & Solitaire Ring">Engagement & Solitaire Selection</option>
@@ -177,7 +177,7 @@ export function VipConciergeSection() {
 
                   <button
                     type="submit"
-                    className="w-full mt-4 py-3.5 px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all duration-300 shadow-lg cursor-pointer"
+                    className="w-full mt-4 py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all duration-300 shadow-lg cursor-pointer"
                   >
                     Confirm Private Invitation
                   </button>

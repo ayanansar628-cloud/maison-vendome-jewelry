@@ -37,22 +37,22 @@ export function CategoriesSection() {
   }).slice(0, 4);
 
   return (
-    <section className="relative w-full py-16 md:py-28 bg-[#050505] text-white border-t border-white/10">
+    <section className="relative w-full py-16 md:py-28 bg-[#000000] text-white border-t border-white/10">
       {/* Background glow */}
-      <div className="absolute top-1/3 left-0 w-96 h-96 bg-[#BFA77A]/5 blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/3 left-0 w-96 h-96 bg-[#BFC3C8]/5 blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-6">
           <div>
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFA77A] mb-3">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Interactive Haute Joaillerie Salons</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
               The Fine Jewellery
               <br />
-              <span className="italic font-light text-gradient-gold">
+              <span className="italic font-light silver-gradient-text">
                 Categories & Salons.
               </span>
             </h2>
@@ -74,7 +74,7 @@ export function CategoriesSection() {
                 onMouseEnter={() => setActiveCategorySlug(cat.slug)}
                 className={`px-4 sm:px-5 py-2.5 rounded-full text-xs uppercase tracking-[0.2em] font-medium transition-all duration-300 cursor-pointer shrink-0 flex items-center gap-2 border ${
                   isActive
-                    ? "bg-[#DFCCA4] text-black border-[#DFCCA4] shadow-[0_0_20px_rgba(223,204,164,0.35)] font-semibold"
+                    ? "bg-[#E8E8E8] text-black border-[#E8E8E8] shadow-[0_0_20px_rgba(223,204,164,0.35)] font-semibold"
                     : "bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border-white/10 hover:border-white/20"
                 }`}
               >
@@ -94,7 +94,7 @@ export function CategoriesSection() {
             <div className="lg:col-span-5 flex flex-col justify-between h-full">
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-3 py-1 rounded-full bg-[#BFA77A]/15 border border-[#BFA77A]/40 text-[#DFCCA4] text-[10px] uppercase tracking-widest font-mono">
+                  <span className="px-3 py-1 rounded-full bg-[#BFC3C8]/15 border border-[#BFC3C8]/40 text-[#E8E8E8] text-[10px] uppercase tracking-widest font-mono">
                     Salon {activeCategory.frenchName}
                   </span>
                   <span className="text-xs font-mono text-white/50">
@@ -105,7 +105,7 @@ export function CategoriesSection() {
                 <h3 className="font-serif text-2xl sm:text-4xl text-white mb-2 transition-all">
                   {activeCategory.name}
                 </h3>
-                <h4 className="text-xs uppercase tracking-[0.22em] text-[#BFA77A] font-sans font-medium mb-4">
+                <h4 className="text-xs uppercase tracking-[0.22em] text-[#BFC3C8] font-sans font-medium mb-4">
                   {activeCategory.subtitle}
                 </h4>
                 <p className="text-xs sm:text-sm text-white/70 font-sans leading-relaxed mb-6">
@@ -125,13 +125,13 @@ export function CategoriesSection() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] font-mono text-white/80">
                   <span>Atelier Vendôme</span>
-                  <span className="text-[#DFCCA4]">Certified Natural</span>
+                  <span className="text-[#E8E8E8]">Certified Natural</span>
                 </div>
               </div>
 
               <Link
                 href={`/shop?category=${activeCategory.slug}`}
-                className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3.5 rounded-full bg-white text-black hover:bg-[#DFCCA4] transition-all text-xs uppercase tracking-[0.2em] font-semibold group shadow-lg"
+                className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3.5 rounded-full bg-white text-black hover:bg-[#E8E8E8] transition-all text-xs uppercase tracking-[0.2em] font-semibold group shadow-lg"
               >
                 <span>Enter {activeCategory.name} Salon</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -146,7 +146,7 @@ export function CategoriesSection() {
                 </span>
                 <Link
                   href={`/shop?category=${activeCategory.slug}`}
-                  className="text-xs font-mono text-[#BFA77A] hover:text-white flex items-center gap-1 transition-colors"
+                  className="text-xs font-mono text-[#BFC3C8] hover:text-white flex items-center gap-1 transition-colors"
                 >
                   <span>View All</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -158,12 +158,12 @@ export function CategoriesSection() {
                 {matchingProducts.map((prod) => (
                   <div
                     key={prod.id}
-                    className="group relative rounded-2xl bg-black/60 border border-white/10 hover:border-[#BFA77A]/60 transition-all p-4 flex flex-col justify-between"
+                    className="group relative rounded-2xl bg-black/60 border border-white/10 hover:border-[#BFC3C8]/60 transition-all p-4 flex flex-col justify-between"
                   >
                     {/* Product Image */}
                     <Link
                       href={`/product/${prod.slug}`}
-                      className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#0c0c10] mb-3 block"
+                      className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#080808] mb-3 block"
                     >
                       <Image
                         src={prod.primaryImage}
@@ -173,7 +173,7 @@ export function CategoriesSection() {
                         sizes="(max-width: 640px) 100vw, 250px"
                       />
                       {prod.gemstone && (
-                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-[9px] font-mono text-[#DFCCA4]">
+                        <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-[9px] font-mono text-[#E8E8E8]">
                           {prod.gemstone.split(" ")[0]}
                         </div>
                       )}
@@ -181,12 +181,12 @@ export function CategoriesSection() {
 
                     {/* Info */}
                     <div>
-                      <span className="text-[9px] uppercase tracking-widest text-[#BFA77A] font-mono block">
+                      <span className="text-[9px] uppercase tracking-widest text-[#BFC3C8] font-mono block">
                         {prod.metal}
                       </span>
                       <Link
                         href={`/product/${prod.slug}`}
-                        className="font-serif text-sm sm:text-base text-white group-hover:text-[#DFCCA4] transition-colors line-clamp-1 block mt-0.5"
+                        className="font-serif text-sm sm:text-base text-white group-hover:text-[#E8E8E8] transition-colors line-clamp-1 block mt-0.5"
                       >
                         {prod.name}
                       </Link>
@@ -213,7 +213,7 @@ export function CategoriesSection() {
         {/* 3. MAGAZINE EDITORIAL CATEGORY TILES (Full Catalog Gallery) */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
-            <span className="text-xs uppercase tracking-[0.25em] text-[#BFA77A] font-semibold">
+            <span className="text-xs uppercase tracking-[0.25em] text-[#BFC3C8] font-semibold">
               The Comprehensive Salon Directory
             </span>
             <span className="text-xs font-mono text-white/40">
@@ -229,7 +229,7 @@ export function CategoriesSection() {
                 <Link
                   key={category.id}
                   href={`/shop?category=${category.slug}`}
-                  className={`group relative overflow-hidden rounded-2xl bg-[#0c0c10] border border-white/10 hover:border-[#BFA77A]/50 transition-all duration-700 flex flex-col justify-end p-6 md:p-8 ${
+                  className={`group relative overflow-hidden rounded-2xl bg-[#080808] border border-white/10 hover:border-[#BFC3C8]/50 transition-all duration-700 flex flex-col justify-end p-6 md:p-8 ${
                     isFeatured ? "md:col-span-2 lg:col-span-2 aspect-16/10" : "aspect-4/5"
                   }`}
                 >
@@ -248,7 +248,7 @@ export function CategoriesSection() {
                   {/* Top Badge */}
                   <div className="absolute top-6 left-6 right-6 flex items-center justify-between z-10">
                     {category.featuredBadge && (
-                      <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-[#BFA77A]/40 text-[#DFCCA4] text-[10px] uppercase tracking-widest font-medium">
+                      <span className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-[#BFC3C8]/40 text-[#E8E8E8] text-[10px] uppercase tracking-widest font-medium">
                         {category.featuredBadge}
                       </span>
                     )}
@@ -259,11 +259,11 @@ export function CategoriesSection() {
 
                   {/* Editorial Typography & Hover Details */}
                   <div className="relative z-10 transition-transform duration-500 group-hover:-translate-y-1">
-                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A] font-medium block">
+                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-medium block">
                       {category.frenchName}
                     </span>
 
-                    <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl text-white group-hover:text-[#DFCCA4] transition-colors mt-1">
+                    <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl text-white group-hover:text-[#E8E8E8] transition-colors mt-1">
                       {category.name}
                     </h3>
 
@@ -273,7 +273,7 @@ export function CategoriesSection() {
 
                     {/* Explore Collection Action */}
                     <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
-                      <span className="text-[11px] uppercase tracking-[0.2em] font-sans font-semibold text-white group-hover:text-[#BFA77A] flex items-center gap-2 transition-colors">
+                      <span className="text-[11px] uppercase tracking-[0.2em] font-sans font-semibold text-white group-hover:text-[#BFC3C8] flex items-center gap-2 transition-colors">
                         <span>Explore Salon</span>
                         <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                       </span>
@@ -284,7 +284,7 @@ export function CategoriesSection() {
                   </div>
 
                   {/* Hover Shimmer Line */}
-                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#BFA77A] to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-700" />
+                  <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#BFC3C8] to-transparent scale-x-0 group-hover:scale-x-100 transition-transform duration-700" />
                 </Link>
               );
             })}

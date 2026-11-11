@@ -89,20 +89,20 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-screen bg-[#000000] text-white">
       <Header />
 
       <div className="pt-28 pb-24 max-w-7xl mx-auto px-6 md:px-12">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFA77A] mb-3">
+          <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Salons Privés & Concierge</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
             Connect with Our
             <br />
-            <span className="italic font-light text-gradient-gold">
+            <span className="italic font-light silver-gradient-text">
               Master Joailliers.
             </span>
           </h1>
@@ -120,7 +120,7 @@ export default function ContactPage() {
               className="p-6 rounded-2xl bg-[#09090c] border border-white/10 space-y-3 flex flex-col justify-between"
             >
               <div>
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A] font-semibold block">
+                <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-semibold block">
                   International Salon
                 </span>
                 <h3 className="font-serif text-xl text-white mt-1">{salon.city}</h3>
@@ -128,7 +128,7 @@ export default function ContactPage() {
               </div>
 
               <div className="pt-4 border-t border-white/10 space-y-1.5 text-xs text-white/70">
-                <p className="text-[#DFCCA4]">{salon.email}</p>
+                <p className="text-[#E8E8E8]">{salon.email}</p>
                 <p className="text-white/40">{salon.hours}</p>
               </div>
             </div>
@@ -138,7 +138,7 @@ export default function ContactPage() {
         {/* Contact Form Section */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 bg-[#09090c] border border-white/10 rounded-3xl p-8 md:p-14 mb-24 shadow-[0_25px_60px_rgba(0,0,0,0.9)]">
           <div className="lg:col-span-5 space-y-6">
-            <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
               Direct Inquiries
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-white">
@@ -151,15 +151,15 @@ export default function ContactPage() {
 
             <div className="space-y-3 pt-4 border-t border-white/10 text-xs">
               <div className="flex items-center gap-3 text-white/80">
-                <Sparkles className="w-4 h-4 text-[#BFA77A]" />
+                <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
                 <span>Salons Privés: Paris • London • Geneva • New York</span>
               </div>
               <div className="flex items-center gap-3 text-white/80">
-                <Mail className="w-4 h-4 text-[#BFA77A]" />
+                <Mail className="w-4 h-4 text-[#BFC3C8]" />
                 <span>Private Desk: concierge@maisonvendome.com</span>
               </div>
               <div className="flex items-center gap-3 text-white/80">
-                <ShieldCheck className="w-4 h-4 text-[#BFA77A]" />
+                <ShieldCheck className="w-4 h-4 text-[#BFC3C8]" />
                 <span>Strict Confidentiality & Client Discretion Guaranteed</span>
               </div>
             </div>
@@ -168,7 +168,7 @@ export default function ContactPage() {
           <div className="lg:col-span-7">
             {isSent ? (
               <div className="py-16 text-center space-y-4">
-                <div className="w-14 h-14 rounded-full bg-[#BFA77A]/20 border border-[#BFA77A] flex items-center justify-center mx-auto text-[#DFCCA4]">
+                <div className="w-14 h-14 rounded-full bg-[#BFC3C8]/20 border border-[#BFC3C8] flex items-center justify-center mx-auto text-[#E8E8E8]">
                   <Check className="w-7 h-7" />
                 </div>
                 <h3 className="font-serif text-2xl text-white">Inquiry Received</h3>
@@ -188,7 +188,7 @@ export default function ContactPage() {
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -200,7 +200,7 @@ export default function ContactPage() {
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -214,7 +214,7 @@ export default function ContactPage() {
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -224,7 +224,7 @@ export default function ContactPage() {
                     <select
                       value={formData.salon}
                       onChange={(e) => setFormData({ ...formData, salon: e.target.value })}
-                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFA77A] focus:outline-none"
+                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                     >
                       <option value="Paris Flagship (Place Vendôme)">Paris Flagship (Place Vendôme)</option>
                       <option value="London Salon (New Bond St)">London Salon (New Bond St)</option>
@@ -244,13 +244,13 @@ export default function ContactPage() {
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="Specify diamond carat preferences, preferred appointment dates, or questions regarding our collection..."
-                    className="w-full bg-[#121217] border border-white/15 rounded-lg p-3 text-white placeholder-white/30 focus:border-[#BFA77A] focus:outline-none"
+                    className="w-full bg-[#121217] border border-white/15 rounded-lg p-3 text-white placeholder-white/30 focus:border-[#BFC3C8] focus:outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full py-4 px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer shadow-lg"
+                  className="w-full py-4 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer shadow-lg"
                 >
                   Submit Confidential Inquiry
                 </button>
@@ -262,7 +262,7 @@ export default function ContactPage() {
         {/* FAQs */}
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
-            <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
               Frequently Inquired
             </span>
             <h3 className="font-serif text-2xl sm:text-3xl text-white mt-1">
@@ -278,11 +278,11 @@ export default function ContactPage() {
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full p-5 text-left flex items-center justify-between text-sm font-serif text-white hover:text-[#DFCCA4] transition-colors"
+                  className="w-full p-5 text-left flex items-center justify-between text-sm font-serif text-white hover:text-[#E8E8E8] transition-colors"
                 >
                   <span>{faq.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#BFA77A] transition-transform ${
+                    className={`w-4 h-4 text-[#BFC3C8] transition-transform ${
                       openFaq === idx ? "rotate-180" : ""
                     }`}
                   />

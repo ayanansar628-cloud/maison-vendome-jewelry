@@ -30,7 +30,7 @@ import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Jewellery3DCanvas } from "@/components/3d/Jewellery3DCanvas";
-import { CustomerReviewsSection } from "@/components/reviews/CustomerReviewsSection";
+import { ProductReviewsAmazonStyle } from "@/components/product/ProductReviewsAmazonStyle";
 import { Product } from "@/types";
 import { PRODUCTS } from "@/data/products";
 import { useCart } from "@/context/CartContext";
@@ -217,7 +217,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     : product.primaryImage;
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-screen bg-[#000000] text-white">
       <Header />
 
       <div className="pt-24 sm:pt-28 pb-28 lg:pb-20 max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
@@ -238,7 +238,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {product.category}
           </Link>
           <ChevronRight className="w-3 h-3 text-white/30 shrink-0" />
-          <span className="text-[#BFA77A] truncate max-w-[200px]">{product.name}</span>
+          <span className="text-[#BFC3C8] truncate max-w-[200px]">{product.name}</span>
         </div>
 
         {/* Main Product Showcase Grid */}
@@ -251,7 +251,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 onClick={() => setActiveMode("visuals")}
                 className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   activeMode === "visuals"
-                    ? "bg-[#BFA77A] text-black shadow-md"
+                    ? "bg-[#BFC3C8] text-black shadow-md"
                     : "text-white/70 hover:text-white"
                 }`}
               >
@@ -263,7 +263,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 onClick={() => setActiveMode("3d")}
                 className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   activeMode === "3d"
-                    ? "bg-[#BFA77A] text-black shadow-md"
+                    ? "bg-[#BFC3C8] text-black shadow-md"
                     : "text-white/70 hover:text-white"
                 }`}
               >
@@ -279,7 +279,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 }}
                 className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   activeMode === "motion"
-                    ? "bg-[#BFA77A] text-black shadow-md"
+                    ? "bg-[#BFC3C8] text-black shadow-md"
                     : "text-white/70 hover:text-white"
                 }`}
               >
@@ -308,7 +308,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     sizes="(max-width: 1024px) 100vw, 700px"
                   />
                   <div className="absolute bottom-4 right-4 p-2.5 rounded-full bg-black/60 hover:bg-black text-white/90 border border-white/20 backdrop-blur-md transition-colors shadow-lg">
-                    <Maximize2 className="w-4 h-4 text-[#BFA77A]" />
+                    <Maximize2 className="w-4 h-4 text-[#BFC3C8]" />
                   </div>
                 </div>
               )}
@@ -324,7 +324,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       onClick={() => setThreeDSubMode("webgl")}
                       className={`px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all cursor-pointer ${
                         threeDSubMode === "webgl"
-                          ? "bg-[#BFA77A] text-black font-bold shadow-md"
+                          ? "bg-[#BFC3C8] text-black font-bold shadow-md"
                           : "text-white/70 hover:text-white"
                       }`}
                     >
@@ -334,7 +334,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       onClick={() => setThreeDSubMode("photo")}
                       className={`px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all cursor-pointer ${
                         threeDSubMode === "photo"
-                          ? "bg-[#BFA77A] text-black font-bold shadow-md"
+                          ? "bg-[#BFC3C8] text-black font-bold shadow-md"
                           : "text-white/70 hover:text-white"
                       }`}
                     >
@@ -391,7 +391,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       </div>
 
                       {/* 3D Telemetry HUD Overlay */}
-                      <div className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFA77A]/40 text-[10px] text-[#DFCCA4] font-mono flex items-center gap-2 shadow-lg">
+                      <div className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFC3C8]/40 text-[10px] text-[#E8E8E8] font-mono flex items-center gap-2 shadow-lg">
                         <span>Azimuth: {rotY}°</span>
                         <span>•</span>
                         <span>Zoom: {zoomLevel.toFixed(1)}x</span>
@@ -445,7 +445,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   })()}
 
                   {/* Active Motion Stage Badge */}
-                  <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFA77A]/50 text-[10px] text-[#DFCCA4] uppercase tracking-wider font-semibold shadow-lg">
+                  <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFC3C8]/50 text-[10px] text-[#E8E8E8] uppercase tracking-wider font-semibold shadow-lg">
                     {MOTION_STAGES[motionStage - 1].name}
                   </div>
 
@@ -453,7 +453,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
                     <button
                       onClick={() => setIsMotionPlaying(!isMotionPlaying)}
-                      className="p-2 rounded-full bg-black/80 hover:bg-[#BFA77A] text-white hover:text-black border border-white/20 transition-all cursor-pointer shadow-lg"
+                      className="p-2 rounded-full bg-black/80 hover:bg-[#BFC3C8] text-white hover:text-black border border-white/20 transition-all cursor-pointer shadow-lg"
                       title={isMotionPlaying ? "Pause Motion" : "Play Motion"}
                     >
                       {isMotionPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
@@ -475,7 +475,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     </div>
                     <div className="w-full h-1 bg-white/15 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#BFA77A] transition-all duration-300"
+                        className="h-full bg-[#BFC3C8] transition-all duration-300"
                         style={{ width: `${(motionStage / 8) * 100}%` }}
                       />
                     </div>
@@ -485,7 +485,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
               {/* Haute Joaillerie Hallmark */}
               {product.isHauteJoaillerie && (
-                <div className="absolute bottom-4 left-4 z-10 px-2.5 sm:px-3 py-1 rounded bg-[#BFA77A] text-black text-[9px] sm:text-[10px] uppercase tracking-widest font-bold shadow-md">
+                <div className="absolute bottom-4 left-4 z-10 px-2.5 sm:px-3 py-1 rounded bg-[#BFC3C8] text-black text-[9px] sm:text-[10px] uppercase tracking-widest font-bold shadow-md">
                   Place Vendôme Masterwork
                 </div>
               )}
@@ -497,7 +497,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {activeMode === "3d" && (
               <div className="p-4 rounded-xl bg-[#0d0d12] border border-white/10 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs uppercase tracking-wider text-[#BFA77A] font-semibold">
+                  <span className="text-xs uppercase tracking-wider text-[#BFC3C8] font-semibold">
                     Preset Perspectives
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -528,31 +528,31 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 text-xs">
                   <button
                     onClick={() => apply3DPreset(0, 0, 1.0)}
-                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
                   >
                     Front View (0°)
                   </button>
                   <button
                     onClick={() => apply3DPreset(90, 0, 1.1)}
-                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
                   >
                     Right Profile (90°)
                   </button>
                   <button
                     onClick={() => apply3DPreset(180, 0, 1.0)}
-                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
                   >
                     Back View (180°)
                   </button>
                   <button
                     onClick={() => apply3DPreset(270, 0, 1.1)}
-                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
                   >
                     Left Profile (270°)
                   </button>
                   <button
                     onClick={() => apply3DPreset(0, 25, 1.6)}
-                    className="col-span-2 sm:col-span-1 px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                    className="col-span-2 sm:col-span-1 px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFC3C8] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
                   >
                     Macro Close-Up
                   </button>
@@ -563,7 +563,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {/* In-Motion 8-Stage Direct Selector Pills */}
             {activeMode === "motion" && (
               <div className="p-3.5 rounded-xl bg-[#0d0d12] border border-white/10 space-y-2">
-                <span className="text-[10px] uppercase tracking-wider text-[#BFA77A] font-semibold block">
+                <span className="text-[10px] uppercase tracking-wider text-[#BFC3C8] font-semibold block">
                   Motion Choreography Stages
                 </span>
                 <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-[10px]">
@@ -576,7 +576,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       }}
                       className={`py-1.5 px-1 rounded border text-center transition-all truncate ${
                         motionStage === stg.id
-                          ? "bg-[#BFA77A] text-black font-bold border-[#BFA77A]"
+                          ? "bg-[#BFC3C8] text-black font-bold border-[#BFC3C8]"
                           : "bg-black/50 hover:bg-white/10 text-white/70 border-white/10"
                       }`}
                       title={stg.description}
@@ -599,7 +599,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   }}
                   className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-xl overflow-hidden border transition-all cursor-pointer ${
                     activeImageIndex === idx && activeMode === "visuals"
-                      ? "border-[#BFA77A] scale-105 shadow-md"
+                      ? "border-[#BFC3C8] scale-105 shadow-md"
                       : "border-white/15 opacity-60 hover:opacity-100"
                   }`}
                 >
@@ -612,7 +612,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           {/* Right Column: Pricing, Specs, Customization & Actions (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
             <div>
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-[#BFA77A] font-medium">
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-medium">
                 <Sparkles className="w-3 h-3" />
                 <span>{product.collection}</span>
               </div>
@@ -626,7 +626,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
             {/* Price Display */}
             <div className="flex items-baseline gap-4 py-3 border-y border-white/10">
-              <span className="text-2xl sm:text-3xl font-sans font-medium text-[#DFCCA4]">
+              <span className="text-2xl sm:text-3xl font-sans font-medium text-[#E8E8E8]">
                 {formatPrice(product.price)}
               </span>
               {product.originalPrice && (
@@ -650,7 +650,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <span className="text-white font-medium">Select Specification:</span>
                   <Link
                     href="/contact"
-                    className="text-[#BFA77A] text-[11px] hover:underline"
+                    className="text-[#BFC3C8] text-[11px] hover:underline"
                   >
                     Bespoke Size Guidance
                   </Link>
@@ -662,7 +662,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       onClick={() => setSelectedSize(size)}
                       className={`px-3.5 py-2 rounded-lg text-xs font-sans transition-all cursor-pointer ${
                         selectedSize === size
-                          ? "border border-[#BFA77A] bg-[#BFA77A]/15 text-white font-medium"
+                          ? "border border-[#BFC3C8] bg-[#BFC3C8]/15 text-white font-medium"
                           : "border border-white/15 bg-white/5 text-white/70 hover:border-white/30"
                       }`}
                     >
@@ -697,7 +697,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 <button
                   onClick={handleAddToCart}
                   disabled={isAdded}
-                  className="flex-1 py-3.5 px-4 sm:px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_25px_rgba(191,167,122,0.35)] cursor-pointer"
+                  className="flex-1 py-3.5 px-4 sm:px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_25px_rgba(191,195,200,0.35)] cursor-pointer"
                 >
                   {isAdded ? (
                     <>
@@ -742,11 +742,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {/* Trust and White Glove Delivery Badges */}
             <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/10 text-xs text-white/70">
               <div className="flex items-center gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
-                <Truck className="w-4 h-4 text-[#BFA77A] shrink-0" />
+                <Truck className="w-4 h-4 text-[#BFC3C8] shrink-0" />
                 <span className="text-[11px] leading-tight">Armored Courier & Insured Delivery</span>
               </div>
               <div className="flex items-center gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
-                <ShieldCheck className="w-4 h-4 text-[#BFA77A] shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#BFC3C8] shrink-0" />
                 <span className="text-[11px] leading-tight">GIA Certified & Place Vendôme Seal</span>
               </div>
             </div>
@@ -758,7 +758,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   onClick={() => setActiveTab("specifications")}
                   className={`cursor-pointer transition-colors ${
                     activeTab === "specifications"
-                      ? "text-[#BFA77A] font-semibold border-b-2 border-[#BFA77A] -mb-[9px] pb-2"
+                      ? "text-[#BFC3C8] font-semibold border-b-2 border-[#BFC3C8] -mb-[9px] pb-2"
                       : "text-white/60 hover:text-white"
                   }`}
                 >
@@ -768,7 +768,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   onClick={() => setActiveTab("heritage")}
                   className={`cursor-pointer transition-colors ${
                     activeTab === "heritage"
-                      ? "text-[#BFA77A] font-semibold border-b-2 border-[#BFA77A] -mb-[9px] pb-2"
+                      ? "text-[#BFC3C8] font-semibold border-b-2 border-[#BFC3C8] -mb-[9px] pb-2"
                       : "text-white/60 hover:text-white"
                   }`}
                 >
@@ -778,7 +778,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   onClick={() => setActiveTab("packaging")}
                   className={`cursor-pointer transition-colors ${
                     activeTab === "packaging"
-                      ? "text-[#BFA77A] font-semibold border-b-2 border-[#BFA77A] -mb-[9px] pb-2"
+                      ? "text-[#BFC3C8] font-semibold border-b-2 border-[#BFC3C8] -mb-[9px] pb-2"
                       : "text-white/60 hover:text-white"
                   }`}
                 >
@@ -817,7 +817,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     </div>
                     <div className="col-span-2 pt-2 border-t border-white/5">
                       <span className="text-white/40 block text-[11px]">Certificate of Origin:</span>
-                      <span className="text-[#DFCCA4] font-medium">{product.certificate}</span>
+                      <span className="text-[#E8E8E8] font-medium">{product.certificate}</span>
                     </div>
                   </div>
                 )}
@@ -825,7 +825,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 {activeTab === "heritage" && (
                   <div className="space-y-3">
                     <p>{product.story}</p>
-                    <p className="italic font-serif text-[#DFCCA4]">
+                    <p className="italic font-serif text-[#E8E8E8]">
                       Every gemstone is hand-inspected by our Master Gemologist at Place Vendôme before being cast in noble metal.
                     </p>
                   </div>
@@ -851,7 +851,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           <div className="mt-20 sm:mt-28 pt-12 sm:pt-16 border-t border-white/10">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+                <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
                   Harmonious Pairings
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl text-white mt-1">
@@ -860,7 +860,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </div>
               <Link
                 href="/shop"
-                className="text-xs uppercase tracking-[0.15em] text-[#BFA77A] hover:text-white flex items-center gap-1.5 transition-colors"
+                className="text-xs uppercase tracking-[0.15em] text-[#BFC3C8] hover:text-white flex items-center gap-1.5 transition-colors"
               >
                 <span>View All</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -879,10 +879,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       {/* Mobile Sticky Bottom Action Bar (Price, In-Motion / 3D Toggle, Acquire) */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0a0a0d]/95 backdrop-blur-xl border-t border-white/10 p-3 px-4 flex items-center justify-between gap-3 shadow-[0_-10px_35px_rgba(0,0,0,0.85)]">
         <div className="flex flex-col min-w-0">
-          <span className="text-[9px] uppercase tracking-wider text-[#BFA77A] font-medium truncate">
+          <span className="text-[9px] uppercase tracking-wider text-[#BFC3C8] font-medium truncate">
             {product.caratWeight.split(" ")[0]} • {product.metal.split(" ")[0]}
           </span>
-          <span className="text-base sm:text-lg font-sans font-bold text-[#DFCCA4]">
+          <span className="text-base sm:text-lg font-sans font-bold text-[#E8E8E8]">
             {formatPrice(product.price)}
           </span>
         </div>
@@ -890,16 +890,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setActiveMode(activeMode === "3d" ? "motion" : "3d")}
-            className="p-2.5 rounded-full bg-white/10 hover:bg-[#BFA77A] text-white hover:text-black border border-white/20 transition-colors cursor-pointer shadow-md text-xs flex items-center gap-1"
+            className="p-2.5 rounded-full bg-white/10 hover:bg-[#BFC3C8] text-white hover:text-black border border-white/20 transition-colors cursor-pointer shadow-md text-xs flex items-center gap-1"
           >
-            <RotateCw className="w-3.5 h-3.5 text-[#BFA77A]" />
+            <RotateCw className="w-3.5 h-3.5 text-[#BFC3C8]" />
             <span className="text-[10px] uppercase font-bold">{activeMode === "3d" ? "Motion" : "3D"}</span>
           </button>
 
           <button
             onClick={handleAddToCart}
             disabled={isAdded}
-            className="py-2.5 px-4 sm:px-5 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-lg cursor-pointer"
+            className="py-2.5 px-4 sm:px-5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-lg cursor-pointer"
           >
             {isAdded ? (
               <>
@@ -969,7 +969,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 key={i}
                 onClick={() => setActiveImageIndex(i)}
                 className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  activeImageIndex === i ? "w-8 bg-[#BFA77A]" : "w-2 bg-white/30"
+                  activeImageIndex === i ? "w-8 bg-[#BFC3C8]" : "w-2 bg-white/30"
                 }`}
               />
             ))}
@@ -978,10 +978,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       )}
 
       {/* Verified Patron Appraisals for this Creation */}
-      <CustomerReviewsSection
-        productSlug={product.slug}
-        productName={product.name}
-      />
+      <ProductReviewsAmazonStyle product={product} />
 
       <Footer />
     </main>

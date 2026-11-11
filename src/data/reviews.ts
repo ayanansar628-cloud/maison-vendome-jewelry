@@ -159,3 +159,4 @@ export function getReviewsStats(reviews: Review[]) {
 
   return { average, totalCount: total, breakdown, percentages };
 }
+

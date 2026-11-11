@@ -69,7 +69,7 @@ export function QuickViewModal() {
 
         {/* Left: Media Column */}
         <div className="w-full md:w-1/2 bg-black flex flex-col justify-between p-6 border-b md:border-b-0 md:border-r border-white/10">
-          <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#050505] border border-white/10">
+          <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#000000] border border-white/10">
             {showVideo && selectedProduct.videoUrl ? (
               <video
                 src={selectedProduct.videoUrl}
@@ -95,14 +95,14 @@ export function QuickViewModal() {
                 onClick={() => setShowVideo(!showVideo)}
                 className="absolute bottom-3 left-3 px-3 py-1.5 rounded-full bg-black/70 hover:bg-black backdrop-blur-md border border-white/20 text-xs text-white flex items-center gap-1.5 transition-colors"
               >
-                <Video className="w-3.5 h-3.5 text-[#BFA77A]" />
+                <Video className="w-3.5 h-3.5 text-[#BFC3C8]" />
                 <span>{showVideo ? "View Still Image" : "Inspect Motion"}</span>
               </button>
             )}
 
             {/* Haute Joaillerie Badge */}
             {selectedProduct.isHauteJoaillerie && (
-              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#BFA77A]/90 text-black text-[9px] uppercase tracking-widest font-bold">
+              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#BFC3C8]/90 text-black text-[9px] uppercase tracking-widest font-bold">
                 Haute Joaillerie
               </div>
             )}
@@ -119,7 +119,7 @@ export function QuickViewModal() {
                 }}
                 className={`relative w-14 h-14 shrink-0 rounded-lg overflow-hidden border transition-all ${
                   activeImageIndex === idx && !showVideo
-                    ? "border-[#BFA77A] scale-105"
+                    ? "border-[#BFC3C8] scale-105"
                     : "border-white/10 opacity-60 hover:opacity-100"
                 }`}
               >
@@ -133,7 +133,7 @@ export function QuickViewModal() {
         <div className="w-full md:w-1/2 p-6 md:p-8 flex flex-col justify-between overflow-y-auto max-h-[85vh]">
           <div className="space-y-4">
             <div>
-              <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFA77A] font-medium block">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-medium block">
                 {selectedProduct.collection}
               </span>
               <h3 className="font-serif text-2xl md:text-3xl text-white mt-1 leading-tight">
@@ -145,7 +145,7 @@ export function QuickViewModal() {
             </div>
 
             <div className="flex items-baseline gap-3 pt-1 border-t border-white/10">
-              <span className="text-2xl font-sans font-medium text-[#DFCCA4]">
+              <span className="text-2xl font-sans font-medium text-[#E8E8E8]">
                 {formatPrice(selectedProduct.price)}
               </span>
               {selectedProduct.originalPrice && (
@@ -186,7 +186,7 @@ export function QuickViewModal() {
               <div className="space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-white/70">Select Size:</span>
-                  <span className="text-[#BFA77A] text-[11px] cursor-pointer hover:underline">
+                  <span className="text-[#BFC3C8] text-[11px] cursor-pointer hover:underline">
                     Complimentary Sizing
                   </span>
                 </div>
@@ -197,7 +197,7 @@ export function QuickViewModal() {
                       onClick={() => setSelectedSize(size)}
                       className={`px-3 py-1.5 rounded text-xs border transition-all ${
                         currentSize === size
-                          ? "border-[#BFA77A] bg-[#BFA77A]/15 text-white"
+                          ? "border-[#BFC3C8] bg-[#BFC3C8]/15 text-white"
                           : "border-white/10 text-white/70 hover:border-white/30"
                       }`}
                     >
@@ -215,7 +215,7 @@ export function QuickViewModal() {
               <button
                 onClick={handleAddToCart}
                 disabled={isAdded}
-                className="flex-1 py-3 px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_20px_rgba(191,167,122,0.3)] cursor-pointer"
+                className="flex-1 py-3 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_20px_rgba(191,195,200,0.3)] cursor-pointer"
               >
                 {isAdded ? (
                   <>
@@ -249,13 +249,13 @@ export function QuickViewModal() {
 
             <div className="flex items-center justify-between text-xs text-white/50 pt-1">
               <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#BFA77A]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#BFC3C8]" />
                 <span>Certified {selectedProduct.certificate}</span>
               </div>
               <Link
                 href={`/product/${selectedProduct.slug}`}
                 onClick={closeQuickView}
-                className="text-[#DFCCA4] hover:underline flex items-center gap-1 text-[11px]"
+                className="text-[#E8E8E8] hover:underline flex items-center gap-1 text-[11px]"
               >
                 Complete Dossier <ArrowRight className="w-3 h-3" />
               </Link>

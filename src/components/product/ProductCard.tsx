@@ -58,14 +58,14 @@ export function ProductCard({
 
   return (
     <div
-      className="group relative flex flex-col bg-[#0b0b0e] border border-white/8 hover:border-[#BFA77A]/40 rounded-xl overflow-hidden transition-all duration-500 hover:shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
+      className="group relative flex flex-col bg-[#080808] border border-white/8 hover:border-[#BFC3C8]/40 rounded-xl overflow-hidden transition-all duration-500 hover:shadow-[0_15px_40px_rgba(0,0,0,0.8)]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Product Image Area */}
       <Link
         href={`/product/${product.slug}`}
-        className={`relative w-full ${aspectClass} overflow-hidden bg-[#050505] block`}
+        className={`relative w-full ${aspectClass} overflow-hidden bg-[#000000] block`}
       >
         {/* Primary Image */}
         <Image
@@ -101,7 +101,7 @@ export function ProductCard({
         <div className="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex items-start justify-between z-10 pointer-events-none">
           <div className="flex flex-col gap-1 items-start">
             {product.isHauteJoaillerie && (
-              <span className="px-2 py-0.5 rounded bg-[#BFA77A] text-black text-[8px] sm:text-[9px] uppercase tracking-widest font-bold shadow-md">
+              <span className="px-2 py-0.5 rounded bg-[#BFC3C8] text-black text-[8px] sm:text-[9px] uppercase tracking-widest font-bold shadow-md">
                 Haute Joaillerie
               </span>
             )}
@@ -111,7 +111,7 @@ export function ProductCard({
               </span>
             )}
             {product.isNew && (
-              <span className="px-2 py-0.5 rounded bg-white/10 backdrop-blur-md text-[#DFCCA4] text-[8px] sm:text-[9px] uppercase tracking-widest font-medium border border-[#BFA77A]/30">
+              <span className="px-2 py-0.5 rounded bg-white/10 backdrop-blur-md text-[#E8E8E8] text-[8px] sm:text-[9px] uppercase tracking-widest font-medium border border-[#BFC3C8]/30">
                 Nouveauté
               </span>
             )}
@@ -143,13 +143,13 @@ export function ProductCard({
             onClick={handleOpenQuickView}
             className="flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg bg-black/85 hover:bg-black text-white text-[11px] sm:text-xs font-sans tracking-wider border border-white/20 hover:border-white/40 backdrop-blur-md flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Eye className="w-3.5 h-3.5 text-[#BFA77A]" />
+            <Eye className="w-3.5 h-3.5 text-[#BFC3C8]" />
             <span className="truncate">Quick View</span>
           </button>
           <button
             onClick={handleAddToCart}
             disabled={isAdded}
-            className="p-1.5 sm:p-2 rounded-lg bg-[#BFA77A] hover:bg-white text-black transition-colors flex items-center justify-center shadow-lg cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-lg bg-[#BFC3C8] hover:bg-white text-black transition-colors flex items-center justify-center shadow-lg cursor-pointer"
             aria-label="Add to bag"
           >
             {isAdded ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-800" /> : <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
@@ -161,7 +161,7 @@ export function ProductCard({
       <div className="p-2.5 sm:p-4 md:p-5 flex flex-col justify-between flex-1">
         <div>
           <div className="flex items-center justify-between">
-            <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#BFA77A] font-medium truncate max-w-[65%]">
+            <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#BFC3C8] font-medium truncate max-w-[65%]">
               {product.collection}
             </span>
             <span className="text-[9px] sm:text-[10px] text-white/40 uppercase tracking-wider font-mono">
@@ -170,7 +170,7 @@ export function ProductCard({
           </div>
 
           <Link href={`/product/${product.slug}`} className="block group/title mt-1">
-            <h3 className="font-serif text-sm sm:text-lg md:text-xl text-white group-hover/title:text-[#DFCCA4] transition-colors leading-snug line-clamp-1">
+            <h3 className="font-serif text-sm sm:text-lg md:text-xl text-white group-hover/title:text-[#E8E8E8] transition-colors leading-snug line-clamp-1">
               {product.name}
             </h3>
           </Link>
@@ -195,10 +195,10 @@ export function ProductCard({
 
           <button
             onClick={handleAddToCart}
-            className="text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.15em] font-sans font-semibold text-[#BFA77A] group-hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+            className="text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.15em] font-sans font-semibold text-[#BFC3C8] group-hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
           >
             <span className="hidden xs:inline">Acquire</span>
-            <Sparkles className="w-3 h-3 text-[#BFA77A]" />
+            <Sparkles className="w-3 h-3 text-[#BFC3C8]" />
           </button>
         </div>
       </div>

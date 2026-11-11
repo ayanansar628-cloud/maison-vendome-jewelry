@@ -57,7 +57,7 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${cinzel.variable} ${montserrat.variable} dark`}
     >
-      <body className="min-h-screen bg-[#050505] text-white font-sans antialiased selection:bg-[#BFA77A] selection:text-black">
+      <body className="min-h-screen bg-[#000000] text-white font-sans antialiased selection:bg-[#BFC3C8] selection:text-black">
         <Providers>
           <CustomCursor />
           {children}

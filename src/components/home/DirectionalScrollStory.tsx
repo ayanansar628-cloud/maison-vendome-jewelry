@@ -52,9 +52,9 @@ export function DirectionalScrollStory() {
   }, []);
 
   return (
-    <div className="relative w-full bg-[#050505] text-white overflow-hidden">
+    <div className="relative w-full bg-[#000000] text-white overflow-hidden">
       {/* Subtle Ambient Blueprint Grid */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(#BFA77A_1px,transparent_1px)] [background-size:48px_48px]" />
+      <div className="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(#BFC3C8_1px,transparent_1px)] [background-size:48px_48px]" />
 
       {/* ===================================================================
           SCENE 1: Left-Side Reveal (Diamond Ring & Headline from Left)
@@ -73,7 +73,7 @@ export function DirectionalScrollStory() {
               }deg)`,
             }}
           >
-            <div className="relative w-full max-w-md mx-auto aspect-square rounded-3xl overflow-hidden bg-[#0c0c10] border border-[#BFA77A]/40 p-4 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_40px_rgba(191,167,122,0.15)] group">
+            <div className="relative w-full max-w-md mx-auto aspect-square rounded-3xl overflow-hidden bg-[#080808] border border-[#BFC3C8]/40 p-4 shadow-[0_25px_70px_rgba(0,0,0,0.9),0_0_40px_rgba(191,195,200,0.15)] group">
               <Image
                 src={ringProduct.primaryImage}
                 alt={ringProduct.name}
@@ -93,7 +93,7 @@ export function DirectionalScrollStory() {
                 }}
               />
 
-              <div className="absolute top-4 left-4 px-3 py-1 rounded bg-[#BFA77A] text-black text-[10px] uppercase tracking-wider font-bold shadow-md">
+              <div className="absolute top-4 left-4 px-3 py-1 rounded bg-[#BFC3C8] text-black text-[10px] uppercase tracking-wider font-bold shadow-md">
                 5.20 Carats • D / IF
               </div>
             </div>
@@ -106,7 +106,7 @@ export function DirectionalScrollStory() {
               transform: `translateY(${(0.5 - p1) * 30}px)`,
             }}
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Visual Reveal 01 • Entrée Gauche</span>
             </div>
@@ -114,7 +114,7 @@ export function DirectionalScrollStory() {
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white leading-tight">
               L&apos;Étoile Solitaire.
               <br />
-              <span className="italic font-light text-gradient-gold">
+              <span className="italic font-light silver-gradient-text">
                 Infinite Light Refraction.
               </span>
             </h2>
@@ -127,11 +127,11 @@ export function DirectionalScrollStory() {
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] uppercase text-[#BFA77A] font-semibold block">Cut & Symmetry</span>
+                <span className="text-[10px] uppercase text-[#BFC3C8] font-semibold block">Cut & Symmetry</span>
                 <span className="text-white font-medium">Triple Excellent GIA</span>
               </div>
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] uppercase text-[#BFA77A] font-semibold block">Noble Metal</span>
+                <span className="text-[10px] uppercase text-[#BFC3C8] font-semibold block">Noble Metal</span>
                 <span className="text-white font-medium">Platinum 950 Hand-Chiseled</span>
               </div>
             </div>
@@ -139,7 +139,7 @@ export function DirectionalScrollStory() {
             <div className="pt-2 flex items-center gap-4">
               <button
                 onClick={() => openQuickView(ringProduct)}
-                className="px-6 py-3 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg"
+                className="px-6 py-3 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg"
               >
                 <Eye className="w-4 h-4" />
                 <span>Examine Specimen</span>
@@ -147,7 +147,7 @@ export function DirectionalScrollStory() {
 
               <Link
                 href={`/product/${ringProduct.slug}`}
-                className="text-xs uppercase tracking-wider text-[#DFCCA4] hover:text-white flex items-center gap-1.5 transition-colors"
+                className="text-xs uppercase tracking-wider text-[#E8E8E8] hover:text-white flex items-center gap-1.5 transition-colors"
               >
                 <span>Full Dossier</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -180,7 +180,7 @@ export function DirectionalScrollStory() {
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white leading-tight">
               Vert Impérial.
               <br />
-              <span className="italic font-light text-gradient-gold">
+              <span className="italic font-light silver-gradient-text">
                 The Muzo Heritage Emerald.
               </span>
             </h2>
@@ -193,11 +193,11 @@ export function DirectionalScrollStory() {
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] uppercase text-[#BFA77A] font-semibold block">Origin & Treatment</span>
+                <span className="text-[10px] uppercase text-[#BFC3C8] font-semibold block">Origin & Treatment</span>
                 <span className="text-white font-medium">Muzo Colombia • Unheated</span>
               </div>
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
-                <span className="text-[10px] uppercase text-[#BFA77A] font-semibold block">Certificates</span>
+                <span className="text-[10px] uppercase text-[#BFC3C8] font-semibold block">Certificates</span>
                 <span className="text-white font-medium">SSEF & Gübelin Dossiers</span>
               </div>
             </div>
@@ -205,7 +205,7 @@ export function DirectionalScrollStory() {
             <div className="pt-2 flex items-center gap-4">
               <button
                 onClick={() => openQuickView(emeraldProduct)}
-                className="px-6 py-3 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg"
+                className="px-6 py-3 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg"
               >
                 <Eye className="w-4 h-4" />
                 <span>Examine Specimen</span>
@@ -213,7 +213,7 @@ export function DirectionalScrollStory() {
 
               <Link
                 href={`/product/${emeraldProduct.slug}`}
-                className="text-xs uppercase tracking-wider text-[#DFCCA4] hover:text-white flex items-center gap-1.5 transition-colors"
+                className="text-xs uppercase tracking-wider text-[#E8E8E8] hover:text-white flex items-center gap-1.5 transition-colors"
               >
                 <span>Full Dossier</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -255,7 +255,7 @@ export function DirectionalScrollStory() {
         className="relative w-full py-20 md:py-32 px-4 sm:px-6 md:px-12 max-w-6xl mx-auto border-t border-white/10 text-center"
       >
         <div className="space-y-4 max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Visual Reveal 03 • 3D Cinematic Depth</span>
           </div>
@@ -263,7 +263,7 @@ export function DirectionalScrollStory() {
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
             Portée en Mouvement.
             <br />
-            <span className="italic font-light text-gradient-gold">
+            <span className="italic font-light silver-gradient-text">
               Living Geometry of Gold.
             </span>
           </h2>
@@ -296,7 +296,7 @@ export function DirectionalScrollStory() {
             <span className="uppercase tracking-widest font-mono text-[10px]">
               Place Vendôme Private Salons
             </span>
-            <span className="text-[#DFCCA4] text-[10px] uppercase tracking-wider font-semibold">
+            <span className="text-[#E8E8E8] text-[10px] uppercase tracking-wider font-semibold">
               Live Model Choreography
             </span>
           </div>
@@ -318,7 +318,7 @@ export function DirectionalScrollStory() {
               transform: `translateY(${(0.5 - p4) * 30}px)`,
             }}
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFA77A]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Visual Reveal 04 • Premier Plan</span>
             </div>
@@ -326,7 +326,7 @@ export function DirectionalScrollStory() {
             <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white leading-tight">
               L&apos;Articulation Parfaite.
               <br />
-              <span className="italic font-light text-gradient-gold">
+              <span className="italic font-light silver-gradient-text">
                 15.00 Carats of Pure Flexion.
               </span>
             </h2>
@@ -339,7 +339,7 @@ export function DirectionalScrollStory() {
             <div className="pt-2 flex items-center gap-4">
               <button
                 onClick={() => openQuickView(braceletProduct)}
-                className="px-6 py-3 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg"
+                className="px-6 py-3 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg"
               >
                 <Eye className="w-4 h-4" />
                 <span>Examine Specimen</span>
@@ -347,7 +347,7 @@ export function DirectionalScrollStory() {
 
               <Link
                 href={`/product/${braceletProduct.slug}`}
-                className="text-xs uppercase tracking-wider text-[#DFCCA4] hover:text-white flex items-center gap-1.5 transition-colors"
+                className="text-xs uppercase tracking-wider text-[#E8E8E8] hover:text-white flex items-center gap-1.5 transition-colors"
               >
                 <span>Full Dossier</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -371,7 +371,7 @@ export function DirectionalScrollStory() {
 
             {/* Foreground Jewelry Pop-out */}
             <div
-              className="relative w-64 sm:w-80 aspect-square rounded-3xl overflow-hidden bg-black/90 border-2 border-[#BFA77A]/60 shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_35px_rgba(191,167,122,0.2)] p-4 will-change-transform z-10"
+              className="relative w-64 sm:w-80 aspect-square rounded-3xl overflow-hidden bg-black/90 border-2 border-[#BFC3C8]/60 shadow-[0_30px_90px_rgba(0,0,0,0.95),0_0_35px_rgba(191,195,200,0.2)] p-4 will-change-transform z-10"
               style={{
                 transform: `perspective(1000px) translateZ(${30 + p4 * 60}px) scale(${
                   0.98 + p4 * 0.08
@@ -385,7 +385,7 @@ export function DirectionalScrollStory() {
                 className="object-cover rounded-2xl"
                 sizes="(max-width: 1024px) 100vw, 400px"
               />
-              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#BFA77A] text-black text-[9px] uppercase tracking-wider font-bold shadow-md">
+              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#BFC3C8] text-black text-[9px] uppercase tracking-wider font-bold shadow-md">
                 Foreground Layer
               </div>
             </div>
@@ -401,7 +401,7 @@ export function DirectionalScrollStory() {
         className="relative w-full py-20 md:py-36 px-4 sm:px-6 md:px-12 max-w-5xl mx-auto border-t border-white/10 text-center"
       >
         <div className="space-y-4 max-w-2xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#BFA77A]/20 border border-[#BFA77A]/40 text-[10px] uppercase tracking-[0.25em] text-[#DFCCA4]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#BFC3C8]/20 border border-[#BFC3C8]/40 text-[10px] uppercase tracking-[0.25em] text-[#E8E8E8]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Visual Reveal 05 • Zoom Avant Ultime</span>
           </div>
@@ -409,7 +409,7 @@ export function DirectionalScrollStory() {
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
             The Place Vendôme
             <br />
-            <span className="italic font-light text-gradient-gold">
+            <span className="italic font-light silver-gradient-text">
               Royal Rivière • 38.50 Carats.
             </span>
           </h2>
@@ -417,7 +417,7 @@ export function DirectionalScrollStory() {
 
         {/* Zooming Jewel Stage */}
         <div
-          className="relative w-64 sm:w-80 md:w-96 mx-auto aspect-square rounded-3xl overflow-hidden bg-black/95 border-2 border-[#BFA77A]/70 shadow-[0_40px_100px_rgba(191,167,122,0.35)] p-4 will-change-transform mb-8"
+          className="relative w-64 sm:w-80 md:w-96 mx-auto aspect-square rounded-3xl overflow-hidden bg-black/95 border-2 border-[#BFC3C8]/70 shadow-[0_40px_100px_rgba(191,195,200,0.35)] p-4 will-change-transform mb-8"
           style={{
             transform: `scale(${0.92 + p5 * 0.16})`,
           }}
@@ -440,7 +440,7 @@ export function DirectionalScrollStory() {
             }}
           />
 
-          <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#BFA77A] text-black text-[9px] uppercase tracking-wider font-bold shadow-md">
+          <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#BFC3C8] text-black text-[9px] uppercase tracking-wider font-bold shadow-md">
             Magnum Opus
           </div>
         </div>
@@ -448,7 +448,7 @@ export function DirectionalScrollStory() {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <button
             onClick={() => openQuickView(royalNecklace)}
-            className="px-8 py-3.5 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center gap-2 transition-all cursor-pointer shadow-xl"
+            className="px-8 py-3.5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center gap-2 transition-all cursor-pointer shadow-xl"
           >
             <Eye className="w-4 h-4" />
             <span>Examine Royal Rivière</span>

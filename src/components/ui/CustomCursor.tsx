@@ -80,7 +80,7 @@ export function CustomCursor() {
         }}
       >
         <div
-          className={`w-1.5 h-1.5 rounded-full bg-[#BFA77A] shadow-[0_0_8px_#BFA77A] transition-all duration-200 ${
+          className={`w-1.5 h-1.5 rounded-full bg-[#BFC3C8] shadow-[0_0_8px_#BFC3C8] transition-all duration-200 ${
             isHovering ? "scale-150 bg-white" : ""
           }`}
         />
@@ -101,7 +101,7 @@ export function CustomCursor() {
         <div
           className={`w-full h-full rounded-full border transition-all duration-300 ${
             isHovering
-              ? "border-[#BFA77A] bg-[#BFA77A]/10 scale-110"
+              ? "border-[#BFC3C8] bg-[#BFC3C8]/10 scale-110"
               : "border-white/20 bg-transparent"
           }`}
         />

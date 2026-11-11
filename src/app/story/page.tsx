@@ -38,7 +38,7 @@ const TIMELINE = [
 
 export default function StoryPage() {
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-screen bg-[#000000] text-white">
       <Header />
 
       {/* Cinematic Hero */}
@@ -54,14 +54,14 @@ export default function StoryPage() {
         </div>
 
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-[0.3em] text-[#BFA77A] mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-4">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Fondée Place Vendôme Paris • 1894</span>
           </div>
           <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl text-white">
             A Sanctuary of
             <br />
-            <span className="italic font-light text-gradient-gold">
+            <span className="italic font-light silver-gradient-text">
               French Haute Joaillerie.
             </span>
           </h1>
@@ -73,7 +73,7 @@ export default function StoryPage() {
 
       {/* Historical Narrative */}
       <section className="py-24 max-w-5xl mx-auto px-6 md:px-12 text-center space-y-6">
-        <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFA77A]">
+        <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">
           Philosophy & Heritage
         </span>
         <h2 className="font-serif text-3xl sm:text-5xl text-white">
@@ -90,7 +90,7 @@ export default function StoryPage() {
       <section className="py-20 bg-[#08080a] border-y border-white/10">
         <div className="max-w-6xl mx-auto px-6 md:px-12">
           <div className="text-center mb-16">
-            <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFA77A]">
+            <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">
               Centuries of Elegance
             </span>
             <h3 className="font-serif text-3xl sm:text-4xl text-white mt-1">
@@ -105,7 +105,7 @@ export default function StoryPage() {
                 className="p-6 rounded-2xl bg-[#0d0d12] border border-white/10 space-y-3 relative flex flex-col justify-between"
               >
                 <div>
-                  <span className="font-mono text-3xl font-light text-[#BFA77A] block">
+                  <span className="font-mono text-3xl font-light text-[#BFC3C8] block">
                     {item.year}
                   </span>
                   <h4 className="font-serif text-lg text-white mt-2 leading-snug">
@@ -124,7 +124,7 @@ export default function StoryPage() {
       {/* The 5 Acts of Craftsmanship */}
       <section id="craftsmanship" className="py-28 max-w-6xl mx-auto px-6 md:px-12">
         <div className="text-center max-w-xl mx-auto mb-16">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFA77A]">
+          <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">
             Atelier Savoir-Faire
           </span>
           <h3 className="font-serif text-3xl sm:text-5xl text-white mt-1">
@@ -146,13 +146,13 @@ export default function StoryPage() {
                 }`}
               >
                 <Image src={stage.image} alt={stage.title} fill className="object-cover" sizes="600px" />
-                <div className="absolute top-4 left-4 px-3 py-1 rounded bg-black/60 backdrop-blur-md text-[#DFCCA4] text-[10px] uppercase tracking-widest font-mono">
+                <div className="absolute top-4 left-4 px-3 py-1 rounded bg-black/60 backdrop-blur-md text-[#E8E8E8] text-[10px] uppercase tracking-widest font-mono">
                   {stage.duration}
                 </div>
               </div>
 
               <div className={`lg:col-span-6 space-y-4 ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
-                <span className="font-mono text-4xl font-light text-[#BFA77A]">
+                <span className="font-mono text-4xl font-light text-[#BFC3C8]">
                   {stage.number}
                 </span>
                 <h4 className="font-serif text-2xl sm:text-3xl text-white">
@@ -164,7 +164,7 @@ export default function StoryPage() {
                 <p className="text-sm text-white/70 font-sans leading-relaxed">
                   {stage.description}
                 </p>
-                <blockquote className="border-l-2 border-[#BFA77A] pl-4 italic font-serif text-sm text-[#DFCCA4]">
+                <blockquote className="border-l-2 border-[#BFC3C8] pl-4 italic font-serif text-sm text-[#E8E8E8]">
                   &ldquo;{stage.quote}&rdquo;
                 </blockquote>
               </div>
@@ -177,7 +177,7 @@ export default function StoryPage() {
       <section id="gemology" className="py-24 bg-[#0a0a0d] border-t border-white/10">
         <div className="max-w-6xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="p-8 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <Gem className="w-8 h-8 text-[#BFA77A]" />
+            <Gem className="w-8 h-8 text-[#BFC3C8]" />
             <h4 className="font-serif text-xl text-white">Type IIa Diamond Purity</h4>
             <p className="text-xs text-white/60 leading-relaxed">
               We exclusively select Type IIa diamonds—the purest chemical classification
@@ -186,7 +186,7 @@ export default function StoryPage() {
           </div>
 
           <div className="p-8 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <ShieldCheck className="w-8 h-8 text-[#BFA77A]" />
+            <ShieldCheck className="w-8 h-8 text-[#BFC3C8]" />
             <h4 className="font-serif text-xl text-white">Responsible Jewellery Council</h4>
             <p className="text-xs text-white/60 leading-relaxed">
               100% of our metals and stones comply with the highest international human rights,
@@ -195,7 +195,7 @@ export default function StoryPage() {
           </div>
 
           <div className="p-8 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <Award className="w-8 h-8 text-[#BFA77A]" />
+            <Award className="w-8 h-8 text-[#BFC3C8]" />
             <h4 className="font-serif text-xl text-white">Dual Certification</h4>
             <p className="text-xs text-white/60 leading-relaxed">
               Every creation exceeding 1 carat is accompanied by independent GIA, Gübelin,
@@ -212,7 +212,7 @@ export default function StoryPage() {
         </h3>
         <Link
           href="/contact"
-          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors"
+          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors"
         >
           <span>Book Private Salon Appointment</span>
           <ArrowRight className="w-4 h-4" />

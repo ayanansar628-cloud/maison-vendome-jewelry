@@ -88,7 +88,7 @@ export function LuxuryVideo({
   const currentPoster = isMobile && mobilePoster ? mobilePoster : poster;
 
   return (
-    <div className={`relative w-full h-full overflow-hidden bg-[#050505] ${className}`}>
+    <div className={`relative w-full h-full overflow-hidden bg-[#000000] ${className}`}>
       {/* High-res poster base layer: Always present so screen is NEVER black */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -145,14 +145,14 @@ export function LuxuryVideo({
           <button
             onClick={togglePlay}
             aria-label={isPlaying ? "Pause video" : "Play video"}
-            className="p-2.5 rounded-full bg-black/40 hover:bg-black/80 backdrop-blur-md border border-white/10 hover:border-[#BFA77A]/50 text-white/70 hover:text-white transition-all duration-300"
+            className="p-2.5 rounded-full bg-black/40 hover:bg-black/80 backdrop-blur-md border border-white/10 hover:border-[#BFC3C8]/50 text-white/70 hover:text-white transition-all duration-300"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
           </button>
           <button
             onClick={toggleMute}
             aria-label={isMuted ? "Unmute video" : "Mute video"}
-            className="p-2.5 rounded-full bg-black/40 hover:bg-black/80 backdrop-blur-md border border-white/10 hover:border-[#BFA77A]/50 text-white/70 hover:text-white transition-all duration-300"
+            className="p-2.5 rounded-full bg-black/40 hover:bg-black/80 backdrop-blur-md border border-white/10 hover:border-[#BFC3C8]/50 text-white/70 hover:text-white transition-all duration-300"
           >
             {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
           </button>

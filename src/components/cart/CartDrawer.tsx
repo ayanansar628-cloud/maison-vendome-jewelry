@@ -68,7 +68,7 @@ export function CartDrawer() {
           {/* Header */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-[#BFA77A]" />
+              <Sparkles className="w-4 h-4 text-[#BFC3C8]" />
               <h2 className="font-display tracking-[0.2em] text-sm uppercase text-white">
                 Your Shopping Bag ({itemCount})
               </h2>
@@ -83,8 +83,8 @@ export function CartDrawer() {
           </div>
 
           {/* Luxury Insurance Guarantee Bar */}
-          <div className="bg-[#121216] px-6 py-2.5 border-b border-white/5 flex items-center gap-2 text-[11px] text-[#DFCCA4]">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#BFA77A]" />
+          <div className="bg-[#121216] px-6 py-2.5 border-b border-white/5 flex items-center gap-2 text-[11px] text-[#E8E8E8]">
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#BFC3C8]" />
             <span>Complimentary Armored Courier & Fully Insured Shipping</span>
           </div>
 
@@ -101,7 +101,7 @@ export function CartDrawer() {
                 </p>
                 <button
                   onClick={closeCart}
-                  className="mt-4 px-6 py-2.5 rounded-full bg-[#BFA77A] text-black text-xs font-semibold uppercase tracking-wider hover:bg-white transition-colors inline-block"
+                  className="mt-4 px-6 py-2.5 rounded-full bg-[#BFC3C8] text-black text-xs font-semibold uppercase tracking-wider hover:bg-white transition-colors inline-block"
                 >
                   Explore Creations
                 </button>
@@ -175,7 +175,7 @@ export function CartDrawer() {
                           </button>
                         </div>
 
-                        <span className="text-sm font-sans font-medium text-[#DFCCA4]">
+                        <span className="text-sm font-sans font-medium text-[#E8E8E8]">
                           {formatPrice(item.product.price * item.quantity)}
                         </span>
                       </div>
@@ -187,7 +187,7 @@ export function CartDrawer() {
                 <div className="p-4 rounded-lg bg-white/5 border border-white/10 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <Gift className="w-4 h-4 text-[#BFA77A]" />
+                      <Gift className="w-4 h-4 text-[#BFC3C8]" />
                       <div>
                         <p className="text-xs font-medium text-white">Maison Gift Packaging</p>
                         <p className="text-[10px] text-white/50">
@@ -202,7 +202,7 @@ export function CartDrawer() {
                         onChange={(e) => setIsGiftWrapped(e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#BFA77A]"></div>
+                      <div className="w-9 h-5 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#BFC3C8]"></div>
                     </label>
                   </div>
 
@@ -211,7 +211,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => setIsMessageOpen(!isMessageOpen)}
-                        className="text-[11px] text-[#BFA77A] hover:underline block"
+                        className="text-[11px] text-[#BFC3C8] hover:underline block"
                       >
                         {isMessageOpen ? "Hide Gift Inscription" : "+ Add Complimentary Hand-Written Note"}
                       </button>
@@ -221,7 +221,7 @@ export function CartDrawer() {
                           onChange={(e) => setGiftMessage(e.target.value)}
                           placeholder="Write your personal message to be inscribed in gold calligraphy..."
                           rows={2}
-                          className="mt-2 w-full p-2 bg-black/60 border border-white/15 rounded text-xs text-white placeholder-white/30 focus:border-[#BFA77A] focus:outline-none"
+                          className="mt-2 w-full p-2 bg-black/60 border border-white/15 rounded text-xs text-white placeholder-white/30 focus:border-[#BFC3C8] focus:outline-none"
                         />
                       )}
                     </div>
@@ -231,10 +231,10 @@ export function CartDrawer() {
                 {/* Promo Code Accordion */}
                 <div className="pt-2">
                   {promoCode ? (
-                    <div className="flex items-center justify-between p-2.5 rounded bg-[#BFA77A]/10 border border-[#BFA77A]/30 text-xs">
+                    <div className="flex items-center justify-between p-2.5 rounded bg-[#BFC3C8]/10 border border-[#BFC3C8]/30 text-xs">
                       <div className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-[#BFA77A]" />
-                        <span className="text-[#DFCCA4]">
+                        <Check className="w-3.5 h-3.5 text-[#BFC3C8]" />
+                        <span className="text-[#E8E8E8]">
                           Code <strong className="uppercase">{promoCode}</strong> applied
                         </span>
                       </div>
@@ -252,7 +252,7 @@ export function CartDrawer() {
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value)}
                         placeholder="VIP Privilege Code (e.g. VENDOMEVIP)"
-                        className="flex-1 bg-white/5 border border-white/15 rounded px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#BFA77A] focus:outline-none uppercase"
+                        className="flex-1 bg-white/5 border border-white/15 rounded px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#BFC3C8] focus:outline-none uppercase"
                       />
                       <button
                         type="submit"
@@ -278,7 +278,7 @@ export function CartDrawer() {
 
           {/* Footer & Checkout */}
           {items.length > 0 && (
-            <div className="p-6 border-t border-white/10 bg-[#070709] space-y-4">
+            <div className="p-6 border-t border-white/10 bg-[#080808] space-y-4">
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between text-white/60">
                   <span>Subtotal</span>
@@ -292,22 +292,22 @@ export function CartDrawer() {
                 )}
                 <div className="flex justify-between text-white/60">
                   <span className="flex items-center gap-1">
-                    <Truck className="w-3 h-3 text-[#BFA77A]" /> White Glove Courier
+                    <Truck className="w-3 h-3 text-[#BFC3C8]" /> White Glove Courier
                   </span>
-                  <span className="text-[#BFA77A] uppercase text-[10px] tracking-wider font-semibold">
+                  <span className="text-[#BFC3C8] uppercase text-[10px] tracking-wider font-semibold">
                     Complimentary
                   </span>
                 </div>
                 <div className="flex justify-between text-base font-serif text-white pt-2 border-t border-white/10">
                   <span>Total</span>
-                  <span className="text-[#DFCCA4] font-medium">{formatPrice(total)}</span>
+                  <span className="text-[#E8E8E8] font-medium">{formatPrice(total)}</span>
                 </div>
               </div>
 
               <Link
                 href="/checkout"
                 onClick={closeCart}
-                className="w-full py-3.5 px-6 rounded-full bg-[#BFA77A] hover:bg-white text-black font-sans font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_20px_rgba(191,167,122,0.3)] group cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-sans font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_20px_rgba(191,195,200,0.3)] group cursor-pointer"
               >
                 <span>Proceed to Private Checkout</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
