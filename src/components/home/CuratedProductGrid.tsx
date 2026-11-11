@@ -20,7 +20,7 @@ export function CuratedProductGrid() {
   });
 
   return (
-    <section className="relative w-full py-14 sm:py-20 md:py-24 bg-[#000000] text-white border-t border-white/10">
+    <section id="curated-catalog" className="relative w-full py-14 sm:py-20 md:py-24 bg-[#000000] text-white border-t border-white/10">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 md:px-12">
         {/* Header & Tabs */}
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 sm:mb-10 gap-6 sm:gap-8">

@@ -4,7 +4,6 @@ import { AnnouncementBar } from "@/components/navigation/AnnouncementBar";
 import { ImmersivePortalScroll } from "@/components/home/ImmersivePortalScroll";
 import { JewelleryMacroSection } from "@/components/home/JewelleryMacroSection";
 import { Layered3DShowcase } from "@/components/home/Layered3DShowcase";
-import { LifestyleModelSection } from "@/components/home/LifestyleModelSection";
 import { DirectionalScrollStory } from "@/components/home/DirectionalScrollStory";
 import { CategoriesSection } from "@/components/home/CategoriesSection";
 import { SignatureShowcase } from "@/components/home/SignatureShowcase";
@@ -25,7 +24,6 @@ export default function HomePage() {
         <ImmersivePortalScroll />
         <JewelleryMacroSection />
         <Layered3DShowcase />
-        <LifestyleModelSection />
         <DirectionalScrollStory />
         <CategoriesSection />
         <SignatureShowcase />

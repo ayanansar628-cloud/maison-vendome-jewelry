@@ -18,13 +18,11 @@ export function DirectionalScrollStory() {
   // Refs for tracking individual section scroll reveals
   const sec1Ref = useRef<HTMLDivElement>(null);
   const sec2Ref = useRef<HTMLDivElement>(null);
-  const sec3Ref = useRef<HTMLDivElement>(null);
   const sec4Ref = useRef<HTMLDivElement>(null);
   const sec5Ref = useRef<HTMLDivElement>(null);
 
   const [p1, setP1] = useState(0.5);
   const [p2, setP2] = useState(0.5);
-  const [p3, setP3] = useState(0.5);
   const [p4, setP4] = useState(0.5);
   const [p5, setP5] = useState(0.5);
 
@@ -41,7 +39,6 @@ export function DirectionalScrollStory() {
     const handleScroll = () => {
       setP1(calcProgress(sec1Ref.current));
       setP2(calcProgress(sec2Ref.current));
-      setP3(calcProgress(sec3Ref.current));
       setP4(calcProgress(sec4Ref.current));
       setP5(calcProgress(sec5Ref.current));
     };
@@ -248,63 +245,7 @@ export function DirectionalScrollStory() {
       </section>
 
       {/* ===================================================================
-          SCENE 3: Center 3D Depth & Motion Film
-      =================================================================== */}
-      <section
-        ref={sec3Ref}
-        className="relative w-full py-20 md:py-32 px-4 sm:px-6 md:px-12 max-w-6xl mx-auto border-t border-white/10 text-center"
-      >
-        <div className="space-y-4 max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Visual Reveal 03 • 3D Cinematic Depth</span>
-          </div>
-
-          <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
-            Portée en Mouvement.
-            <br />
-            <span className="italic font-light silver-gradient-text">
-              Living Geometry of Gold.
-            </span>
-          </h2>
-          <p className="text-xs sm:text-sm text-white/70 max-w-lg mx-auto">
-            High jewellery sculpted to respond to every human gesture, catching twilight in fluid choreography.
-          </p>
-        </div>
-
-        {/* Video Frame with 3D Depth Scaling */}
-        <div
-          className="relative w-full max-w-4xl mx-auto aspect-16/9 rounded-3xl overflow-hidden border border-white/20 bg-black shadow-[0_30px_90px_rgba(0,0,0,0.95)] transition-transform duration-300 ease-out will-change-transform"
-          style={{
-            transform: `perspective(1000px) scale(${0.96 + p3 * 0.08}) rotateX(${
-              (0.5 - p3) * 6
-            }deg)`,
-          }}
-        >
-          <video
-            src="/videos/lifestyle-model.mp4"
-            poster="/videos/posters/lifestyle-model-poster.jpg"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
-
-          <div className="absolute bottom-4 inset-x-6 flex items-center justify-between text-xs text-white/80">
-            <span className="uppercase tracking-widest font-mono text-[10px]">
-              Place Vendôme Private Salons
-            </span>
-            <span className="text-[#E8E8E8] text-[10px] uppercase tracking-wider font-semibold">
-              Live Model Choreography
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================
-          SCENE 4: Layered Foreground / Background Separation (Bracelet)
+          SCENE 3: Layered Foreground / Background Separation (Bracelet)
       =================================================================== */}
       <section
         ref={sec4Ref}
