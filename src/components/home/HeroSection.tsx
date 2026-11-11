@@ -38,23 +38,15 @@ export function HeroSection() {
       </div>
 
       {/* Hero Typography & Content Overlay */}
-      <div className="relative z-10 max-w-5xl mx-auto px-6 text-center flex flex-col items-center">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center flex flex-col items-center">
         {/* Sub-header Brand Crest */}
-        <div
-          className={`flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] uppercase tracking-[0.3em] text-[#DFCCA4] mb-6 transition-all duration-1000 transform ${
-            isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-          }`}
-        >
+        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] uppercase tracking-[0.3em] text-[#DFCCA4] mb-6 shadow-lg">
           <Sparkles className="w-3.5 h-3.5 text-[#BFA77A]" />
           <span>Haute Joaillerie • Place Vendôme</span>
         </div>
 
         {/* Monumental Editorial Headline */}
-        <h1
-          className={`font-serif text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-white leading-[1.05] transition-all duration-1000 delay-200 transform ${
-            isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-          }`}
-        >
+        <h1 className="font-serif text-3xl sm:text-5xl md:text-7xl lg:text-8xl tracking-tight text-white leading-[1.08] drop-shadow-md">
           TIMELESS BEAUTY.
           <br />
           <span className="italic font-light text-gradient-gold">
@@ -63,25 +55,17 @@ export function HeroSection() {
         </h1>
 
         {/* Supporting Narrative */}
-        <p
-          className={`mt-6 max-w-xl text-sm sm:text-base md:text-lg text-white/80 font-sans font-light leading-relaxed tracking-wide transition-all duration-1000 delay-500 transform ${
-            isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-          }`}
-        >
+        <p className="mt-5 sm:mt-6 max-w-xl text-xs sm:text-base md:text-lg text-white/90 font-sans font-light leading-relaxed tracking-wide drop-shadow">
           Discover jewellery crafted to make every moment unforgettable.
           Exceptional diamonds, rare emeralds, and heirloom masterworks sculpted
           at the pinnacle of French Haute Joaillerie.
         </p>
 
-        {/* Animated Luxury Action CTAs */}
-        <div
-          className={`mt-10 flex flex-col sm:flex-row items-center gap-4 sm:gap-6 transition-all duration-1000 delay-700 transform ${
-            isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-          }`}
-        >
+        {/* Action CTAs */}
+        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center gap-3 sm:gap-6 w-full sm:w-auto">
           <Link
             href="/shop"
-            className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.22em] transition-all duration-300 shadow-[0_10px_30px_rgba(191,167,122,0.35)] flex items-center justify-center gap-2 group cursor-pointer"
+            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-[#BFA77A] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.22em] transition-all duration-300 shadow-[0_10px_30px_rgba(191,167,122,0.4)] flex items-center justify-center gap-2 group cursor-pointer"
           >
             <span>Explore Collection</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -89,7 +73,7 @@ export function HeroSection() {
 
           <Link
             href="/story"
-            className="w-full sm:w-auto px-8 py-4 rounded-full bg-black/40 hover:bg-white/10 text-white font-medium text-xs uppercase tracking-[0.22em] border border-white/20 hover:border-white/40 backdrop-blur-md transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-black/50 hover:bg-white/10 text-white font-medium text-xs uppercase tracking-[0.22em] border border-white/20 hover:border-white/40 backdrop-blur-md transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Discover Our Story</span>
           </Link>

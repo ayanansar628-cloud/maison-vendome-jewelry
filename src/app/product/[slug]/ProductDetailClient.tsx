@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,10 +15,16 @@ import {
   ChevronLeft,
   ArrowRight,
   Check,
-  Camera,
   RotateCw,
   Maximize2,
   X,
+  Play,
+  Pause,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  Layers,
+  Film,
 } from "lucide-react";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
@@ -28,77 +34,145 @@ import { PRODUCTS } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCurrency } from "@/context/CurrencyContext";
-import { useVirtualTryOn } from "@/context/VirtualTryOnContext";
 
 interface ProductDetailClientProps {
   product: Product;
 }
+
+type ViewMode = "visuals" | "3d" | "motion";
+
+const MOTION_STAGES = [
+  { id: 1, name: "1. Front View", description: "Front-facing high jewellery silhouette" },
+  { id: 2, name: "2. Drift Left", description: "Smooth transition toward left perspective" },
+  { id: 3, name: "3. Side Profile", description: "Precision profile angle and claw architecture" },
+  { id: 4, name: "4. Sweep Right", description: "Smooth lateral glide toward right perspective" },
+  { id: 5, name: "5. Back View", description: "Under-gallery setting and hallmark inspection" },
+  { id: 6, name: "6. Close-Up", description: "Macro detailing into pavilion facets" },
+  { id: 7, name: "7. 360° Orbit", description: "Continuous rotational orbit with prismatic flare" },
+  { id: 8, name: "8. Front Finish", description: "Flawless resolution to original front presentation" },
+];
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
-  const { openTryOn } = useVirtualTryOn();
 
+  // Mode Selection: "visuals" | "3d" | "motion"
+  const [activeMode, setActiveMode] = useState<ViewMode>("visuals");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState(
     product.availableSizes ? product.availableSizes[0] : ""
   );
   const [quantity, setQuantity] = useState(1);
-  const [showVideo, setShowVideo] = useState(false);
-  const [is360Mode, setIs360Mode] = useState(false);
-  const [rotationAngle, setRotationAngle] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [activeTab, setActiveTab] = useState<"specifications" | "heritage" | "packaging">("specifications");
 
-  const dragStartX = useRef(0);
-  const startAngle = useRef(0);
+  // 3D View interactive state
+  const [rotY, setRotY] = useState(0);
+  const [rotX, setRotX] = useState(0);
+  const [zoomLevel, setZoomLevel] = useState(1.0);
+  const [isDragging3D, setIsDragging3D] = useState(false);
+  const dragStartPos = useRef({ x: 0, y: 0 });
+  const startRotation = useRef({ x: 0, y: 0 });
+
+  // In Motion interactive state
+  const [motionStage, setMotionStage] = useState(1);
+  const [isMotionPlaying, setIsMotionPlaying] = useState(true);
 
   const images =
     product.galleryImages && product.galleryImages.length > 0
       ? product.galleryImages
       : [product.primaryImage, product.secondaryImage];
 
-  // 360-Degree Drag Scrubbing Handlers
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (!is360Mode) return;
-    setIsDragging(true);
-    dragStartX.current = e.clientX;
-    startAngle.current = rotationAngle;
+  // 3D View Drag Handlers (Desktop & Mobile Touch)
+  const handleStart3D = (clientX: number, clientY: number) => {
+    setIsDragging3D(true);
+    dragStartPos.current = { x: clientX, y: clientY };
+    startRotation.current = { x: rotX, y: rotY };
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !is360Mode) return;
-    const deltaX = e.clientX - dragStartX.current;
-    let newAngle = Math.round((startAngle.current + deltaX * 0.75) % 360);
-    if (newAngle < 0) newAngle += 360;
-    setRotationAngle(newAngle);
+  const handleMove3D = (clientX: number, clientY: number) => {
+    if (!isDragging3D) return;
+    const deltaX = clientX - dragStartPos.current.x;
+    const deltaY = clientY - dragStartPos.current.y;
+
+    let newRotY = (startRotation.current.y + deltaX * 0.75) % 360;
+    if (newRotY < 0) newRotY += 360;
+
+    let newRotX = Math.max(-45, Math.min(45, startRotation.current.x - deltaY * 0.5));
+    setRotY(Math.round(newRotY));
+    setRotX(Math.round(newRotX));
   };
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
+  const handleEnd3D = () => {
+    setIsDragging3D(false);
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (!is360Mode) return;
-    setIsDragging(true);
-    dragStartX.current = e.touches[0].clientX;
-    startAngle.current = rotationAngle;
+  // 3D Preset Angle Selector
+  const apply3DPreset = (targetY: number, targetX: number = 0, targetZoom: number = 1.0) => {
+    setRotY(targetY);
+    setRotX(targetX);
+    setZoomLevel(targetZoom);
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging || !is360Mode) return;
-    const deltaX = e.touches[0].clientX - dragStartX.current;
-    let newAngle = Math.round((startAngle.current + deltaX * 0.75) % 360);
-    if (newAngle < 0) newAngle += 360;
-    setRotationAngle(newAngle);
-  };
+  // Automated In-Motion sequence player
+  useEffect(() => {
+    if (activeMode !== "motion" || !isMotionPlaying) return;
 
-  const handleTouchEnd = () => {
-    setIsDragging(false);
+    const interval = setInterval(() => {
+      setMotionStage((prev) => (prev >= 8 ? 1 : prev + 1));
+    }, 2800);
+
+    return () => clearInterval(interval);
+  }, [activeMode, isMotionPlaying]);
+
+  // Compute In-Motion dynamic transform based on stage
+  const getMotionTransform = () => {
+    switch (motionStage) {
+      case 1: // Front
+        return {
+          transform: "scale(1.0) translate3d(0px, 0px, 0px) rotateY(0deg)",
+          img: product.primaryImage,
+        };
+      case 2: // Left drift
+        return {
+          transform: "scale(1.05) translate3d(-35px, 0px, 20px) rotateY(-18deg)",
+          img: product.primaryImage,
+        };
+      case 3: // Side angle
+        return {
+          transform: "scale(1.15) translate3d(-15px, -10px, 40px) rotateY(45deg)",
+          img: product.secondaryImage || product.primaryImage,
+        };
+      case 4: // Sweep right
+        return {
+          transform: "scale(1.12) translate3d(35px, 0px, 30px) rotateY(25deg)",
+          img: product.secondaryImage || product.primaryImage,
+        };
+      case 5: // Back view
+        return {
+          transform: "scale(1.08) translate3d(0px, 0px, 20px) rotateY(180deg)",
+          img: product.secondaryImage || product.primaryImage,
+        };
+      case 6: // Close-up detailing
+        return {
+          transform: "scale(1.48) translate3d(0px, -20px, 60px) rotateY(0deg)",
+          img: product.primaryImage,
+        };
+      case 7: // Orbit
+        return {
+          transform: "scale(1.1) translate3d(0px, 0px, 40px) rotateY(360deg)",
+          img: product.primaryImage,
+        };
+      case 8: // Front finish
+      default:
+        return {
+          transform: "scale(1.05) translate3d(0px, 0px, 0px) rotateY(0deg)",
+          img: product.primaryImage,
+        };
+    }
   };
 
   const handleAddToCart = () => {
@@ -116,16 +190,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     (p) => p.id !== product.id && (p.category === product.category || p.gemstone === product.gemstone)
   ).slice(0, 4);
 
-  // Compute which gallery image to highlight in 360 mode depending on quadrant
-  const active360ImageIndex = images.length > 1
-    ? Math.floor((rotationAngle / 360) * images.length) % images.length
-    : 0;
+  // Active image for 3D quadrant mapping
+  const active3DImage = rotY > 90 && rotY < 270 && product.secondaryImage
+    ? product.secondaryImage
+    : product.primaryImage;
 
   return (
     <main className="min-h-screen bg-[#050505] text-white">
       <Header />
 
-      <div className="pt-24 sm:pt-28 pb-28 lg:pb-20 max-w-7xl mx-auto px-3 sm:px-6 md:px-12">
+      <div className="pt-24 sm:pt-28 pb-28 lg:pb-20 max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         {/* Breadcrumb Navigation */}
         <div className="flex items-center gap-2 text-xs text-white/50 mb-6 sm:mb-8 overflow-x-auto whitespace-nowrap scrollbar-none">
           <Link href="/" className="hover:text-white transition-colors">
@@ -133,7 +207,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           </Link>
           <ChevronRight className="w-3 h-3 text-white/30 shrink-0" />
           <Link href="/shop" className="hover:text-white transition-colors">
-            Jewellery
+            High Jewellery
           </Link>
           <ChevronRight className="w-3 h-3 text-white/30 shrink-0" />
           <Link
@@ -148,193 +222,324 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
         {/* Main Product Showcase Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Multi-Angle Visual Gallery, 360 Scrubber & Video (7 cols) */}
+          {/* Left Column: Media Stage & Mode Selectors (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
-            {/* Primary Viewport */}
-            <div
-              className={`relative aspect-square w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.9)] select-none ${
-                is360Mode ? "cursor-grab active:cursor-grabbing" : ""
-              }`}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-            >
-              {showVideo && product.videoUrl ? (
-                <video
-                  src={product.videoUrl}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-full object-cover"
-                />
-              ) : is360Mode ? (
-                /* 360-Degree Interactive Stage */
-                <div className="relative w-full h-full flex items-center justify-center p-6 bg-[radial-gradient(circle_at_center,rgba(25,25,30,1)_0%,#000000_100%)]">
-                  <div
-                    className="relative w-4/5 h-4/5 transition-transform ease-out duration-75 will-change-transform"
-                    style={{
-                      transform: `perspective(900px) rotateY(${(rotationAngle % 360) - 180}deg) scale(1.05)`,
-                    }}
-                  >
-                    <Image
-                      src={images[active360ImageIndex] || product.primaryImage}
-                      alt={`${product.name} 360 angle`}
-                      fill
-                      priority
-                      className="object-contain filter brightness-110 drop-shadow-[0_15px_30px_rgba(0,0,0,0.8)]"
-                      sizes="(max-width: 1024px) 100vw, 700px"
-                    />
+            {/* Mode Switcher Tabs: 1. View Visuals | 2. 3D View | 3. In Motion */}
+            <div className="flex items-center justify-between p-1.5 rounded-2xl bg-[#0f0f14] border border-white/10 text-xs">
+              <button
+                onClick={() => setActiveMode("visuals")}
+                className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeMode === "visuals"
+                    ? "bg-[#BFA77A] text-black shadow-md"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span className="text-[11px] sm:text-xs">View Visuals</span>
+              </button>
 
-                    {/* Specular Light Bar Sweep */}
-                    <div
-                      className="absolute inset-0 pointer-events-none mix-blend-screen opacity-60"
-                      style={{
-                        background: `linear-gradient(${
-                          (rotationAngle * 1.5) % 360
-                        }deg, transparent 35%, rgba(255,255,255,0.7) 50%, transparent 65%)`,
-                      }}
-                    />
-                  </div>
+              <button
+                onClick={() => setActiveMode("3d")}
+                className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeMode === "3d"
+                    ? "bg-[#BFA77A] text-black shadow-md"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                <span className="text-[11px] sm:text-xs">3D View (360°)</span>
+              </button>
 
-                  {/* 360 Drag & Angle HUD Overlay */}
-                  <div className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#BFA77A]/40 text-[11px] text-[#DFCCA4] font-mono flex items-center gap-1.5 shadow-lg">
-                    <RotateCw className="w-3.5 h-3.5 text-[#BFA77A] animate-spin" style={{ animationDuration: "8s" }} />
-                    <span>{rotationAngle}° Perspective</span>
-                  </div>
+              <button
+                onClick={() => {
+                  setActiveMode("motion");
+                  setMotionStage(1);
+                  setIsMotionPlaying(true);
+                }}
+                className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeMode === "motion"
+                    ? "bg-[#BFA77A] text-black shadow-md"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                <Film className="w-3.5 h-3.5" />
+                <span className="text-[11px] sm:text-xs">In Motion</span>
+              </button>
+            </div>
 
-                  <div className="absolute bottom-4 inset-x-4 z-10 pointer-events-none flex justify-center">
-                    <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-[10px] text-white/70 uppercase tracking-widest">
-                      Drag left / right to scrub 360°
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                /* High-Res Static Image Viewport */
+            {/* Central Media Stage */}
+            <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.95)] select-none">
+              {/* =========================================================
+                  MODE 1: VIEW VISUALS (Still & Lifestyle Gallery)
+              ========================================================= */}
+              {activeMode === "visuals" && (
                 <div
-                  className="relative w-full h-full cursor-zoom-in"
+                  className="relative w-full h-full cursor-zoom-in group"
                   onClick={() => setIsLightboxOpen(true)}
-                  title="Tap to view full-screen"
+                  title="Click to inspect full-screen high resolution"
                 >
                   <Image
                     src={images[activeImageIndex] || product.primaryImage}
                     alt={product.name}
                     fill
                     priority
-                    className="object-cover object-center filter brightness-105"
+                    className="object-cover object-center filter brightness-105 transition-transform duration-500 group-hover:scale-103"
                     sizes="(max-width: 1024px) 100vw, 700px"
                   />
-                  <div className="absolute bottom-3 right-3 p-2 rounded-full bg-black/60 hover:bg-black text-white/80 border border-white/15 backdrop-blur-md transition-colors">
+                  <div className="absolute bottom-4 right-4 p-2.5 rounded-full bg-black/60 hover:bg-black text-white/90 border border-white/20 backdrop-blur-md transition-colors shadow-lg">
                     <Maximize2 className="w-4 h-4 text-[#BFA77A]" />
+                  </div>
+                </div>
+              )}
+
+              {/* =========================================================
+                  MODE 2: 3D VIEW (True Interactive 360° Rotatable Stage)
+              ========================================================= */}
+              {activeMode === "3d" && (
+                <div
+                  className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(25,25,32,1)_0%,#050507_100%)] cursor-grab active:cursor-grabbing p-6"
+                  onMouseDown={(e) => handleStart3D(e.clientX, e.clientY)}
+                  onMouseMove={(e) => handleMove3D(e.clientX, e.clientY)}
+                  onMouseUp={handleEnd3D}
+                  onMouseLeave={handleEnd3D}
+                  onTouchStart={(e) => handleStart3D(e.touches[0].clientX, e.touches[0].clientY)}
+                  onTouchMove={(e) => handleMove3D(e.touches[0].clientX, e.touches[0].clientY)}
+                  onTouchEnd={handleEnd3D}
+                >
+                  {/* Rotating 3D Jewellery Layer with Perspective */}
+                  <div
+                    className="relative w-4/5 h-4/5 transition-transform ease-out duration-75 will-change-transform"
+                    style={{
+                      transform: `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${zoomLevel})`,
+                    }}
+                  >
+                    <Image
+                      src={active3DImage}
+                      alt={`${product.name} 3D Angle`}
+                      fill
+                      priority
+                      className="object-contain filter brightness-110 drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)]"
+                      sizes="(max-width: 1024px) 100vw, 700px"
+                    />
+
+                    {/* Specular Light Bar Reflection Sweep */}
+                    <div
+                      className="absolute inset-0 pointer-events-none mix-blend-screen opacity-65"
+                      style={{
+                        background: `linear-gradient(${
+                          (rotY * 1.5) % 360
+                        }deg, transparent 35%, rgba(255,255,255,0.7) 50%, transparent 65%)`,
+                      }}
+                    />
+                  </div>
+
+                  {/* 3D Telemetry HUD Overlay */}
+                  <div className="absolute top-4 right-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFA77A]/40 text-[10px] text-[#DFCCA4] font-mono flex items-center gap-2 shadow-lg">
+                    <span>Azimuth: {rotY}°</span>
+                    <span>•</span>
+                    <span>Zoom: {zoomLevel.toFixed(1)}x</span>
+                  </div>
+
+                  {/* Drag Gesture Hint */}
+                  <div className="absolute bottom-4 inset-x-4 z-10 pointer-events-none flex justify-center">
+                    <span className="px-3.5 py-1 rounded-full bg-black/85 backdrop-blur-md border border-white/15 text-[10px] text-white/80 uppercase tracking-widest font-sans">
+                      Drag with mouse or swipe finger to rotate 360°
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* =========================================================
+                  MODE 3: IN MOTION (8-Stage Cinematic Sequence)
+              ========================================================= */}
+              {activeMode === "motion" && (
+                <div className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(22,22,28,1)_0%,#030305_100%)] p-6 overflow-hidden">
+                  {(() => {
+                    const m = getMotionTransform();
+                    return (
+                      <div
+                        className="relative w-4/5 h-4/5 transition-all duration-1000 ease-in-out will-change-transform"
+                        style={{
+                          transform: `perspective(1000px) ${m.transform}`,
+                        }}
+                      >
+                        <Image
+                          src={m.img}
+                          alt={`${product.name} in motion stage ${motionStage}`}
+                          fill
+                          priority
+                          className="object-contain filter brightness-110 drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
+                          sizes="(max-width: 1024px) 100vw, 700px"
+                        />
+
+                        {/* Light Shimmer Pulse */}
+                        <div
+                          className="absolute inset-0 pointer-events-none mix-blend-screen opacity-70"
+                          style={{
+                            background: `linear-gradient(${
+                              motionStage * 45
+                            }deg, transparent 35%, rgba(255,255,255,0.6) 50%, transparent 65%)`,
+                          }}
+                        />
+                      </div>
+                    );
+                  })()}
+
+                  {/* Active Motion Stage Badge */}
+                  <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFA77A]/50 text-[10px] text-[#DFCCA4] uppercase tracking-wider font-semibold shadow-lg">
+                    {MOTION_STAGES[motionStage - 1].name}
+                  </div>
+
+                  {/* Motion Playback Controls */}
+                  <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+                    <button
+                      onClick={() => setIsMotionPlaying(!isMotionPlaying)}
+                      className="p-2 rounded-full bg-black/80 hover:bg-[#BFA77A] text-white hover:text-black border border-white/20 transition-all cursor-pointer shadow-lg"
+                      title={isMotionPlaying ? "Pause Motion" : "Play Motion"}
+                    >
+                      {isMotionPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                    </button>
+                    <button
+                      onClick={() => setMotionStage(1)}
+                      className="p-2 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all cursor-pointer shadow-lg"
+                      title="Restart Animation"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Bottom Stage Progress Bar */}
+                  <div className="absolute bottom-4 inset-x-6 z-10 flex flex-col gap-1.5">
+                    <div className="flex justify-between text-[10px] text-white/70 font-mono">
+                      <span>{MOTION_STAGES[motionStage - 1].description}</span>
+                      <span>{motionStage} / 8</span>
+                    </div>
+                    <div className="w-full h-1 bg-white/15 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#BFA77A] transition-all duration-300"
+                        style={{ width: `${(motionStage / 8) * 100}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
 
               {/* Haute Joaillerie Hallmark */}
               {product.isHauteJoaillerie && (
-                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 px-2.5 sm:px-3 py-1 rounded bg-[#BFA77A] text-black text-[9px] sm:text-[10px] uppercase tracking-widest font-bold shadow-md">
+                <div className="absolute bottom-4 left-4 z-10 px-2.5 sm:px-3 py-1 rounded bg-[#BFA77A] text-black text-[9px] sm:text-[10px] uppercase tracking-widest font-bold shadow-md">
                   Place Vendôme Masterwork
                 </div>
               )}
             </div>
 
-            {/* Interactive Mode Control Buttons (Still / 360° / Video) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div className="flex items-center gap-2">
-                {/* 360 Rotatable Mode Toggle */}
-                <button
-                  onClick={() => {
-                    setIs360Mode(!is360Mode);
-                    setShowVideo(false);
-                  }}
-                  className={`px-3.5 py-2 rounded-full text-xs font-sans uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
-                    is360Mode
-                      ? "bg-[#BFA77A] text-black font-semibold shadow-md"
-                      : "bg-white/5 hover:bg-white/10 text-white/80 border border-white/15"
-                  }`}
-                >
-                  <RotateCw className="w-3.5 h-3.5" />
-                  <span>360° Rotation Studio</span>
-                </button>
+            {/* Contextual Mode Controls Underneath Viewport */}
 
-                {/* Video Toggle if available */}
-                {product.videoUrl && (
-                  <button
-                    onClick={() => {
-                      setShowVideo(!showVideo);
-                      setIs360Mode(false);
-                    }}
-                    className={`px-3.5 py-2 rounded-full text-xs font-sans uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer ${
-                      showVideo
-                        ? "bg-[#BFA77A] text-black font-semibold shadow-md"
-                        : "bg-white/5 hover:bg-white/10 text-white/80 border border-white/15"
-                    }`}
-                  >
-                    <Video className="w-3.5 h-3.5" />
-                    <span>In Motion</span>
-                  </button>
-                )}
-              </div>
-
-              {/* Fullscreen Modal Trigger */}
-              <button
-                onClick={() => setIsLightboxOpen(true)}
-                className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10 text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Maximize2 className="w-3.5 h-3.5 text-[#BFA77A]" />
-                <span className="hidden sm:inline">Inspect High-Res</span>
-              </button>
-            </div>
-
-            {/* 360 Angle Preset Pills when 360 mode active */}
-            {is360Mode && (
-              <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
-                <div className="flex items-center justify-between text-xs text-white/70">
-                  <span className="font-medium text-[#DFCCA4]">Scrub Angle Slider</span>
-                  <span className="font-mono text-white">{rotationAngle}° / 360°</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="360"
-                  value={rotationAngle}
-                  onChange={(e) => setRotationAngle(Number(e.target.value))}
-                  className="w-full accent-[#BFA77A] cursor-ew-resize h-1.5 bg-white/15 rounded-lg appearance-none"
-                />
-                <div className="flex justify-between gap-1 pt-1">
-                  {[
-                    { label: "Front (0°)", val: 0 },
-                    { label: "Quarter (90°)", val: 90 },
-                    { label: "Pavilion (180°)", val: 180 },
-                    { label: "Crown (270°)", val: 270 },
-                  ].map((p) => (
+            {/* 3D View Presets & Zoom Controls */}
+            {activeMode === "3d" && (
+              <div className="p-4 rounded-xl bg-[#0d0d12] border border-white/10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs uppercase tracking-wider text-[#BFA77A] font-semibold">
+                    Preset Perspectives
+                  </span>
+                  <div className="flex items-center gap-1.5">
                     <button
-                      key={p.val}
-                      onClick={() => setRotationAngle(p.val)}
-                      className="px-2 py-1 rounded bg-black/50 hover:bg-white/10 text-[10px] text-white/70 hover:text-white border border-white/10 transition-colors"
+                      onClick={() => setZoomLevel((z) => Math.min(2.2, z + 0.2))}
+                      className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white border border-white/10"
+                      title="Zoom In"
                     >
-                      {p.label}
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => setZoomLevel((z) => Math.max(0.8, z - 0.2))}
+                      className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white border border-white/10"
+                      title="Zoom Out"
+                    >
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => apply3DPreset(0, 0, 1.0)}
+                      className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white border border-white/10"
+                      title="Reset View"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 text-xs">
+                  <button
+                    onClick={() => apply3DPreset(0, 0, 1.0)}
+                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                  >
+                    Front View (0°)
+                  </button>
+                  <button
+                    onClick={() => apply3DPreset(90, 0, 1.1)}
+                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                  >
+                    Right Profile (90°)
+                  </button>
+                  <button
+                    onClick={() => apply3DPreset(180, 0, 1.0)}
+                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                  >
+                    Back View (180°)
+                  </button>
+                  <button
+                    onClick={() => apply3DPreset(270, 0, 1.1)}
+                    className="px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                  >
+                    Left Profile (270°)
+                  </button>
+                  <button
+                    onClick={() => apply3DPreset(0, 25, 1.6)}
+                    className="col-span-2 sm:col-span-1 px-2.5 py-1.5 rounded bg-black/60 hover:bg-[#BFA77A] hover:text-black text-white/80 border border-white/15 transition-all text-center font-medium"
+                  >
+                    Macro Close-Up
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* In-Motion 8-Stage Direct Selector Pills */}
+            {activeMode === "motion" && (
+              <div className="p-3.5 rounded-xl bg-[#0d0d12] border border-white/10 space-y-2">
+                <span className="text-[10px] uppercase tracking-wider text-[#BFA77A] font-semibold block">
+                  Motion Choreography Stages
+                </span>
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-[10px]">
+                  {MOTION_STAGES.map((stg) => (
+                    <button
+                      key={stg.id}
+                      onClick={() => {
+                        setMotionStage(stg.id);
+                        setIsMotionPlaying(false);
+                      }}
+                      className={`py-1.5 px-1 rounded border text-center transition-all truncate ${
+                        motionStage === stg.id
+                          ? "bg-[#BFA77A] text-black font-bold border-[#BFA77A]"
+                          : "bg-black/50 hover:bg-white/10 text-white/70 border-white/10"
+                      }`}
+                      title={stg.description}
+                    >
+                      {stg.id}. {stg.name.split(" ")[1]}
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Thumbnail Row */}
+            {/* Visuals Thumbnail Row */}
             <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-none">
               {images.map((img, idx) => (
                 <button
                   key={idx}
                   onClick={() => {
                     setActiveImageIndex(idx);
-                    setShowVideo(false);
-                    setIs360Mode(false);
+                    setActiveMode("visuals");
                   }}
                   className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-xl overflow-hidden border transition-all cursor-pointer ${
-                    activeImageIndex === idx && !showVideo && !is360Mode
+                    activeImageIndex === idx && activeMode === "visuals"
                       ? "border-[#BFA77A] scale-105 shadow-md"
                       : "border-white/15 opacity-60 hover:opacity-100"
                   }`}
@@ -345,7 +550,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
           </div>
 
-          {/* Right Column: Pricing, Specs, Customization, & Actions (5 cols) */}
+          {/* Right Column: Pricing, Specs, Customization & Actions (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
             <div>
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-[#BFA77A] font-medium">
@@ -409,29 +614,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </div>
             )}
 
-            {/* AR Virtual Try-On Studio (Prominent Direct Trigger) */}
-            <button
-              onClick={() => openTryOn(product)}
-              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#17171d] via-[#242119] to-[#17171d] hover:border-[#BFA77A] border border-[#BFA77A]/50 text-white font-sans text-xs uppercase tracking-[0.2em] font-semibold flex items-center justify-between gap-3 transition-all duration-300 shadow-[0_8px_30px_rgba(191,167,122,0.2)] group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-[#BFA77A] text-black shadow-md group-hover:scale-110 transition-transform">
-                  <Camera className="w-4 h-4" />
-                </div>
-                <div className="text-left">
-                  <div className="text-white group-hover:text-[#DFCCA4] font-bold text-xs">
-                    Virtual Try-On Studio (Live AR)
-                  </div>
-                  <div className="text-[10px] text-white/50 tracking-normal capitalize font-normal">
-                    Real-time camera fitting & Place Vendôme sizing
-                  </div>
-                </div>
-              </div>
-              <Sparkles className="w-4 h-4 text-[#BFA77A] group-hover:rotate-12 transition-transform" />
-            </button>
-
             {/* Quantity Selector & Action Buttons */}
-            <div className="space-y-3 pt-1">
+            <div className="space-y-3 pt-2">
               <div className="flex gap-2 sm:gap-3">
                 {/* Quantity */}
                 <div className="flex items-center border border-white/20 rounded-full px-3 py-1 bg-white/5">
@@ -633,7 +817,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         )}
       </div>
 
-      {/* Mobile Sticky Bottom Action Bar (Price, Try On, Acquire) */}
+      {/* Mobile Sticky Bottom Action Bar (Price, In-Motion / 3D Toggle, Acquire) */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0a0a0d]/95 backdrop-blur-xl border-t border-white/10 p-3 px-4 flex items-center justify-between gap-3 shadow-[0_-10px_35px_rgba(0,0,0,0.85)]">
         <div className="flex flex-col min-w-0">
           <span className="text-[9px] uppercase tracking-wider text-[#BFA77A] font-medium truncate">
@@ -646,11 +830,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => openTryOn(product)}
-            title="Virtual Try-On"
-            className="p-2.5 rounded-full bg-white/10 hover:bg-[#BFA77A] text-white hover:text-black border border-[#BFA77A]/40 transition-colors cursor-pointer shadow-md"
+            onClick={() => setActiveMode(activeMode === "3d" ? "motion" : "3d")}
+            className="p-2.5 rounded-full bg-white/10 hover:bg-[#BFA77A] text-white hover:text-black border border-white/20 transition-colors cursor-pointer shadow-md text-xs flex items-center gap-1"
           >
-            <Camera className="w-4 h-4 text-[#BFA77A] hover:text-black" />
+            <RotateCw className="w-3.5 h-3.5 text-[#BFA77A]" />
+            <span className="text-[10px] uppercase font-bold">{activeMode === "3d" ? "Motion" : "3D"}</span>
           </button>
 
           <button
@@ -682,7 +866,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
             <button
               onClick={() => setIsLightboxOpen(false)}
-              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -704,7 +888,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   onClick={() =>
                     setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1))
                   }
-                  className="absolute left-2 sm:left-4 p-3 rounded-full bg-black/60 hover:bg-black text-white border border-white/20 backdrop-blur-md"
+                  className="absolute left-2 sm:left-4 p-3 rounded-full bg-black/60 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -712,7 +896,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   onClick={() =>
                     setActiveImageIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0))
                   }
-                  className="absolute right-2 sm:right-4 p-3 rounded-full bg-black/60 hover:bg-black text-white border border-white/20 backdrop-blur-md"
+                  className="absolute right-2 sm:right-4 p-3 rounded-full bg-black/60 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -725,7 +909,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <button
                 key={i}
                 onClick={() => setActiveImageIndex(i)}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
                   activeImageIndex === i ? "w-8 bg-[#BFA77A]" : "w-2 bg-white/30"
                 }`}
               />

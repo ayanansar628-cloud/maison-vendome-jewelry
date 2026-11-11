@@ -161,7 +161,7 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Maison & Craft */}
+          {/* The Maison */}
           <div>
             <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#BFA77A] font-semibold mb-4">
               The Maison
@@ -169,7 +169,12 @@ export function Footer() {
             <ul className="space-y-2.5 text-xs text-white/60">
               <li>
                 <Link href="/story" className="hover:text-white transition-colors">
-                  Our Story & Heritage
+                  Our Story
+                </Link>
+              </li>
+              <li>
+                <Link href="/story" className="hover:text-white transition-colors">
+                  About Us
                 </Link>
               </li>
               <li>
@@ -187,43 +192,43 @@ export function Footer() {
                   L&apos;Étoile Privée VIP
                 </Link>
               </li>
+            </ul>
+          </div>
+
+          {/* Client Concierge & Support */}
+          <div>
+            <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#BFA77A] font-semibold mb-4">
+              Client Support
+            </h4>
+            <ul className="space-y-2.5 text-xs text-white/60">
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Customer Support
+                </Link>
+              </li>
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">
                   Book Salon Appointment
                 </Link>
               </li>
-            </ul>
-          </div>
-
-          {/* Client Concierge & Care */}
-          <div>
-            <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#BFA77A] font-semibold mb-4">
-              Client Concierge
-            </h4>
-            <ul className="space-y-2.5 text-xs text-white/60">
               <li>
-                <span className="block text-white font-medium">Bespoke Concierge:</span>
-                <a href="tel:8810381949" className="text-[#DFCCA4] hover:text-white font-mono tracking-wider font-semibold block transition-colors">
-                  8810381949
-                </a>
-              </li>
-              <li className="pt-1">
-                <span className="block text-white font-medium">Salon Address:</span>
-                <span>12 Place Vendôme, Paris</span>
-              </li>
-              <li className="pt-1">
                 <Link href="/contact" className="hover:text-white transition-colors">
-                  Complimentary Shipping & Returns
+                  Shipping and Returns
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">
-                  Jewellery Care & Cleaning
+                  Privacy Policy
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">
-                  Certificate Authentication
+                  Terms and Conditions
                 </Link>
               </li>
             </ul>

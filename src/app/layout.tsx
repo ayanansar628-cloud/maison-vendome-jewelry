@@ -5,7 +5,6 @@ import { Providers } from "@/components/Providers";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
-import { VirtualTryOnModal } from "@/components/tryon/VirtualTryOnModal";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -64,7 +63,6 @@ export default function RootLayout({
           {children}
           <CartDrawer />
           <QuickViewModal />
-          <VirtualTryOnModal />
         </Providers>
       </body>
     </html>

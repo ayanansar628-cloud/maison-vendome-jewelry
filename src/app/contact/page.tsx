@@ -20,28 +20,24 @@ const SALONS = [
   {
     city: "Paris Flagship",
     address: "12 Place Vendôme, 75001 Paris, France",
-    phone: "8810381949",
     email: "vendome@maisonvendome.com",
     hours: "Monday – Saturday: 10:30 – 19:00 (Private viewing by appointment)",
   },
   {
     city: "London Salon",
     address: "164 New Bond Street, Mayfair, London W1S 2UU",
-    phone: "+44 (0)20 7493 0012",
     email: "london@maisonvendome.com",
     hours: "Monday – Saturday: 10:00 – 18:30",
   },
   {
     city: "Geneva Salon",
     address: "38 Rue du Rhône, 1204 Genève, Switzerland",
-    phone: "+41 (0)22 819 0088",
     email: "geneve@maisonvendome.com",
     hours: "Tuesday – Saturday: 10:00 – 18:30",
   },
   {
     city: "New York Fifth Avenue",
     address: "712 Fifth Avenue, New York, NY 10019",
-    phone: "+1 (212) 581-0024",
     email: "newyork@maisonvendome.com",
     hours: "Monday – Saturday: 10:00 – 18:00",
   },
@@ -132,8 +128,8 @@ export default function ContactPage() {
               </div>
 
               <div className="pt-4 border-t border-white/10 space-y-1.5 text-xs text-white/70">
-                <p className="text-[#DFCCA4]">{salon.phone}</p>
-                <p className="text-white/40">{salon.email}</p>
+                <p className="text-[#DFCCA4]">{salon.email}</p>
+                <p className="text-white/40">{salon.hours}</p>
               </div>
             </div>
           ))}
@@ -155,16 +151,8 @@ export default function ContactPage() {
 
             <div className="space-y-3 pt-4 border-t border-white/10 text-xs">
               <div className="flex items-center gap-3 text-white/80">
-                <Phone className="w-4 h-4 text-[#BFA77A]" />
-                <span>
-                  Direct Telephone:{" "}
-                  <a
-                    href="tel:8810381949"
-                    className="text-[#DFCCA4] hover:text-white font-mono tracking-wider font-semibold transition-colors"
-                  >
-                    8810381949
-                  </a>
-                </span>
+                <Sparkles className="w-4 h-4 text-[#BFA77A]" />
+                <span>Salons Privés: Paris • London • Geneva • New York</span>
               </div>
               <div className="flex items-center gap-3 text-white/80">
                 <Mail className="w-4 h-4 text-[#BFA77A]" />

@@ -3,13 +3,12 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Eye, ShoppingBag, Sparkles, Check, Camera } from "lucide-react";
+import { Heart, Eye, ShoppingBag, Sparkles, Check } from "lucide-react";
 import { Product } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useQuickView } from "@/context/QuickViewContext";
 import { useCurrency } from "@/context/CurrencyContext";
-import { useVirtualTryOn } from "@/context/VirtualTryOnContext";
 
 interface ProductCardProps {
   product: Product;
@@ -29,7 +28,6 @@ export function ProductCard({
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { openQuickView } = useQuickView();
   const { formatPrice } = useCurrency();
-  const { openTryOn } = useVirtualTryOn();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -120,21 +118,6 @@ export function ProductCard({
           </div>
 
           <div className="flex items-center gap-1.5 pointer-events-auto">
-            {/* Try On Button */}
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                openTryOn(product);
-              }}
-              title="Virtual Try-On (AR)"
-              aria-label="Virtual Try-On"
-              className="px-2 py-1 sm:px-2.5 sm:py-1 rounded-full bg-black/70 hover:bg-[#BFA77A] text-white hover:text-black border border-white/20 backdrop-blur-md text-[8px] sm:text-[9px] uppercase tracking-wider font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-md"
-            >
-              <Camera className="w-3 h-3 text-[#BFA77A] group-hover:text-black" />
-              <span className="hidden sm:inline font-sans">Try On</span>
-            </button>
-
             {/* Wishlist Button (Interactive) */}
             <button
               onClick={handleToggleWishlist}

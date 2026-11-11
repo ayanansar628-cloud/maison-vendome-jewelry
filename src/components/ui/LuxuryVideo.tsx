@@ -89,19 +89,17 @@ export function LuxuryVideo({
 
   return (
     <div className={`relative w-full h-full overflow-hidden bg-[#050505] ${className}`}>
-      {/* High-res poster displayed instantly while video loads or if error */}
-      {(!isLoaded || hasError) && (
-        <div className="absolute inset-0 z-0">
-          <Image
-            src={currentPoster}
-            alt={alt}
-            fill
-            priority={priority}
-            className="object-cover object-center transform scale-105 filter brightness-90 transition-opacity duration-1000"
-            sizes="100vw"
-          />
-        </div>
-      )}
+      {/* High-res poster base layer: Always present so screen is NEVER black */}
+      <div className="absolute inset-0 z-0">
+        <Image
+          src={currentPoster}
+          alt={alt}
+          fill
+          priority={priority}
+          className="object-cover object-center filter brightness-100"
+          sizes="100vw"
+        />
+      </div>
 
       {/* HTML5 Cinematic Video with Responsive Sources */}
       {!hasError && (
@@ -114,7 +112,7 @@ export function LuxuryVideo({
           poster={currentPoster}
           onCanPlay={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 z-1 ${
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 z-1 ${
             isLoaded ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -131,15 +129,15 @@ export function LuxuryVideo({
         </video>
       )}
 
-      {/* Luxury Cinematic Vignette & Dark Gradients */}
+      {/* Luxury Cinematic Vignette & Delicate Gradients (Keeps visual bright & clear) */}
       <div
         className="absolute inset-0 pointer-events-none z-2"
         style={{
-          background: `radial-gradient(ellipse at center, rgba(5,5,5,${overlayOpacity * 0.4}) 0%, rgba(5,5,5,${overlayOpacity}) 70%, rgba(5,5,5,0.95) 100%)`,
+          background: `radial-gradient(ellipse at center, transparent 40%, rgba(5,5,5,${overlayOpacity * 0.5}) 100%)`,
         }}
       />
-      <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#050505] to-transparent pointer-events-none z-2" />
-      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#050505]/80 to-transparent pointer-events-none z-2" />
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050505] to-transparent pointer-events-none z-2" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#050505]/60 to-transparent pointer-events-none z-2" />
 
       {/* Discreet Luxury Controls */}
       {showControls && (
