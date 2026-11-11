@@ -1,576 +1,743 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Sparkles,
   ShieldCheck,
   Truck,
-  CreditCard,
-  Gift,
   CheckCircle2,
   Lock,
   ArrowRight,
   ChevronLeft,
-  Building2,
+  Banknote,
+  MapPin,
+  Phone,
+  Mail,
+  User,
+  ShoppingBag,
+  Eye,
+  EyeOff,
+  AlertCircle,
 } from "lucide-react";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
-import { ClientAddress } from "@/types";
+import { Customer, CustomerAddress } from "@/lib/db";
 
 export default function CheckoutPage() {
-  const {
-    items,
-    subtotal,
-    discount,
-    shipping,
-    total,
-    clearCart,
-    isGiftWrapped,
-    giftMessage,
-  } = useCart();
+  const router = useRouter();
+  const { items, subtotal, clearCart, isGiftWrapped, giftMessage } = useCart();
   const { formatPrice } = useCurrency();
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [deliveryMethod, setDeliveryMethod] = useState<"armored" | "express" | "salon">("armored");
-  const [paymentMethod, setPaymentMethod] = useState<"card" | "applepay" | "wire">("card");
+  // Authentication & Profile auto-population
+  const [currentUser, setCurrentUser] = useState<Customer | null>(null);
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
-  const [address, setAddress] = useState<ClientAddress>({
-    fullName: "Lady Aurelia Montgomery",
-    email: "aurelia.montgomery@vendome-privilege.com",
-    phone: "+33 6 42 00 18 94",
-    addressLine1: "12 Avenue Montaigne",
-    addressLine2: "Appartement Privé",
-    city: "Paris",
-    postalCode: "75008",
-    country: "France",
+  // Form Fields
+  const [formData, setFormData] = useState({
+    fullName: "",
+    mobile: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+    pinCode: "",
+    fullAddress: "",
+    district: "",
+    state: "",
   });
 
-  const [cardInfo, setCardInfo] = useState({
-    number: "•••• •••• •••• 8842",
-    holder: "LADY AURELIA MONTGOMERY",
-    expiry: "09/29",
-    cvv: "•••",
-  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [orderNumber, setOrderNumber] = useState<string>("");
+  // Existing account password prompt modal state
+  const [isExistingAccountModalOpen, setIsExistingAccountModalOpen] = useState(false);
+  const [existingAccountPassword, setExistingAccountPassword] = useState("");
+  const [existingAccountError, setExistingAccountError] = useState("");
+  const [isAuthenticatingExisting, setIsAuthenticatingExisting] = useState(false);
 
-  const handleCompleteOrder = (e: React.FormEvent) => {
+  // Fetch Session to auto-populate if customer is already logged in
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const res = await fetch("/api/auth/me");
+        const data = await res.json();
+        if (res.ok && data.authenticated && data.customer) {
+          setCurrentUser(data.customer);
+
+          const savedAddr: CustomerAddress | undefined = (data.addresses || [])[0];
+          setFormData((prev) => ({
+            ...prev,
+            fullName: data.customer.fullName || prev.fullName,
+            email: data.customer.email || prev.email,
+            mobile: data.customer.mobile || prev.mobile,
+            pinCode: savedAddr?.pinCode || prev.pinCode,
+            fullAddress: savedAddr?.fullAddress || prev.fullAddress,
+            district: savedAddr?.district || prev.district,
+            state: savedAddr?.state || prev.state,
+          }));
+        }
+      } catch {
+        // Guest user
+      } finally {
+        setIsLoadingAuth(false);
+      }
+    };
+
+    checkSession();
+  }, []);
+
+  // Validation according to strict requirements
+  const validateForm = () => {
+    const errors: Record<string, string> = {};
+
+    // 1. Full Name
+    if (!formData.fullName.trim() || formData.fullName.trim().length < 2) {
+      errors.fullName = "Full name cannot be empty (minimum 2 characters).";
+    }
+
+    // 2. Mobile (10-digit Indian mobile starting with 6,7,8,9)
+    const cleanMobile = formData.mobile.replace(/\D/g, "");
+    if (!cleanMobile || cleanMobile.length !== 10 || !/^[6-9]\d{9}$/.test(cleanMobile)) {
+      errors.mobile = "Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).";
+    }
+
+    // 3. Email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email.trim() || !emailRegex.test(formData.email.trim())) {
+      errors.email = "Please enter a valid email address.";
+    }
+
+    // 4 & 5. Password & Confirm Password (only mandatory if customer not logged in)
+    if (!currentUser) {
+      if (!formData.password || formData.password.length < 6) {
+        errors.password = "Password must be at least 6 characters in length.";
+      }
+      if (formData.password !== formData.confirmPassword) {
+        errors.confirmPassword = "Passwords do not match. Please verify your passphrase.";
+      }
+    }
+
+    // 6. PIN Code (6-digit Indian PIN)
+    const cleanPin = formData.pinCode.replace(/\D/g, "");
+    if (!cleanPin || cleanPin.length !== 6 || !/^[1-9]\d{5}$/.test(cleanPin)) {
+      errors.pinCode = "Please enter a valid 6-digit Indian PIN code.";
+    }
+
+    // 7. Full Address
+    if (!formData.fullAddress.trim() || formData.fullAddress.trim().length < 5) {
+      errors.fullAddress = "Full delivery address is required (building, street, landmark).";
+    }
+
+    // 8. District
+    if (!formData.district.trim() || formData.district.trim().length < 2) {
+      errors.district = "District is required.";
+    }
+
+    // 9. State
+    if (!formData.state.trim() || formData.state.trim().length < 2) {
+      errors.state = "State is required.";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // Handle Order Placement
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    const randomOrder = `MV-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderNumber(randomOrder);
-    setStep(4);
-    clearCart();
+    setServerError("");
+
+    if (items.length === 0) {
+      setServerError("Your shopping bag is empty. Please add a creation before checkout.");
+      return;
+    }
+
+    if (!validateForm()) {
+      return;
+    }
+
+    // Double-click protection lock
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    try {
+      const payload = {
+        items: items.map((it) => ({
+          productId: it.product.id,
+          slug: it.product.slug,
+          name: it.product.name,
+          quantity: it.quantity,
+          selectedSize: it.selectedSize,
+          selectedMetal: it.selectedMetal,
+        })),
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim().toLowerCase(),
+        mobile: formData.mobile.replace(/\D/g, ""),
+        password: formData.password,
+        confirmPassword: formData.confirmPassword,
+        fullAddress: formData.fullAddress.trim(),
+        district: formData.district.trim(),
+        state: formData.state.trim(),
+        pinCode: formData.pinCode.replace(/\D/g, ""),
+        giftWrap: isGiftWrapped,
+        giftMessage: giftMessage,
+      };
+
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setIsSubmitting(false);
+
+        if (data.code === "EXISTING_ACCOUNT_REQUIRES_LOGIN" || data.code === "INVALID_PASSWORD") {
+          setIsExistingAccountModalOpen(true);
+          setExistingAccountError(data.error);
+        } else {
+          setServerError(data.error || "Failed to place order. Please review your information.");
+        }
+        return;
+      }
+
+      // SUCCESS: Clear cart ONLY after verified database creation
+      clearCart();
+
+      // Navigate to Order Success Page with unique Order ID
+      router.push(`/order-success/${encodeURIComponent(data.order.id)}`);
+    } catch {
+      setIsSubmitting(false);
+      setServerError("Network error processing your acquisition. Please try again.");
+    }
+  };
+
+  // Handle Existing Account Quick Sign-in during checkout
+  const handleExistingAccountLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsAuthenticatingExisting(true);
+    setExistingAccountError("");
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email.trim(),
+          password: existingAccountPassword,
+        }),
+      });
+
+      const data = await res.json();
+      setIsAuthenticatingExisting(false);
+
+      if (!res.ok) {
+        setExistingAccountError(data.error || "Password incorrect.");
+        return;
+      }
+
+      // Customer authenticated: close modal and update state
+      setCurrentUser(data.customer);
+      setIsExistingAccountModalOpen(false);
+      setFormData((prev) => ({
+        ...prev,
+        fullName: data.customer.fullName || prev.fullName,
+        mobile: data.customer.mobile || prev.mobile,
+      }));
+
+      // Re-trigger place order now that customer is authenticated
+      setTimeout(() => {
+        const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
+        handlePlaceOrder(fakeEvent);
+      }, 100);
+    } catch {
+      setIsAuthenticatingExisting(false);
+      setExistingAccountError("Network error during login.");
+    }
   };
 
   return (
     <main className="min-h-screen bg-[#000000] text-white">
       <Header />
 
-      <div className="pt-28 pb-24 max-w-7xl mx-auto px-6 md:px-12">
+      <div className="pt-28 pb-24 max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         {/* Checkout Header */}
-        <div className="text-center max-w-xl mx-auto mb-12">
+        <div className="text-center max-w-xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Place Vendôme Private Desk</span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-5xl text-white">
+          <h1 className="font-serif text-3xl sm:text-5xl text-white font-light">
             Private Order Acquisition
           </h1>
           <p className="text-xs text-white/50 mt-2 font-sans">
-            Encrypted 256-bit bank-grade transmission direct to the Maison Vendôme Vault.
+            Complimentary armored courier delivery with full transit insurance across India.
           </p>
         </div>
 
-        {step === 4 ? (
-          /* Order Confirmation Grand Screen */
-          <div className="max-w-3xl mx-auto bg-[#0a0a0e] border border-[#BFC3C8]/40 rounded-3xl p-8 md:p-16 text-center space-y-6 shadow-[0_25px_60px_rgba(0,0,0,0.95)]">
-            <div className="w-16 h-16 rounded-full bg-[#BFC3C8]/20 border border-[#BFC3C8] flex items-center justify-center mx-auto text-[#E8E8E8]">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
+        {serverError && (
+          <div className="max-w-4xl mx-auto mb-6 p-4 rounded-2xl bg-red-950/40 border border-red-500/40 text-red-200 text-xs flex items-center gap-3">
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+            <span>{serverError}</span>
+          </div>
+        )}
 
-            <span className="text-[11px] uppercase tracking-[0.25em] text-[#BFC3C8] font-semibold block">
-              Acquisition Confirmed & Vault Allocated
-            </span>
-
-            <h2 className="font-serif text-3xl sm:text-4xl text-white">
-              Thank You, {address.fullName}.
-            </h2>
-
-            <p className="text-sm text-white/70 max-w-lg mx-auto font-sans leading-relaxed">
-              Your high jewellery creation has been secured in the Place Vendôme vault.
-              Our Master Joaillier will conduct final gemological verification before armored dispatch.
+        {items.length === 0 ? (
+          <div className="max-w-md mx-auto text-center py-20 p-8 rounded-3xl bg-[#0a0a0d] border border-white/10 space-y-4">
+            <ShoppingBag className="w-12 h-12 text-white/30 mx-auto" />
+            <h2 className="font-serif text-2xl text-white">Your Shopping Bag is Empty</h2>
+            <p className="text-xs text-white/50">
+              Please add at least one high jewellery piece to proceed to checkout.
             </p>
-
-            <div className="p-6 rounded-2xl bg-black/60 border border-white/10 text-left space-y-3 text-xs max-w-md mx-auto">
-              <div className="flex justify-between border-b border-white/10 pb-2">
-                <span className="text-white/50">Acquisition Dossier:</span>
-                <span className="font-mono text-white font-semibold">{orderNumber}</span>
-              </div>
-              <div className="flex justify-between border-b border-white/10 pb-2">
-                <span className="text-white/50">Delivery Protocol:</span>
-                <span className="text-white">
-                  {deliveryMethod === "armored"
-                    ? "White Glove Armored Courier"
-                    : deliveryMethod === "salon"
-                    ? "Place Vendôme Private Salon Pickup"
-                    : "Insured Air Courier"}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-white/10 pb-2">
-                <span className="text-white/50">Estimated Dispatch:</span>
-                <span className="text-[#E8E8E8]">Within 24 Hours with Armed Escort</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-white/50">Total Acquisition:</span>
-                <span className="font-semibold text-white">{formatPrice(total)}</span>
-              </div>
-            </div>
-
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                href="/account"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors"
-              >
-                View in VIP Client Portal
-              </Link>
-              <Link
-                href="/shop"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs uppercase tracking-wider transition-colors border border-white/15"
-              >
-                Return to Collections
-              </Link>
-            </div>
+            <Link
+              href="/shop"
+              className="inline-block px-8 py-3 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-wider"
+            >
+              Explore Collection
+            </Link>
           </div>
         ) : (
-          /* Multi-Step Checkout */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Left Steps Form (7 cols) */}
-            <div className="lg:col-span-7 bg-[#0a0a0d] border border-white/10 rounded-2xl p-6 md:p-10 space-y-8">
-              {/* Step Indicators */}
-              <div className="flex items-center justify-between border-b border-white/10 pb-4 text-xs">
-                <button
-                  onClick={() => setStep(1)}
-                  className={`flex items-center gap-2 cursor-pointer ${
-                    step >= 1 ? "text-[#BFC3C8] font-semibold" : "text-white/40"
-                  }`}
-                >
-                  <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px]">
-                    1
-                  </span>
-                  <span>Client Information</span>
-                </button>
-                <div className="w-8 h-[1px] bg-white/15" />
-                <button
-                  onClick={() => setStep(2)}
-                  className={`flex items-center gap-2 cursor-pointer ${
-                    step >= 2 ? "text-[#BFC3C8] font-semibold" : "text-white/40"
-                  }`}
-                >
-                  <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px]">
-                    2
-                  </span>
-                  <span>Delivery Protocol</span>
-                </button>
-                <div className="w-8 h-[1px] bg-white/15" />
-                <button
-                  onClick={() => setStep(3)}
-                  className={`flex items-center gap-2 cursor-pointer ${
-                    step >= 3 ? "text-[#BFC3C8] font-semibold" : "text-white/40"
-                  }`}
-                >
-                  <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[10px]">
-                    3
-                  </span>
-                  <span>Privilege Payment</span>
-                </button>
-              </div>
-
-              {/* Step 1: Client Address */}
-              {step === 1 && (
-                <div className="space-y-4 text-xs">
-                  <h3 className="font-serif text-xl text-white">Client & Residence Address</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                        Full Name & Title
-                      </label>
-                      <input
-                        type="text"
-                        value={address.fullName}
-                        onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
-                      />
+          <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* LEFT COLUMN: Customer Information & Delivery Address (8 Cols) */}
+            <div className="lg:col-span-7 space-y-8">
+              {/* Authenticated Banner or Registration Notice */}
+              {currentUser ? (
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center font-bold text-sm">
+                      {currentUser.fullName.charAt(0)}
                     </div>
                     <div>
-                      <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                        Confidential Email
-                      </label>
-                      <input
-                        type="email"
-                        value={address.email}
-                        onChange={(e) => setAddress({ ...address, email: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
-                      />
+                      <p className="text-xs font-semibold text-white">
+                        Logged in as {currentUser.fullName}
+                      </p>
+                      <p className="text-[11px] text-white/50 font-mono">{currentUser.email}</p>
                     </div>
                   </div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+                    Verified Account
+                  </span>
+                </div>
+              ) : (
+                <div className="p-4 rounded-2xl bg-[#0e0e14] border border-white/10 flex items-center justify-between text-xs text-white/70">
+                  <span>Already have a Maison Vendôme account?</span>
+                  <Link
+                    href="/login?redirect=/checkout"
+                    className="text-white hover:text-[#BFC3C8] font-semibold underline"
+                  >
+                    Sign In
+                  </Link>
+                </div>
+              )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                        Private Telephone
-                      </label>
+              {/* 1. PERSONAL DETAILS */}
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0e] border border-white/15 shadow-xl space-y-5">
+                <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
+                  <User className="w-4 h-4 text-[#BFC3C8]" />
+                  <span>1. Personal & Contact Details</span>
+                </h2>
+
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                    Full Legal Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    placeholder="e.g. Lady Aurelia Montgomery"
+                    className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none transition-colors ${
+                      fieldErrors.fullName ? "border-red-500" : "border-white/15 focus:border-white"
+                    }`}
+                  />
+                  {fieldErrors.fullName && (
+                    <p className="text-[11px] text-red-400 mt-1">{fieldErrors.fullName}</p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                      Mobile Number (India) *
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 text-xs font-mono">
+                        +91
+                      </span>
                       <input
                         type="tel"
-                        value={address.phone}
-                        onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
+                        maxLength={10}
+                        value={formData.mobile}
+                        onChange={(e) =>
+                          setFormData({ ...formData, mobile: e.target.value.replace(/\D/g, "") })
+                        }
+                        placeholder="9876543210"
+                        className={`w-full bg-[#121217] border rounded-xl pl-12 pr-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none font-mono ${
+                          fieldErrors.mobile ? "border-red-500" : "border-white/15 focus:border-white"
+                        }`}
                       />
                     </div>
-                    <div>
-                      <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                        Country
-                      </label>
-                      <input
-                        type="text"
-                        value={address.country}
-                        onChange={(e) => setAddress({ ...address, country: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
-                      />
-                    </div>
+                    {fieldErrors.mobile && (
+                      <p className="text-[11px] text-red-400 mt-1">{fieldErrors.mobile}</p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                      Address
+                    <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                      Email Address (Permanent ID) *
+                    </label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      disabled={Boolean(currentUser)}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      placeholder="client@vendome.com"
+                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
+                        currentUser ? "opacity-60 cursor-not-allowed" : ""
+                      } ${fieldErrors.email ? "border-red-500" : "border-white/15 focus:border-white"}`}
+                    />
+                    {fieldErrors.email && (
+                      <p className="text-[11px] text-red-400 mt-1">{fieldErrors.email}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Password Fields for New Customer Account Creation */}
+                {!currentUser && (
+                  <div className="pt-2 border-t border-white/10 space-y-4">
+                    <p className="text-xs text-white/60 font-sans">
+                      Establish a passphrase to register your client account and track your order:
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                          Password *
+                        </label>
+                        <div className="relative">
+                          <input
+                            type={showPassword ? "text" : "password"}
+                            value={formData.password}
+                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                            placeholder="Minimum 6 characters"
+                            className={`w-full bg-[#121217] border rounded-xl pl-4 pr-10 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
+                              fieldErrors.password
+                                ? "border-red-500"
+                                : "border-white/15 focus:border-white"
+                            }`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                        {fieldErrors.password && (
+                          <p className="text-[11px] text-red-400 mt-1">{fieldErrors.password}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                          Confirm Password *
+                        </label>
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          value={formData.confirmPassword}
+                          onChange={(e) =>
+                            setFormData({ ...formData, confirmPassword: e.target.value })
+                          }
+                          placeholder="Repeat password"
+                          className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
+                            fieldErrors.confirmPassword
+                              ? "border-red-500"
+                              : "border-white/15 focus:border-white"
+                          }`}
+                        />
+                        {fieldErrors.confirmPassword && (
+                          <p className="text-[11px] text-red-400 mt-1">{fieldErrors.confirmPassword}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 2. DELIVERY ADDRESS */}
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0e] border border-white/15 shadow-xl space-y-5">
+                <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-[#BFC3C8]" />
+                  <span>2. Insured Delivery Address</span>
+                </h2>
+
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                    Full Street Address (Building, Apartment/Suite, Landmark) *
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={formData.fullAddress}
+                    onChange={(e) => setFormData({ ...formData, fullAddress: e.target.value })}
+                    placeholder="e.g. Penthouse 4B, Royale Crest Apartments, MG Road"
+                    className={`w-full bg-[#121217] border rounded-xl p-3 text-sm text-white placeholder-white/25 focus:outline-none ${
+                      fieldErrors.fullAddress ? "border-red-500" : "border-white/15 focus:border-white"
+                    }`}
+                  />
+                  {fieldErrors.fullAddress && (
+                    <p className="text-[11px] text-red-400 mt-1">{fieldErrors.fullAddress}</p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                      PIN Code (6 Digits) *
                     </label>
                     <input
                       type="text"
-                      value={address.addressLine1}
-                      onChange={(e) => setAddress({ ...address, addressLine1: e.target.value })}
-                      className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
+                      maxLength={6}
+                      value={formData.pinCode}
+                      onChange={(e) =>
+                        setFormData({ ...formData, pinCode: e.target.value.replace(/\D/g, "") })
+                      }
+                      placeholder="110001"
+                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white font-mono placeholder-white/25 focus:outline-none ${
+                        fieldErrors.pinCode ? "border-red-500" : "border-white/15 focus:border-white"
+                      }`}
                     />
+                    {fieldErrors.pinCode && (
+                      <p className="text-[11px] text-red-400 mt-1">{fieldErrors.pinCode}</p>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                        City
-                      </label>
-                      <input
-                        type="text"
-                        value={address.city}
-                        onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                        Postal Code
-                      </label>
-                      <input
-                        type="text"
-                        value={address.postalCode}
-                        onChange={(e) => setAddress({ ...address, postalCode: e.target.value })}
-                        className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                      District *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.district}
+                      onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                      placeholder="e.g. South Delhi"
+                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
+                        fieldErrors.district ? "border-red-500" : "border-white/15 focus:border-white"
+                      }`}
+                    />
+                    {fieldErrors.district && (
+                      <p className="text-[11px] text-red-400 mt-1">{fieldErrors.district}</p>
+                    )}
                   </div>
 
-                  <button
-                    onClick={() => setStep(2)}
-                    className="w-full mt-6 py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer"
-                  >
-                    <span>Proceed to Delivery Protocol</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                      State *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.state}
+                      onChange={(e) => setFormData({ ...formData, state: e.target.value })}
+                      placeholder="e.g. Delhi"
+                      className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
+                        fieldErrors.state ? "border-red-500" : "border-white/15 focus:border-white"
+                      }`}
+                    />
+                    {fieldErrors.state && (
+                      <p className="text-[11px] text-red-400 mt-1">{fieldErrors.state}</p>
+                    )}
+                  </div>
                 </div>
-              )}
+              </div>
 
-              {/* Step 2: Delivery Method */}
-              {step === 2 && (
-                <div className="space-y-4 text-xs">
-                  <h3 className="font-serif text-xl text-white">Select Delivery Protocol</h3>
+              {/* 3. PAYMENT METHOD: EXCLUSIVELY CASH ON DELIVERY */}
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0e] border border-white/15 shadow-xl space-y-4">
+                <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
+                  <Banknote className="w-5 h-5 text-white" />
+                  <span>3. Payment Method: Cash on Delivery</span>
+                </h2>
 
-                  <div className="space-y-3">
-                    <label
-                      onClick={() => setDeliveryMethod("armored")}
-                      className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
-                        deliveryMethod === "armored"
-                          ? "border-[#BFC3C8] bg-[#BFC3C8]/10"
-                          : "border-white/10 hover:border-white/20 bg-white/5"
-                      }`}
-                    >
-                      <Truck className="w-5 h-5 text-[#BFC3C8] shrink-0 mt-0.5" />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white">
-                            White Glove Armored Courier
-                          </span>
-                          <span className="text-[10px] text-[#BFC3C8] uppercase font-mono">
-                            Complimentary
-                          </span>
+                <div className="p-5 rounded-2xl bg-white/10 border-2 border-white shadow-[0_0_25px_rgba(255,255,255,0.15)] flex items-start gap-4">
+                  <div className="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-white" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-serif text-base text-white font-medium">
+                      Cash on Delivery (Armored Courier Handover)
+                    </p>
+                    <p className="text-xs text-white/70 leading-relaxed font-sans">
+                      Inspect your bespoke jewellery upon delivery before handing payment to the armored courier.
+                      Cash or digital UPI/card settlement accepted at doorstep.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-[11px] text-[#BFC3C8] font-mono pt-1">
+                  <ShieldCheck className="w-4 h-4 text-white shrink-0" />
+                  <span>Zero advance payment required • GIA Certificate & Seal verified at doorstep</span>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT COLUMN: Order Review & PLACE ORDER Action (5 Cols) */}
+            <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0e] border border-white/15 shadow-2xl space-y-6">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                  <h3 className="font-serif text-xl text-white">Acquisition Summary</h3>
+                  <span className="text-xs font-mono text-white/50">{items.length} Piece(s)</span>
+                </div>
+
+                {/* Items Mini List */}
+                <div className="space-y-4 max-h-72 overflow-y-auto pr-1 divide-y divide-white/5">
+                  {items.map((it, idx) => (
+                    <div key={idx} className="pt-3 first:pt-0 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="relative w-12 h-12 rounded-lg bg-black border border-white/15 overflow-hidden shrink-0">
+                          <Image
+                            src={it.product.primaryImage}
+                            alt={it.product.name}
+                            fill
+                            className="object-cover"
+                          />
                         </div>
-                        <p className="text-white/60 text-[11px] mt-1">
-                          Direct hand-delivery by licensed, insured armored carrier personnel with ID verification.
-                        </p>
-                      </div>
-                    </label>
-
-                    <label
-                      onClick={() => setDeliveryMethod("salon")}
-                      className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
-                        deliveryMethod === "salon"
-                          ? "border-[#BFC3C8] bg-[#BFC3C8]/10"
-                          : "border-white/10 hover:border-white/20 bg-white/5"
-                      }`}
-                    >
-                      <Building2 className="w-5 h-5 text-[#BFC3C8] shrink-0 mt-0.5" />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white">
-                            Place Vendôme Flagship Private Salon
-                          </span>
-                          <span className="text-[10px] text-[#BFC3C8] uppercase font-mono">
-                            VIP Reception
-                          </span>
+                        <div>
+                          <p className="font-serif text-xs sm:text-sm text-white line-clamp-1">
+                            {it.product.name}
+                          </p>
+                          <p className="text-[10px] text-white/40 font-mono">
+                            Qty: {it.quantity} {it.selectedMetal ? `• ${it.selectedMetal}` : ""}
+                          </p>
                         </div>
-                        <p className="text-white/60 text-[11px] mt-1">
-                          Personal champagne presentation at 12 Place Vendôme, Paris, hosted by our Master Joaillier.
-                        </p>
                       </div>
-                    </label>
+                      <span className="font-mono text-xs font-bold text-white shrink-0">
+                        {formatPrice(it.product.price * it.quantity)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Pricing Breakdown */}
+                <div className="space-y-2 pt-4 border-t border-white/10 text-xs">
+                  <div className="flex justify-between text-white/60">
+                    <span>Subtotal</span>
+                    <span className="font-mono text-white">{formatPrice(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-white/60">
+                    <span>White-Glove Armored Transit</span>
+                    <span className="font-mono text-emerald-400">Complimentary (₹0)</span>
+                  </div>
+                  <div className="flex justify-between text-white/60">
+                    <span>Transit Insurance & Hallmarking</span>
+                    <span className="font-mono text-emerald-400">Included</span>
                   </div>
 
-                  <div className="flex gap-4 pt-4">
-                    <button
-                      onClick={() => setStep(1)}
-                      className="px-6 py-3 rounded-full border border-white/20 text-white/70 hover:text-white transition-colors"
-                    >
-                      Back
-                    </button>
-                    <button
-                      onClick={() => setStep(3)}
-                      className="flex-1 py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer"
-                    >
-                      <span>Proceed to Payment</span>
+                  <div className="pt-3 border-t border-white/10 flex items-baseline justify-between text-base font-bold text-white">
+                    <span>Total Order Value</span>
+                    <span className="font-mono text-lg text-white">{formatPrice(subtotal)}</span>
+                  </div>
+                  <p className="text-[10px] text-white/40 font-mono text-right">
+                    Payable via Cash on Delivery
+                  </p>
+                </div>
+
+                {/* PLACE ORDER BUTTON */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-4 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-bold text-xs uppercase tracking-[0.22em] transition-all flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(255,255,255,0.4)] cursor-pointer disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99]"
+                >
+                  {isSubmitting ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                      <span>Allocating to Vault...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <span>Place Cash on Delivery Order</span>
                       <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 3: Payment Method */}
-              {step === 3 && (
-                <form onSubmit={handleCompleteOrder} className="space-y-4 text-xs">
-                  <h3 className="font-serif text-xl text-white">Encrypted Payment Privileges</h3>
-
-                  <div className="grid grid-cols-3 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod("card")}
-                      className={`p-3 rounded-xl border text-center transition-all ${
-                        paymentMethod === "card"
-                          ? "border-[#BFC3C8] bg-[#BFC3C8]/15 text-white"
-                          : "border-white/10 text-white/60"
-                      }`}
-                    >
-                      <CreditCard className="w-5 h-5 mx-auto mb-1 text-[#BFC3C8]" />
-                      <span>Card Privilege</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod("applepay")}
-                      className={`p-3 rounded-xl border text-center transition-all ${
-                        paymentMethod === "applepay"
-                          ? "border-[#BFC3C8] bg-[#BFC3C8]/15 text-white"
-                          : "border-white/10 text-white/60"
-                      }`}
-                    >
-                      <Lock className="w-5 h-5 mx-auto mb-1 text-[#BFC3C8]" />
-                      <span>Apple Pay</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod("wire")}
-                      className={`p-3 rounded-xl border text-center transition-all ${
-                        paymentMethod === "wire"
-                          ? "border-[#BFC3C8] bg-[#BFC3C8]/15 text-white"
-                          : "border-white/10 text-white/60"
-                      }`}
-                    >
-                      <Building2 className="w-5 h-5 mx-auto mb-1 text-[#BFC3C8]" />
-                      <span>Vault Wire</span>
-                    </button>
-                  </div>
-
-                  {paymentMethod === "card" && (
-                    <div className="space-y-3 pt-2">
-                      <div>
-                        <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                          Cardholder Name
-                        </label>
-                        <input
-                          type="text"
-                          value={cardInfo.holder}
-                          onChange={(e) => setCardInfo({ ...cardInfo, holder: e.target.value })}
-                          className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                          Card Number
-                        </label>
-                        <input
-                          type="text"
-                          value={cardInfo.number}
-                          onChange={(e) => setCardInfo({ ...cardInfo, number: e.target.value })}
-                          className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white font-mono"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                            Expires
-                          </label>
-                          <input
-                            type="text"
-                            value={cardInfo.expiry}
-                            onChange={(e) => setCardInfo({ ...cardInfo, expiry: e.target.value })}
-                            className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white font-mono"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                            Security CVV
-                          </label>
-                          <input
-                            type="password"
-                            value={cardInfo.cvv}
-                            onChange={(e) => setCardInfo({ ...cardInfo, cvv: e.target.value })}
-                            className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white font-mono"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    </>
                   )}
+                </button>
 
-                  {paymentMethod === "wire" && (
-                    <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-2 text-xs">
-                      <p className="text-[#E8E8E8] font-medium">Place Vendôme Banque Privée</p>
-                      <p className="text-white/60">
-                        IBAN: FR76 3000 4000 1200 0018 9400 12
-                      </p>
-                      <p className="text-white/60">SWIFT / BIC: VENDOMEFRPP</p>
-                      <p className="text-[11px] text-white/40">
-                        Creation will be released from the vault upon receipt of funds confirmation.
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="flex gap-4 pt-4">
-                    <button
-                      type="button"
-                      onClick={() => setStep(2)}
-                      className="px-6 py-3 rounded-full border border-white/20 text-white/70 hover:text-white transition-colors"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="submit"
-                      className="flex-1 py-4 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_4px_25px_rgba(191,195,200,0.4)]"
-                    >
-                      <Lock className="w-4 h-4" />
-                      <span>Authorize Acquisition ({formatPrice(total)})</span>
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-
-            {/* Right Summary Panel (5 cols) */}
-            <div className="lg:col-span-5 bg-[#0a0a0d] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6">
-              <h3 className="font-serif text-xl text-white border-b border-white/10 pb-4">
-                Acquisition Summary
-              </h3>
-
-              {/* Items List */}
-              <div className="space-y-4 max-h-80 overflow-y-auto pr-2 scrollbar-none">
-                {items.map((item) => (
-                  <div
-                    key={`${item.product.id}-${item.selectedSize}`}
-                    className="flex gap-3 text-xs"
-                  >
-                    <div className="relative w-16 h-16 shrink-0 rounded-lg overflow-hidden bg-black border border-white/10">
-                      <Image
-                        src={item.product.primaryImage}
-                        alt={item.product.name}
-                        fill
-                        className="object-cover"
-                        sizes="64px"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-serif text-sm text-white truncate">
-                        {item.product.name}
-                      </h4>
-                      <p className="text-white/50 text-[11px]">
-                        Qty: {item.quantity} • {item.selectedSize || item.product.metal}
-                      </p>
-                      <p className="text-[#E8E8E8] font-medium mt-1">
-                        {formatPrice(item.product.price * item.quantity)}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Gift Inscription Note if present */}
-              {isGiftWrapped && giftMessage && (
-                <div className="p-3 rounded-lg bg-white/5 border border-white/10 text-xs">
-                  <div className="flex items-center gap-1.5 text-[#BFC3C8] font-semibold mb-1">
-                    <Gift className="w-3.5 h-3.5" />
-                    <span>Inscribed Calligraphy Note:</span>
-                  </div>
-                  <p className="italic text-white/70">&ldquo;{giftMessage}&rdquo;</p>
-                </div>
-              )}
-
-              {/* Price Breakdown */}
-              <div className="space-y-2 pt-4 border-t border-white/10 text-xs">
-                <div className="flex justify-between text-white/60">
-                  <span>Subtotal</span>
-                  <span className="text-white font-medium">{formatPrice(subtotal)}</span>
-                </div>
-                {discount > 0 && (
-                  <div className="flex justify-between text-emerald-400">
-                    <span>VIP Privilege</span>
-                    <span>-{formatPrice(discount)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-white/60">
-                  <span>Armored Courier & Insurance</span>
-                  <span className="text-[#BFC3C8] uppercase text-[10px] tracking-wider font-semibold">
-                    Complimentary
-                  </span>
-                </div>
-                <div className="flex justify-between text-lg font-serif text-white pt-2 border-t border-white/10">
-                  <span>Total</span>
-                  <span className="text-[#E8E8E8] font-medium">{formatPrice(total)}</span>
+                <div className="pt-2 flex items-center justify-center gap-2 text-[10px] font-mono text-white/40">
+                  <Lock className="w-3.5 h-3.5 text-[#BFC3C8]" />
+                  <span>Bank-Grade 256-Bit Encrypted Transmission</span>
                 </div>
               </div>
             </div>
-          </div>
+          </form>
         )}
       </div>
+
+      {/* Existing Account Password Prompt Modal */}
+      {isExistingAccountModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+          <div className="w-full max-w-md bg-[#0c0c10] border border-white/20 rounded-3xl p-6 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.95)] space-y-5 animate-in fade-in duration-200">
+            <div className="text-center">
+              <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mx-auto text-white mb-3">
+                <Lock className="w-6 h-6 text-[#BFC3C8]" />
+              </div>
+              <h3 className="font-serif text-xl text-white">Client Account Detected</h3>
+              <p className="text-xs text-white/60 mt-1 font-sans">
+                An account already exists for <span className="text-white font-mono">{formData.email}</span>.
+                Please enter your passphrase to confirm your identity and link this order.
+              </p>
+            </div>
+
+            {existingAccountError && (
+              <div className="p-3 rounded-xl bg-red-950/40 border border-red-500/40 text-red-200 text-xs">
+                {existingAccountError}
+              </div>
+            )}
+
+            <form onSubmit={handleExistingAccountLogin} className="space-y-4">
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1 font-mono">
+                  Your Account Password *
+                </label>
+                <input
+                  type="password"
+                  value={existingAccountPassword}
+                  onChange={(e) => setExistingAccountPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  required
+                  className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isAuthenticatingExisting}
+                className="w-full py-3 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)] disabled:opacity-50"
+              >
+                {isAuthenticatingExisting ? "Verifying..." : "Sign In & Complete Order"}
+              </button>
+
+              <div className="flex justify-between items-center text-[11px] text-white/50 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsExistingAccountModalOpen(false)}
+                  className="hover:text-white"
+                >
+                  Cancel
+                </button>
+                <Link href="/forgot-password" className="hover:text-white underline">
+                  Forgot Password?
+                </Link>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </main>
   );
 }
-

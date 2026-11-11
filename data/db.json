@@ -1,0 +1,268 @@
+{
+  "customers": [
+    {
+      "id": "cust_demo_aurelia",
+      "fullName": "Lady Aurelia Montgomery",
+      "email": "aurelia@vendome.com",
+      "mobile": "9876543210",
+      "passwordHash": "ae4c8f4f67677bed600155cf9da90e6907a7a7674417fccc5708d96f2706d9eea90033316cdd7cb26ca886507848274797cccd705b29228f4236f101c0d9f0cc",
+      "passwordSalt": "234f24839a7b84ec938ff9f16dcf608f",
+      "role": "customer",
+      "status": "active",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "updatedAt": "2026-11-11T13:44:53.051Z"
+    },
+    {
+      "id": "cust_admin_master",
+      "fullName": "Maison Vendôme Curator",
+      "email": "admin@maisonvendome.com",
+      "mobile": "9999999999",
+      "passwordHash": "228148c356f80b20cc8039f04f9fec4dc66d9e244360136bd2f5bd4507876904437acd829126bb9c36c688ebfb2a783d3ca42b36bf282a4678ae59294d52f08f",
+      "passwordSalt": "ada4a8bdf7555183f0ef04bd2659dc70",
+      "role": "admin",
+      "status": "active",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-11-11T13:44:53.051Z"
+    },
+    {
+      "id": "cust_1794404693106_gg96jv",
+      "fullName": "Rohan Sharma",
+      "email": "rohan.sharma@example.com",
+      "mobile": "9811223344",
+      "passwordHash": "6ac628a879c223c556263409abbfc136b67d168c3ed3994aa6c73b402bf6333663f940366a1492c9f5fc24a04d952b683e6eec6f3a86710872890e51baf6b4c2",
+      "passwordSalt": "28dd5f4627a50773ec12c3ed91652412",
+      "role": "customer",
+      "status": "active",
+      "createdAt": "2026-11-11T13:44:53.105Z",
+      "updatedAt": "2026-11-11T13:44:53.105Z"
+    },
+    {
+      "id": "cust_1794404762617_5ty1k2",
+      "fullName": "Priya Kapoor",
+      "email": "priya.kapoor_100000@example.com",
+      "mobile": "9811223344",
+      "passwordHash": "38fe604e031a786858911a89c05edf036fac1b10edc55d0f93ca62f92526b8371e861848c372664c1468b81e49d4118e36bff933e163979a664c90e9d8719eb9",
+      "passwordSalt": "51cf3b8dc7e1b6224bc1e1170af2c963",
+      "role": "customer",
+      "status": "active",
+      "createdAt": "2026-11-11T13:46:02.617Z",
+      "updatedAt": "2026-11-11T13:46:02.617Z"
+    }
+  ],
+  "addresses": [
+    {
+      "id": "addr_demo_1",
+      "customerId": "cust_demo_aurelia",
+      "fullName": "Lady Aurelia Montgomery",
+      "mobile": "9876543210",
+      "fullAddress": "12 Avenue Montaigne, Penthouse Suite",
+      "district": "South Delhi",
+      "state": "Delhi",
+      "pinCode": "110001",
+      "isDefault": true,
+      "createdAt": "2026-11-11T13:44:53.051Z",
+      "updatedAt": "2026-11-11T13:44:53.051Z"
+    },
+    {
+      "id": "addr_1794404693110_wazj",
+      "customerId": "cust_1794404693106_gg96jv",
+      "fullName": "Rohan Sharma",
+      "mobile": "9811223344",
+      "fullAddress": "Flat 802, Oberoi Sky Heights, Lokhandwala Complex",
+      "district": "Mumbai Suburban",
+      "state": "Maharashtra",
+      "pinCode": "400053",
+      "isDefault": true,
+      "createdAt": "2026-11-11T13:44:53.110Z",
+      "updatedAt": "2026-11-11T13:44:53.110Z"
+    },
+    {
+      "id": "addr_1794404762621_zm8d",
+      "customerId": "cust_1794404762617_5ty1k2",
+      "fullName": "Priya Kapoor",
+      "mobile": "9811223344",
+      "fullAddress": "Flat 802, Oberoi Sky Heights, Lokhandwala Complex",
+      "district": "Mumbai Suburban",
+      "state": "Maharashtra",
+      "pinCode": "400053",
+      "isDefault": true,
+      "createdAt": "2026-11-11T13:46:02.621Z",
+      "updatedAt": "2026-11-11T13:46:02.621Z"
+    }
+  ],
+  "orders": [
+    {
+      "customerId": "cust_1794404762617_5ty1k2",
+      "customerName": "Priya Kapoor",
+      "customerEmail": "priya.kapoor_100000@example.com",
+      "customerMobile": "9811223344",
+      "items": [
+        {
+          "productId": "ring-etoile-solitaire",
+          "slug": "etoile-solitaire-diamond-ring",
+          "name": "L'Étoile Solitaire 5.20ct Diamond Ring",
+          "image": "/images/products/ring-001-front.jpg",
+          "price": 78000,
+          "quantity": 1,
+          "selectedSize": "52 (EU)",
+          "selectedMetal": "Platinum 950",
+          "subtotal": 78000
+        },
+        {
+          "productId": "ring-sapphire-royale",
+          "slug": "ceylon-royal-sapphire-halo-ring",
+          "name": "The Ceylon Royal Sapphire Halo Ring",
+          "image": "/images/products/ring-002-front.jpg",
+          "price": 62000,
+          "quantity": 1,
+          "selectedSize": "54 (EU)",
+          "selectedMetal": "Platinum 950",
+          "subtotal": 62000
+        }
+      ],
+      "subtotal": 140000,
+      "shipping": 0,
+      "giftWrap": true,
+      "giftMessage": "Happy Anniversary to my beloved husband.",
+      "total": 140000,
+      "deliveryAddress": {
+        "fullName": "Priya Kapoor",
+        "mobile": "9811223344",
+        "fullAddress": "Flat 802, Oberoi Sky Heights, Lokhandwala Complex",
+        "district": "Mumbai Suburban",
+        "state": "Maharashtra",
+        "pinCode": "400053"
+      },
+      "paymentMethod": "COD",
+      "paymentStatus": "PENDING",
+      "orderStatus": "SHIPPED",
+      "statusTimeline": [
+        {
+          "status": "ORDER PLACED",
+          "timestamp": "2026-11-11T13:46:02.622Z",
+          "note": "Order placed successfully via Cash on Delivery. Dedicated armored courier allocated."
+        },
+        {
+          "status": "SHIPPED",
+          "timestamp": "2026-11-11T13:46:02.885Z",
+          "note": "Sealed in armored transit pouch with GIA certificates. Dispatched via White Glove Armored Courier.",
+          "updatedBy": "Maison Vendôme Curator"
+        }
+      ],
+      "id": "MV-20261111-3634",
+      "createdAt": "2026-11-11T13:46:02.622Z",
+      "updatedAt": "2026-11-11T13:46:02.885Z"
+    },
+    {
+      "customerId": "cust_1794404693106_gg96jv",
+      "customerName": "Rohan Sharma",
+      "customerEmail": "rohan.sharma@example.com",
+      "customerMobile": "9811223344",
+      "items": [
+        {
+          "productId": "ring-etoile-solitaire",
+          "slug": "etoile-solitaire-diamond-ring",
+          "name": "L'Étoile Solitaire 5.20ct Diamond Ring",
+          "image": "/images/products/ring-001-front.jpg",
+          "price": 78000,
+          "quantity": 1,
+          "selectedSize": "52 (EU)",
+          "selectedMetal": "Platinum 950",
+          "subtotal": 78000
+        },
+        {
+          "productId": "ring-sapphire-royale",
+          "slug": "ceylon-royal-sapphire-halo-ring",
+          "name": "The Ceylon Royal Sapphire Halo Ring",
+          "image": "/images/products/ring-002-front.jpg",
+          "price": 62000,
+          "quantity": 1,
+          "selectedSize": "54 (EU)",
+          "selectedMetal": "Platinum 950",
+          "subtotal": 62000
+        }
+      ],
+      "subtotal": 140000,
+      "shipping": 0,
+      "giftWrap": true,
+      "giftMessage": "Happy Anniversary to my beloved wife.",
+      "total": 140000,
+      "deliveryAddress": {
+        "fullName": "Rohan Sharma",
+        "mobile": "9811223344",
+        "fullAddress": "Flat 802, Oberoi Sky Heights, Lokhandwala Complex",
+        "district": "Mumbai Suburban",
+        "state": "Maharashtra",
+        "pinCode": "400053"
+      },
+      "paymentMethod": "COD",
+      "paymentStatus": "PENDING",
+      "orderStatus": "ORDER PLACED",
+      "statusTimeline": [
+        {
+          "status": "ORDER PLACED",
+          "timestamp": "2026-11-11T13:44:53.111Z",
+          "note": "Order placed successfully via Cash on Delivery. Dedicated armored courier allocated."
+        }
+      ],
+      "id": "MV-20261111-8911",
+      "createdAt": "2026-11-11T13:44:53.111Z",
+      "updatedAt": "2026-11-11T13:44:53.111Z"
+    },
+    {
+      "id": "MV-20261104-8492",
+      "customerId": "cust_demo_aurelia",
+      "customerName": "Lady Aurelia Montgomery",
+      "customerEmail": "aurelia@vendome.com",
+      "customerMobile": "9876543210",
+      "items": [
+        {
+          "productId": "prod-riviere",
+          "slug": "vendome-royal-diamond-riviere",
+          "name": "The Vendôme Royal Rivière Necklace",
+          "image": "/images/products/necklace-solitaire-1.jpg",
+          "price": 94000,
+          "quantity": 1,
+          "selectedSize": "16 inch (Standard Choker)",
+          "selectedMetal": "Platinum 950",
+          "subtotal": 94000
+        }
+      ],
+      "subtotal": 94000,
+      "shipping": 0,
+      "giftWrap": true,
+      "giftMessage": "To an eternal celebration of love and legacy.",
+      "total": 94000,
+      "deliveryAddress": {
+        "fullName": "Lady Aurelia Montgomery",
+        "mobile": "9876543210",
+        "fullAddress": "12 Avenue Montaigne, Penthouse Suite",
+        "district": "South Delhi",
+        "state": "Delhi",
+        "pinCode": "110001"
+      },
+      "paymentMethod": "COD",
+      "paymentStatus": "PENDING",
+      "orderStatus": "PROCESSING",
+      "statusTimeline": [
+        {
+          "status": "ORDER PLACED",
+          "timestamp": "2026-11-04T10:00:00.000Z",
+          "note": "Order placed via Cash on Delivery. Order allocated to Place Vendôme Atelier."
+        },
+        {
+          "status": "CONFIRMED",
+          "timestamp": "2026-11-04T11:30:00.000Z",
+          "note": "Maison Vendôme Client Concierge confirmed the bespoke order."
+        },
+        {
+          "status": "PROCESSING",
+          "timestamp": "2026-11-05T09:00:00.000Z",
+          "note": "Gemological inspection complete. Master setter assembling cathedral prongs."
+        }
+      ],
+      "createdAt": "2026-11-04T10:00:00.000Z",
+      "updatedAt": "2026-11-05T09:00:00.000Z"
+    }
+  ]
+}

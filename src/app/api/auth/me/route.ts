@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { getAuthenticatedCustomer } from "@/lib/auth";
+import { getAddressesByCustomerId, getOrdersByCustomerId } from "@/lib/db";
+
+export async function GET() {
+  try {
+    const customer = await getAuthenticatedCustomer();
+    if (!customer) {
+      return NextResponse.json({ authenticated: false }, { status: 200 });
+    }
+
+    const addresses = await getAddressesByCustomerId(customer.id);
+    const orders = await getOrdersByCustomerId(customer.id);
+
+    return NextResponse.json({
+      authenticated: true,
+      customer: {
+        id: customer.id,
+        fullName: customer.fullName,
+        email: customer.email,
+        mobile: customer.mobile,
+        role: customer.role,
+        createdAt: customer.createdAt,
+      },
+      addresses,
+      orders,
+    });
+  } catch (error) {
+    console.error("Auth Me Error:", error);
+    return NextResponse.json({ error: "Failed to fetch session." }, { status: 500 });
+  }
+}
