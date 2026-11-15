@@ -14,6 +14,7 @@ import { BrandStorySection } from "@/components/home/BrandStorySection";
 import { VipConciergeSection } from "@/components/home/VipConciergeSection";
 import { Footer } from "@/components/navigation/Footer";
 import { GenZInteractiveAtmosphere } from "@/components/home/GenZInteractiveAtmosphere";
+import { MobileHomePage } from "@/components/mobile/MobileHomePage";
 
 export default function HomePage() {
   return (
@@ -26,8 +27,14 @@ export default function HomePage() {
       {/* Floating Glassmorphic Pill Navigation Header */}
       <Header />
 
-      {/* HERO EXPERIENCE: Unified Video Hero Banner with Scrub Parallax across Desktop & Mobile */}
-      <HeroSection />
+      {/* HERO EXPERIENCE: Desktop Video Hero (>= md) + Touch-Swipe Jewellery Reel (< md) */}
+      <div className="hidden md:block">
+        <HeroSection />
+      </div>
+
+      <div className="block md:hidden">
+        <MobileHomePage />
+      </div>
 
       {/* UNIFIED LUXURY EXPERIENCE: All 12 Sections & Animations Shared Across Desktop & Mobile */}
       {/* Floating Glassmorphic Pill Announcement Marquee */}
