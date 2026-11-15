@@ -57,9 +57,9 @@ export function HeroSection() {
 
   const scrollToContent = () => {
     const target =
+      document.getElementById("curated-catalog") ||
       document.getElementById("announcement-strip") ||
-      document.getElementById("immersive-showroom") ||
-      document.getElementById("macro-experience");
+      document.getElementById("immersive-showroom");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     }

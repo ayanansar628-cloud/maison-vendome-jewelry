@@ -40,6 +40,9 @@ export default function HomePage() {
       {/* Floating Glassmorphic Pill Announcement Marquee */}
       <AnnouncementBar />
 
+      {/* The Fine Jewellery Masterpiece Catalogue Grid (Immediate Product Access on First Scroll) */}
+      <CuratedProductGrid />
+
       {/* 3D Haute Joaillerie Virtual Showroom (3 Levitating Pedestals & Mouse Parallax) */}
       <ImmersivePortalScroll />
 
@@ -63,9 +66,6 @@ export default function HomePage() {
 
       {/* Signature Masterwork Spotlight Showcase */}
       <SignatureShowcase />
-
-      {/* The Fine Jewellery Masterpiece Catalogue Grid */}
-      <CuratedProductGrid />
 
       {/* 1894 Place Vendôme Atelier Heritage & Savoir-Faire */}
       <BrandStorySection />
