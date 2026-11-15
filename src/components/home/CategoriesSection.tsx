@@ -380,7 +380,7 @@ export function CategoriesSection() {
                       {category.name}
                     </h3>
 
-                    <p className={`text-xs text-white/70 mt-1.5 sm:mt-2 font-sans max-w-md ${
+                    <p className={`hidden md:block text-xs text-white/70 mt-1.5 sm:mt-2 font-sans max-w-md ${
                       isFeatured ? "line-clamp-2" : "hidden sm:line-clamp-2"
                     }`}>
                       {category.description}

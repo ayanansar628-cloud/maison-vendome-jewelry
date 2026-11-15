@@ -370,7 +370,7 @@ export function Layered3DShowcase() {
                       <h3 className="font-serif text-lg md:text-2xl text-white mt-0.5 md:mt-1 leading-snug line-clamp-1">
                         {product.name}
                       </h3>
-                      <p className="text-[11px] md:text-xs text-white/60 mt-1 line-clamp-2 font-sans">
+                      <p className="hidden md:block text-[11px] md:text-xs text-white/60 mt-1 line-clamp-2 font-sans">
                         {tier.description}
                       </p>
                     </div>
@@ -430,7 +430,7 @@ export function Layered3DShowcase() {
 
         {/* Narrative Description & Category Link */}
         <div className="mt-4 md:mt-8 pt-5 md:pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4">
-          <p className="text-xs sm:text-sm text-white/60 max-w-xl text-center md:text-left leading-relaxed">
+          <p className="hidden md:block text-xs sm:text-sm text-white/60 max-w-xl text-center md:text-left leading-relaxed">
             {currentTier.description}
           </p>
 

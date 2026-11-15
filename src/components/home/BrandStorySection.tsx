@@ -179,7 +179,7 @@ export function BrandStorySection() {
               <h4 className="font-serif text-2xl md:text-3xl text-white">
                 {stage.title}
               </h4>
-              <p className="text-sm text-white/70 leading-relaxed font-sans">
+              <p className="hidden md:block text-sm text-white/70 leading-relaxed font-sans">
                 {stage.description}
               </p>
               <div className="pt-2 flex flex-wrap items-center gap-4 md:gap-6 text-xs text-[#E8E8E8]">
