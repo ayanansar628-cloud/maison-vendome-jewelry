@@ -279,13 +279,13 @@ export function DirectionalScrollStory() {
               </span>
             </h2>
 
-            <p className="text-xs sm:text-sm md:text-base text-white/70 font-sans leading-relaxed max-w-lg">
+            <p className="hidden md:block text-xs sm:text-sm md:text-base text-white/70 font-sans leading-relaxed max-w-lg">
               Precision engineered at 12 Place Vendôme, this 5.20-carat D-Flawless round brilliant
               diamond captures light at 58 mathematically calibrated angles, bouncing ambient reflections
               back through the crown with pure hall-of-mirrors brilliance.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
+            <div className="hidden md:grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
                 <span className="text-[10px] uppercase text-[#BFC3C8] font-semibold block">Cut & Symmetry</span>
                 <span className="text-white font-medium">Triple Excellent GIA</span>
@@ -389,13 +389,13 @@ export function DirectionalScrollStory() {
               </span>
             </h2>
 
-            <p className="text-xs sm:text-sm md:text-base text-white/70 font-sans leading-relaxed max-w-lg">
+            <p className="hidden md:block text-xs sm:text-sm md:text-base text-white/70 font-sans leading-relaxed max-w-lg">
               Gliding into focus with deep crystalline velocity, this monumental 14.80-carat untreated
               Colombian emerald displays the legendary velvety forest hue known to gemologists as &apos;Le Jardin&apos;.
               Flanked by 22 carats of graduated marquise diamonds.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
+            <div className="hidden md:grid grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
                 <span className="text-[10px] uppercase text-[#BFC3C8] font-semibold block">Origin & Treatment</span>
                 <span className="text-white font-medium">Muzo Colombia • Unheated</span>
@@ -453,7 +453,7 @@ export function DirectionalScrollStory() {
               </span>
             </h2>
 
-            <p className="text-xs sm:text-sm md:text-base text-white/70 font-sans leading-relaxed max-w-lg">
+            <p className="hidden md:block text-xs sm:text-sm md:text-base text-white/70 font-sans leading-relaxed max-w-lg">
               Layered depth separation reveals the architectural articulation of each platinum link.
               Designed with double-safety hidden clasps to flex naturally with wrist movement.
             </p>

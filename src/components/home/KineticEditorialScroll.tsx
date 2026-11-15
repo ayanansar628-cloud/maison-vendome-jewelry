@@ -155,7 +155,7 @@ export function KineticEditorialScroll() {
             <p className="font-serif text-lg sm:text-2xl text-white/90 italic font-light tracking-wide mb-3">
               &ldquo;Not just an ornament. An attitude.&rdquo;
             </p>
-            <p className="text-xs sm:text-sm text-[#E8E8E8]/75 font-sans leading-relaxed tracking-wider uppercase">
+            <p className="hidden md:block text-xs sm:text-sm text-[#E8E8E8]/75 font-sans leading-relaxed tracking-wider uppercase">
               Your style. Your story. Your sparkle. Designed to be unforgettable in every dimension.
             </p>
           </div>

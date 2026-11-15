@@ -108,7 +108,7 @@ export function BrandStorySection() {
               A LEGACY OF ELEGANCE.
             </span>
           </h2>
-          <p className="mt-4 text-sm sm:text-base text-white/70 font-sans leading-relaxed">
+          <p className="hidden md:block mt-4 text-sm sm:text-base text-white/70 font-sans leading-relaxed">
             Since 1894, Maison Vendôme has preserved the sacred heritage of French
             Haute Joaillerie. Each jewel is an alchemy of patience, sculptural
             precision, and centuries of handcrafting where gemstones are given

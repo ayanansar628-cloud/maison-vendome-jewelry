@@ -296,7 +296,7 @@ export function ImmersivePortalScroll() {
           </div>
 
           <div className="max-w-xl w-full">
-            <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans leading-relaxed mb-4">
+            <p className="hidden md:block text-xs sm:text-sm text-[#E8E8E8]/80 font-sans leading-relaxed mb-4">
               Select any of the 7 Haute Joaillerie categories below. Explore spatial depth, inspect
               pedestal masterworks in real time, and click directly to open any creation.
             </p>
@@ -448,7 +448,7 @@ export function ImmersivePortalScroll() {
                       {leftProduct.name}
                     </h3>
                   </Link>
-                  <p className="text-[11px] md:text-xs text-white/60 font-sans line-clamp-2 mt-1 md:mt-2 leading-relaxed">
+                  <p className="hidden md:block text-[11px] md:text-xs text-white/60 font-sans line-clamp-2 mt-1 md:mt-2 leading-relaxed">
                     {leftProduct.shortDescription}
                   </p>
                 </div>
@@ -548,7 +548,7 @@ export function ImmersivePortalScroll() {
                       {centerRing.name}
                     </h3>
                   </Link>
-                  <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans line-clamp-2 mt-2 leading-relaxed">
+                  <p className="hidden md:block text-xs sm:text-sm text-[#E8E8E8]/80 font-sans line-clamp-2 mt-2 leading-relaxed">
                     {centerRing.shortDescription}
                   </p>
                 </div>
@@ -647,7 +647,7 @@ export function ImmersivePortalScroll() {
                       {rightProduct.name}
                     </h3>
                   </Link>
-                  <p className="text-[11px] md:text-xs text-white/60 font-sans line-clamp-2 mt-1 md:mt-2 leading-relaxed">
+                  <p className="hidden md:block text-[11px] md:text-xs text-white/60 font-sans line-clamp-2 mt-1 md:mt-2 leading-relaxed">
                     {rightProduct.shortDescription}
                   </p>
                 </div>

@@ -315,7 +315,7 @@ export function CinematicVideoPortal({ id = "cinematic-portal" }: { id?: string 
               <h3 className="font-serif text-xl sm:text-4xl text-white font-light mb-1.5 md:mb-2">
                 {current.title}
               </h3>
-              <p className="text-xs sm:text-sm text-[#E8E8E8]/85 font-sans leading-relaxed line-clamp-2 sm:line-clamp-none">
+              <p className="hidden md:block text-xs sm:text-sm text-[#E8E8E8]/85 font-sans leading-relaxed line-clamp-2 sm:line-clamp-none">
                 {current.description}
               </p>
             </div>

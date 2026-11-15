@@ -241,7 +241,7 @@ export function MobileHomePage() {
             {currentDesign.title}
           </h1>
 
-          <p className="text-[11px] text-white/70 font-sans line-clamp-1 leading-snug">
+          <p className="hidden sm:block text-[11px] text-white/70 font-sans line-clamp-1 leading-snug">
             {currentDesign.tagline}
           </p>
 

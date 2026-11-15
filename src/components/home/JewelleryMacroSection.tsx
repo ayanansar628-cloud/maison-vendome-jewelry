@@ -103,7 +103,7 @@ export function JewelleryMacroSection() {
                 </span>
               </h2>
 
-              <p className="text-xs sm:text-sm text-[#E8E8E8]/80 font-sans leading-relaxed mb-6">
+              <p className="hidden md:block text-xs sm:text-sm text-[#E8E8E8]/80 font-sans leading-relaxed mb-6">
                 Under high-aperture macro lenses, every facet of our D-Flawless center stones acts as a microscopic optical prism. Certified Type IIa atomic purity ensures zero nitrogen distortion, releasing pure spectral brilliance.
               </p>
 
