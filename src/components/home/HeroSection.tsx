@@ -105,29 +105,29 @@ export function HeroSection() {
         </h1>
 
         {/* Supporting Narrative */}
-        <p className="mt-5 sm:mt-6 max-w-xl text-xs sm:text-base md:text-lg text-white/90 font-sans font-light leading-relaxed tracking-wide drop-shadow">
+        <p className="hidden md:block mt-5 sm:mt-6 max-w-xl text-xs sm:text-base md:text-lg text-white/90 font-sans font-light leading-relaxed tracking-wide drop-shadow">
           Discover jewellery crafted to make every moment unforgettable.
           Exceptional certified diamonds, rare untreated emeralds, and heirloom masterworks sculpted
           at the pinnacle of French Haute Joaillerie.
         </p>
 
         {/* Action CTAs */}
-        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center gap-3 sm:gap-6 w-full sm:w-auto">
+        <div className="mt-6 sm:mt-10 flex flex-row items-center justify-center gap-3 sm:gap-6 w-full sm:w-auto px-2 sm:px-0">
           <Link
             href="/shop"
             prefetch={true}
-            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-white hover:bg-[#BFC3C8] text-black font-semibold text-xs uppercase tracking-[0.22em] transition-all duration-300 shadow-[0_10px_30px_rgba(255,255,255,0.25)] flex items-center justify-center gap-2 group cursor-pointer active:scale-95"
+            className="flex-1 sm:flex-none px-5 sm:px-8 py-3 sm:py-4 rounded-full bg-white hover:bg-[#BFC3C8] text-black font-semibold text-[11px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.22em] transition-all duration-300 shadow-[0_10px_30px_rgba(255,255,255,0.25)] flex items-center justify-center gap-1.5 sm:gap-2 group cursor-pointer active:scale-95 whitespace-nowrap"
           >
             <span>Explore Collection</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-black" />
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:translate-x-1 text-black" />
           </Link>
 
           <Link
             href="/story"
             prefetch={true}
-            className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-black/60 hover:bg-white/10 text-white font-medium text-xs uppercase tracking-[0.22em] border border-white/20 hover:border-white/50 backdrop-blur-md transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95"
+            className="flex-1 sm:flex-none px-5 sm:px-8 py-3 sm:py-4 rounded-full bg-black/60 hover:bg-white/10 text-white font-medium text-[11px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-[0.22em] border border-white/20 hover:border-white/50 backdrop-blur-md transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-lg active:scale-95 whitespace-nowrap"
           >
-            <span>Discover Our Story</span>
+            <span>Our Story</span>
           </Link>
         </div>
       </div>

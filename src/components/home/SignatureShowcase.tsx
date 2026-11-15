@@ -140,7 +140,7 @@ export function SignatureShowcase() {
                 <p className="font-serif italic text-xs text-white/60 mt-0.5">
                   {emeraldPiece.frenchTitle}
                 </p>
-                <p className="text-xs text-white/80 mt-2 font-sans line-clamp-2">
+                <p className="hidden md:block text-xs text-white/80 mt-2 font-sans line-clamp-2">
                   {emeraldPiece.description}
                 </p>
 
@@ -203,7 +203,7 @@ export function SignatureShowcase() {
                 <p className="font-serif italic text-xs text-white/50">
                   {ringPiece.frenchTitle}
                 </p>
-                <p className="text-xs text-white/70 mt-2 font-sans line-clamp-2">
+                <p className="hidden md:block text-xs text-white/70 mt-2 font-sans line-clamp-2">
                   {ringPiece.description}
                 </p>
 
@@ -258,7 +258,7 @@ export function SignatureShowcase() {
                 <p className="font-serif italic text-xs text-white/50">
                   {earringsPiece.frenchTitle}
                 </p>
-                <p className="text-xs text-white/70 mt-2 font-sans line-clamp-2">
+                <p className="hidden md:block text-xs text-white/70 mt-2 font-sans line-clamp-2">
                   {earringsPiece.description}
                 </p>
 

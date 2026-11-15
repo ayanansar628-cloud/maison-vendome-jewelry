@@ -157,7 +157,7 @@ export function CategoriesSection() {
               </span>
             </h2>
           </div>
-          <p className="text-xs sm:text-sm text-white/60 max-w-md font-sans leading-relaxed">
+          <p className="hidden md:block text-xs sm:text-sm text-white/60 max-w-md font-sans leading-relaxed">
             Step inside our dedicated jewellery salons. Select any discipline to preview its private
             creations, signature centerpieces, and French goldsmithing legacy.
           </p>
@@ -208,7 +208,7 @@ export function CategoriesSection() {
                 <h4 className="text-[11px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.22em] text-[#BFC3C8] font-sans font-medium mb-3 sm:mb-4">
                   {activeCategory.subtitle}
                 </h4>
-                <p className="text-xs sm:text-sm text-white/70 font-sans leading-relaxed mb-4 sm:mb-6">
+                <p className="hidden md:block text-xs sm:text-sm text-white/70 font-sans leading-relaxed mb-4 sm:mb-6">
                   {activeCategory.description}
                 </p>
               </div>

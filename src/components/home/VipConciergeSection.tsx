@@ -119,7 +119,7 @@ export function VipConciergeSection() {
                 </span>
               </h2>
 
-              <p className="text-sm text-white/70 font-sans leading-relaxed">
+              <p className="hidden md:block text-sm text-white/70 font-sans leading-relaxed">
                 Whether you seek an exceptional engagement diamond, a bespoke
                 one-of-one high jewellery parure, or a private salon viewing, our
                 master joailliers welcome you in Paris, London, Geneva, and New York.
