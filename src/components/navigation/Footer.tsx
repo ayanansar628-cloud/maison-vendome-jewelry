@@ -256,7 +256,7 @@ export function Footer() {
                   </li>
                   <li>
                     <Link href="/account" prefetch={true} className="hover:text-white block py-1">
-                      Private Client Salon
+                      Client Account / Sign In
                     </Link>
                   </li>
                 </ul>
@@ -370,7 +370,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/account" prefetch={true} className="hover:text-white transition-colors">
-                  Private Client Salon
+                  Client Account / Sign In
                 </Link>
               </li>
             </ul>

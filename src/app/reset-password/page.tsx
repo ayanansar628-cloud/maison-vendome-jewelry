@@ -72,7 +72,7 @@ function ResetPasswordForm() {
         </div>
         <h1 className="font-serif text-3xl text-white">Create New Password</h1>
         <p className="text-xs text-white/50 mt-2 font-sans">
-          Establish a new passphrase to secure your private client salon.
+          Establish a new passphrase to secure your account.
         </p>
       </div>
 

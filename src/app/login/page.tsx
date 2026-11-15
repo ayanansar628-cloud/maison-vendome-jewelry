@@ -56,11 +56,11 @@ function LoginForm() {
     <div className="w-full max-w-md mx-auto bg-[#0a0a0e] border border-white/15 rounded-3xl p-8 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.95)]">
       <div className="text-center mb-8">
         <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
-          <span>Client Identification</span>
+          <span>Client Account</span>
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl text-white">Sign In to Your Salon</h1>
+        <h1 className="font-serif text-3xl sm:text-4xl text-white">Sign In</h1>
         <p className="text-xs text-white/50 mt-2 font-sans">
-          Access your high jewellery collection, orders, and bespoke concierge.
+          Sign in to your account to view your orders, saved pieces, and profile.
         </p>
       </div>
 
@@ -161,7 +161,7 @@ export default function LoginPage() {
     <main className="min-h-screen bg-[#000000] text-white flex flex-col justify-between">
       <Header />
       <div className="pt-32 pb-20 px-6 flex items-center justify-center">
-        <Suspense fallback={<div className="text-center font-serif text-white/50">Loading Salon...</div>}>
+        <Suspense fallback={<div className="text-center font-serif text-white/50">Loading Sign In...</div>}>
           <LoginForm />
         </Suspense>
       </div>

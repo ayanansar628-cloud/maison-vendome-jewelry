@@ -198,12 +198,20 @@ export function Header() {
           </div>
 
           {/* RIGHT: DEDICATED MOBILE CONTROLS (< md) - COMPACT, PREMIUM ICON-BASED */}
-          <div className="flex md:hidden items-center gap-0.5">
+          <div className="flex md:hidden items-center gap-1">
+            {/* Direct Mobile SHOP Button */}
+            <Link
+              href="/shop"
+              className="px-2.5 py-1 rounded-full bg-white text-black font-semibold text-[10px] uppercase tracking-wider active:scale-95 transition-all shadow-sm"
+            >
+              Shop
+            </Link>
+
             {/* Quick Currency Toggle Pill */}
             <button
               onClick={() => setCurrency(currency === "USD" ? "INR" : "USD")}
               aria-label="Toggle Currency"
-              className="px-2 py-1 rounded-full bg-white/10 text-[10px] font-mono text-[#E8E8E8] border border-white/15 active:scale-95 transition-all mr-0.5"
+              className="px-2 py-1 rounded-full bg-white/10 text-[10px] font-mono text-[#E8E8E8] border border-white/15 active:scale-95 transition-all"
             >
               {currency === "INR" ? "₹ INR" : "$ USD"}
             </button>
@@ -231,10 +239,10 @@ export function Header() {
               )}
             </Link>
 
-            {/* Account Icon */}
+            {/* Account / Sign In Icon */}
             <Link
               href="/account"
-              aria-label="Client Account"
+              aria-label="Account / Sign In"
               className="p-1.5 rounded-full text-white/90 active:bg-white/15 transition-colors"
             >
               <User className="w-4 h-4" />
@@ -259,15 +267,6 @@ export function Header() {
                   {itemCount}
                 </span>
               )}
-            </button>
-
-            {/* Mobile Menu Drawer Trigger */}
-            <button
-              onClick={() => setIsMobileMenuOpen(true)}
-              aria-label="Open Navigation Menu"
-              className="p-1.5 rounded-full text-white/90 active:bg-white/15 transition-colors"
-            >
-              <Menu className="w-4 h-4" />
             </button>
           </div>
         </header>

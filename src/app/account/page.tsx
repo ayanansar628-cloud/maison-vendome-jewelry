@@ -239,7 +239,7 @@ export default function AccountPage() {
       <main className="min-h-screen bg-[#000000] text-white">
         <Header />
         <div className="pt-36 pb-32 text-center font-serif text-white/50 text-xl">
-          Entering Private Client Salon...
+          Loading Account...
         </div>
         <Footer />
       </main>
@@ -256,9 +256,9 @@ export default function AccountPage() {
             <User className="w-8 h-8 text-[#BFC3C8]" />
           </div>
           <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-            <span>Private Client Salon</span>
+            <span>Client Account</span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl text-white">Client Identification Required</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl text-white">Sign In to Your Account</h1>
           <p className="text-xs sm:text-sm text-white/60 font-sans leading-relaxed">
             Please sign in to access your order history, live armored courier tracking, saved addresses,
             and personal joaillier consultations.
@@ -269,13 +269,13 @@ export default function AccountPage() {
               href="/login?redirect=/account"
               className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-semibold text-xs uppercase tracking-[0.2em] transition-all shadow-[0_0_20px_rgba(255,255,255,0.35)]"
             >
-              Sign In to Your Salon
+              Sign In
             </Link>
             <Link
               href="/register?redirect=/account"
               className="w-full sm:w-auto px-8 py-3.5 rounded-full border border-white/20 hover:border-white text-white font-semibold text-xs uppercase tracking-[0.2em] transition-all bg-white/5 hover:bg-white/10"
             >
-              Create Account
+              Sign Up / Create Account
             </Link>
           </div>
         </div>

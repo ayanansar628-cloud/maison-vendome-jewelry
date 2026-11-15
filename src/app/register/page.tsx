@@ -99,11 +99,11 @@ function RegisterForm() {
     <div className="w-full max-w-lg mx-auto bg-[#0a0a0e] border border-white/15 rounded-3xl p-8 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.95)]">
       <div className="text-center mb-8">
         <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
-          <span>Haute Joaillerie Atelier</span>
+          <span>Client Account</span>
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl text-white">Create Private Account</h1>
+        <h1 className="font-serif text-3xl sm:text-4xl text-white">Create Account / Sign Up</h1>
         <p className="text-xs text-white/50 mt-2 font-sans">
-          Register to acquire bespoke masterworks, track shipments, and access client concierge.
+          Register to view your orders, save items to your wishlist, and track shipments.
         </p>
       </div>
 
@@ -285,7 +285,7 @@ export default function RegisterPage() {
     <main className="min-h-screen bg-[#000000] text-white flex flex-col justify-between">
       <Header />
       <div className="pt-32 pb-20 px-6 flex items-center justify-center">
-        <Suspense fallback={<div className="text-center font-serif text-white/50">Loading Atelier...</div>}>
+        <Suspense fallback={<div className="text-center font-serif text-white/50">Loading Sign Up...</div>}>
           <RegisterForm />
         </Suspense>
       </div>
