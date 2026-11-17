@@ -3,6 +3,7 @@ import { SpoiledHeroBanner } from "@/components/home/SpoiledHeroBanner";
 import { CategoryPillBar } from "@/components/home/CategoryPillBar";
 import { BestSellersSection } from "@/components/home/BestSellersSection";
 import { CustomerVideoReviewsSection } from "@/components/home/CustomerVideoReviewsSection";
+import { NewArrivalsSection } from "@/components/home/NewArrivalsSection";
 import { ShopTheLookReels } from "@/components/home/ShopTheLookReels";
 import { EditorialEditsSection } from "@/components/home/EditorialEditsSection";
 import { AtelierCollectionBanner } from "@/components/home/AtelierCollectionBanner";
@@ -26,16 +27,19 @@ export default function HomePage() {
       {/* 5. Customer Stories & Video Reviews (Shorts 9:16 Reels Format with Verified Appraisals) */}
       <CustomerVideoReviewsSection />
 
-      {/* 6. Shop The Look: Visual Lookbook Cards with Quick View */}
+      {/* 6. New Arrivals (Placed Right Below All Reviews as Requested) */}
+      <NewArrivalsSection />
+
+      {/* 7. Shop The Look: Visual Lookbook Cards with Quick View */}
       <ShopTheLookReels />
 
-      {/* 7. Explore The Edits: Narrative-driven Lookbook Stories */}
+      {/* 8. Explore The Edits: Narrative-driven Lookbook Stories */}
       <EditorialEditsSection />
 
-      {/* 8. Single High-Impact Atelier Showcase Banner directly linking to /shop */}
+      {/* 9. Single High-Impact Atelier Showcase Banner directly linking to /shop */}
       <AtelierCollectionBanner />
 
-      {/* 9. Rounded Container Footer with Mobile Accordions */}
+      {/* 10. Rounded Container Footer with Mobile Accordions */}
       <SpoiledFooter />
     </main>
   );

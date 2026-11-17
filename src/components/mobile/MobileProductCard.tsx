@@ -17,7 +17,7 @@ interface MobileProductCardProps {
 export function MobileProductCard({ product, badge }: MobileProductCardProps) {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUSD } = useCurrency();
   const [isAdded, setIsAdded] = useState(false);
 
   const handleQuickAdd = (e: React.MouseEvent) => {
@@ -106,9 +106,12 @@ export function MobileProductCard({ product, badge }: MobileProductCardProps) {
           {product.name}
         </h3>
 
-        <div className="flex items-baseline justify-between pt-0.5">
+        <div className="flex flex-wrap items-baseline gap-1.5 pt-0.5">
           <span className="font-mono text-xs sm:text-sm text-white font-medium">
             {formatPrice(product.price)}
+          </span>
+          <span className="font-mono text-[10px] text-white/50">
+            ({formatUSD(product.price)})
           </span>
           {product.originalPrice && (
             <span className="font-mono text-[10px] text-white/40 line-through">

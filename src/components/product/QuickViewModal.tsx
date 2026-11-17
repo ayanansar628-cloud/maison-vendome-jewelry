@@ -21,7 +21,7 @@ export function QuickViewModal() {
   const { selectedProduct, closeQuickView } = useQuickView();
   const { addToCart, resolveLiveProduct, getProductPromos } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUSD } = useCurrency();
 
   const liveProduct = selectedProduct ? resolveLiveProduct(selectedProduct) : null;
   const eligiblePromos = liveProduct ? getProductPromos(liveProduct) : [];
@@ -172,9 +172,12 @@ export function QuickViewModal() {
               </p>
             </div>
 
-            <div className="flex items-baseline gap-3 pt-1 border-t border-white/10">
+            <div className="flex items-baseline gap-2.5 flex-wrap pt-1 border-t border-white/10">
               <span className="text-2xl font-sans font-medium text-[#E8E8E8]">
                 {formatPrice(liveProduct.price)}
+              </span>
+              <span className="text-xs font-sans text-white/50">
+                ({formatUSD(liveProduct.price)} USD)
               </span>
               {liveProduct.originalPrice && liveProduct.originalPrice > liveProduct.price && (
                 <span className="text-sm font-sans line-through text-white/40">

@@ -45,7 +45,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
   const { addToCart, resolveLiveProduct, getProductPromos, liveProducts } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUSD } = useCurrency();
 
   const liveProduct = resolveLiveProduct(product);
   const eligiblePromos = getProductPromos(liveProduct);
@@ -295,9 +295,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
             {/* Price Display */}
             <div className="space-y-2.5 py-3 border-y border-white/10">
-              <div className="flex items-baseline gap-4 flex-wrap">
+              <div className="flex items-baseline gap-3 flex-wrap">
                 <span className="text-2xl sm:text-3xl font-sans font-medium text-[#E8E8E8]">
                   {formatPrice(effectivePrice)}
+                </span>
+                <span className="text-sm sm:text-base font-sans text-white/50">
+                  ({formatUSD(effectivePrice)} USD)
                 </span>
                 {effectiveOriginalPrice && (
                   <span className="text-sm sm:text-base font-sans line-through text-white/40">
@@ -729,7 +732,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               {product.name}
             </span>
             <span className="text-[11px] font-mono text-[#D8DCE2] font-semibold mt-0.5">
-              {formatPrice(effectivePrice)}
+              {formatPrice(effectivePrice)}{" "}
+              <span className="text-[10px] text-white/50 font-normal">({formatUSD(effectivePrice)})</span>
             </span>
           </div>
         </div>

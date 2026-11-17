@@ -7,6 +7,7 @@ interface CurrencyContextType {
   currency: Currency;
   setCurrency: (c: Currency) => void;
   formatPrice: (amountInUSD: number) => string;
+  formatUSD: (amountInUSD: number) => string;
   symbol: string;
 }
 
@@ -52,12 +53,17 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     return config.prefix ? `${config.symbol}${formatted}` : `${formatted} ${config.symbol}`;
   };
 
+  const formatUSD = (amountInUSD: number): string => {
+    return `$${Math.round(amountInUSD).toLocaleString("en-US")}`;
+  };
+
   return (
     <CurrencyContext.Provider
       value={{
         currency,
         setCurrency,
         formatPrice,
+        formatUSD,
         symbol: RATES[currency].symbol,
       }}
     >

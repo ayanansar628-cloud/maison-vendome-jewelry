@@ -44,7 +44,7 @@ const REELS: ReelItem[] = [
 
 export function ShopTheLookReels() {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUSD } = useCurrency();
   const { openQuickView } = useQuickView();
 
   const scrollLeft = () => {
@@ -139,7 +139,8 @@ export function ShopTheLookReels() {
                     {reel.product.name}
                   </h4>
                   <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#E8E8E8] block mt-0.5">
-                    {formatPrice(reel.product.price)}
+                    {formatPrice(reel.product.price)}{" "}
+                    <span className="text-[9px] font-normal text-white/50">({formatUSD(reel.product.price)})</span>
                   </span>
                 </Link>
 

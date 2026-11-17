@@ -1,0 +1,83 @@
+"use client";
+
+import React, { useRef } from "react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { ProductCard } from "@/components/product/ProductCard";
+
+export function NewArrivalsSection() {
+  const { liveProducts } = useCart();
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const newProducts = liveProducts
+    .filter((p) => p.isNew || p.category === "earrings" || p.category === "bracelets" || p.category === "rings")
+    .slice(0, 8);
+
+  const scrollLeft = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: -340, behavior: "smooth" });
+    }
+  };
+
+  const scrollRight = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollBy({ left: 340, behavior: "smooth" });
+    }
+  };
+
+  return (
+    <section className="relative w-full py-12 sm:py-16 bg-[#000000] text-white border-t border-white/10 overflow-hidden select-none">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        {/* Header */}
+        <div className="flex items-end justify-between mb-8 sm:mb-10">
+          <div>
+            <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white tracking-tight">
+              New arrivals
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <Link
+              href="/shop?sort=newest"
+              className="text-xs uppercase tracking-[0.16em] text-white/70 hover:text-white underline underline-offset-4 transition-colors font-medium hidden sm:inline-block"
+            >
+              See what&apos;s new ↗
+            </Link>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={scrollLeft}
+                aria-label="Scroll left"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#161616] hover:bg-[#252525] border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={scrollRight}
+                aria-label="Scroll right"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#161616] hover:bg-[#252525] border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 2-Column Mobile, 4-Column Responsive Grid */}
+        <div
+          ref={scrollRef}
+          className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"
+        >
+          {newProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              aspectRatio="tall"
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

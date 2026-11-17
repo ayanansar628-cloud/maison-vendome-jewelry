@@ -27,7 +27,7 @@ export function ProductCard({
 
   const { addToCart, resolveLiveProduct } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUSD } = useCurrency();
 
   const liveProduct = resolveLiveProduct(product);
   const isAvailable =
@@ -220,13 +220,16 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* Pricing Row */}
-        <div className="flex items-baseline gap-2 mt-1">
-          <span className="font-sans text-xs sm:text-sm text-white font-medium">
+        {/* Pricing Row: Primary INR + Secondary USD */}
+        <div className="flex flex-wrap items-baseline gap-1.5 mt-1">
+          <span className="font-sans text-xs sm:text-sm text-white font-semibold">
             {formatPrice(liveProduct.price)}
           </span>
+          <span className="font-sans text-[10px] sm:text-[11px] text-white/50">
+            ({formatUSD(liveProduct.price)})
+          </span>
           {liveProduct.originalPrice && liveProduct.originalPrice > liveProduct.price && (
-            <span className="font-sans text-[11px] text-white/40 line-through">
+            <span className="font-sans text-[10px] sm:text-[11px] text-white/40 line-through ml-0.5">
               {formatPrice(liveProduct.originalPrice)}
             </span>
           )}

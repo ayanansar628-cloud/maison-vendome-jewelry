@@ -128,7 +128,7 @@ export function CustomerVideoReviewsSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
 
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatUSD } = useCurrency();
   const { addToCart } = useCart();
 
   const filteredReviews =
@@ -357,7 +357,8 @@ export function CustomerVideoReviewsSection() {
                         {review.product.name}
                       </h5>
                       <span className="text-[9px] sm:text-[10px] font-mono font-semibold text-[#E8E8E8] block">
-                        {formatPrice(review.product.price)}
+                        {formatPrice(review.product.price)}{" "}
+                        <span className="text-[8px] sm:text-[9px] font-sans font-normal text-white/50">({formatUSD(review.product.price)})</span>
                       </span>
                     </Link>
 
