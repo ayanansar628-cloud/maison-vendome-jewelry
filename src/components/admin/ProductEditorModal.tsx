@@ -2,12 +2,21 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { X, Upload, Plus, Trash2, Check, Loader2 } from "lucide-react";
+import { X, Upload, Plus, Trash2, Check, Loader2, Sparkles } from "lucide-react";
 import {
   AdminProductRow,
   CategoryRecord,
   ProductAvailabilityStatus,
 } from "./adminTypes";
+
+const PRESET_JEWELLERY_PHOTOS = [
+  { label: "Solitaire Ring", url: "/images/products/ring-001-front.jpg" },
+  { label: "Rivière Necklace", url: "/images/products/necklace-001-front.jpg" },
+  { label: "Emerald Cascade", url: "/images/products/necklace-002-front.jpg" },
+  { label: "Chandelier Drops", url: "/images/products/earrings-001-front.jpg" },
+  { label: "Tennis Bracelet", url: "/images/products/bracelet-002-front.jpg" },
+  { label: "Golden Pearls", url: "/images/products/earrings-002-front.jpg" },
+];
 
 interface ProductEditorModalProps {
   open: boolean;
@@ -35,9 +44,15 @@ export function ProductEditorModal({
   const [collection, setCollection] = useState(
     editingProduct?.collection || "Haute Joaillerie Collection"
   );
-  const [price, setPrice] = useState(String(editingProduct?.basePrice || ""));
+
+  // Price & Currency Toggle
+  const [priceCurrency, setPriceCurrency] = useState<"INR" | "USD">("INR");
+  const initialPriceVal = editingProduct?.basePrice
+    ? String(Math.round(editingProduct.basePrice * 86.5))
+    : "";
+  const [price, setPrice] = useState(initialPriceVal);
   const [originalPrice, setOriginalPrice] = useState(
-    editingProduct?.originalPrice ? String(editingProduct.originalPrice) : ""
+    editingProduct?.originalPrice ? String(Math.round(editingProduct.originalPrice * 86.5)) : ""
   );
   const [discountPercent, setDiscountPercent] = useState(
     String(editingProduct?.discountPercent ?? 0)
@@ -51,7 +66,7 @@ export function ProductEditorModal({
     editingProduct?.availabilityStatus || "available"
   );
   const [published, setPublished] = useState(editingProduct?.published ?? true);
-  const [isFeatured, setIsFeatured] = useState(editingProduct?.isFeatured ?? false);
+  const [isFeatured, setIsFeatured] = useState(editingProduct?.isFeatured ?? true);
   const [isNew, setIsNew] = useState(editingProduct?.isNew ?? true);
 
   const [metal, setMetal] = useState(editingProduct?.metal || "18K White Gold");
@@ -73,7 +88,7 @@ export function ProductEditorModal({
       ? editingProduct.galleryImages
       : editingProduct?.primaryImage
       ? [editingProduct.primaryImage]
-      : []
+      : ["/images/products/ring-001-front.jpg"]
   );
   const [manualImageUrl, setManualImageUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
@@ -96,8 +111,12 @@ export function ProductEditorModal({
         onError(data.error || "Image upload failed.");
         return;
       }
-      if (Array.isArray(data.urls)) {
-        setGalleryImages((prev) => [...prev, ...data.urls]);
+      if (Array.isArray(data.urls) && data.urls.length > 0) {
+        // Prepend new uploaded photo to gallery and set as primary
+        setGalleryImages((prev) => [
+          ...data.urls,
+          ...prev.filter((p) => p !== "/images/products/ring-001-front.jpg" || data.urls.length === 0),
+        ]);
       }
     } catch {
       onError("Network error during image upload.");
@@ -109,21 +128,43 @@ export function ProductEditorModal({
   const handleAddImageUrl = () => {
     const clean = manualImageUrl.trim();
     if (!clean) return;
-    setGalleryImages((prev) => [...prev, clean]);
+    setGalleryImages((prev) => [clean, ...prev]);
     setManualImageUrl("");
   };
 
   const handleRemoveImage = (idx: number) => {
-    setGalleryImages((prev) => prev.filter((_, i) => i !== idx));
+    setGalleryImages((prev) => {
+      const next = prev.filter((_, i) => i !== idx);
+      return next.length > 0 ? next : ["/images/products/ring-001-front.jpg"];
+    });
+  };
+
+  const handleSelectPreset = (url: string) => {
+    setGalleryImages((prev) => [url, ...prev.filter((u) => u !== url)]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const numericPrice = Number(price);
-    if (!name.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+    const rawNum = Number(price);
+    if (!name.trim() || !Number.isFinite(rawNum) || rawNum <= 0) {
       onError("Please provide a valid product name and selling price (> 0).");
       return;
     }
+
+    // Convert to standard USD base price if entered in INR
+    const basePriceUSD =
+      priceCurrency === "INR" ? Math.max(1, Math.round(rawNum / 86.5)) : Math.round(rawNum);
+    const originalPriceUSD = originalPrice
+      ? priceCurrency === "INR"
+        ? Math.max(1, Math.round(Number(originalPrice) / 86.5))
+        : Math.round(Number(originalPrice))
+      : undefined;
+
+    const safeDesc =
+      description.trim() ||
+      `${name.trim()} — Handcrafted Place Vendôme haute joaillerie creation sculpted in precious metals and certified natural gemstones.`;
+    const finalImages =
+      galleryImages.length > 0 ? galleryImages : ["/images/products/ring-001-front.jpg"];
 
     setIsSaving(true);
     try {
@@ -133,13 +174,13 @@ export function ProductEditorModal({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             productId: editingProduct.id,
-            name,
-            frenchTitle,
-            sku,
+            name: name.trim(),
+            frenchTitle: frenchTitle.trim() || undefined,
+            sku: sku.trim() || undefined,
             category,
             collection,
-            customPrice: numericPrice,
-            originalPriceOverride: originalPrice ? Number(originalPrice) : null,
+            customPrice: basePriceUSD,
+            originalPriceOverride: originalPriceUSD || null,
             discountPercent: Number(discountPercent) || 0,
             stockCount: stockCount === "" ? null : Number(stockCount),
             availabilityStatus,
@@ -155,10 +196,10 @@ export function ProductEditorModal({
             weight,
             dimensions,
             certificate,
-            description,
-            shortDescription: description.slice(0, 140),
+            description: safeDesc,
+            shortDescription: safeDesc.slice(0, 140),
             story,
-            galleryImages: galleryImages.length > 0 ? galleryImages : undefined,
+            galleryImages: finalImages,
           }),
         });
         const data = await res.json();
@@ -166,19 +207,33 @@ export function ProductEditorModal({
           onError(data.error || "Failed to update product.");
           return;
         }
+
+        // Instant local sync
+        if (data.product) {
+          try {
+            const raw = localStorage.getItem("maison_custom_products");
+            const list = raw ? JSON.parse(raw) : [];
+            const filtered = list.filter((p: any) => p.id !== data.product.id);
+            localStorage.setItem("maison_custom_products", JSON.stringify([data.product, ...filtered]));
+            window.dispatchEvent(new Event("maison_catalog_updated"));
+          } catch {}
+        }
+
         onSaved(`Updated "${name}" live across catalog.`);
       } else {
         const res = await fetch("/api/admin/products", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            name,
-            frenchTitle,
-            sku,
+            name: name.trim(),
+            frenchTitle: frenchTitle.trim() || undefined,
+            sku: sku.trim() || undefined,
             category,
             collection,
-            price: numericPrice,
-            originalPrice: originalPrice ? Number(originalPrice) : undefined,
+            price: basePriceUSD,
+            inrPrice: priceCurrency === "INR" ? rawNum : undefined,
+            priceCurrency,
+            originalPrice: originalPriceUSD,
             discountPercent: Number(discountPercent) || 0,
             stockCount: stockCount === "" ? undefined : Number(stockCount),
             availabilityStatus,
@@ -194,10 +249,10 @@ export function ProductEditorModal({
             weight,
             dimensions,
             certificate,
-            description: description || `${name} sculpted by Maison Vendôme Paris.`,
-            shortDescription: (description || name).slice(0, 140),
+            description: safeDesc,
+            shortDescription: safeDesc.slice(0, 140),
             story,
-            images: galleryImages,
+            images: finalImages,
           }),
         });
         const data = await res.json();
@@ -205,6 +260,18 @@ export function ProductEditorModal({
           onError(data.error || "Failed to create product.");
           return;
         }
+
+        // Instant local sync across tabs and storefront
+        if (data.product) {
+          try {
+            const raw = localStorage.getItem("maison_custom_products");
+            const list = raw ? JSON.parse(raw) : [];
+            const filtered = list.filter((p: any) => p.id !== data.product.id);
+            localStorage.setItem("maison_custom_products", JSON.stringify([data.product, ...filtered]));
+            window.dispatchEvent(new Event("maison_catalog_updated"));
+          } catch {}
+        }
+
         onSaved(`Added "${name}" to live catalog.`);
       }
       onClose();
@@ -214,6 +281,11 @@ export function ProductEditorModal({
       setIsSaving(false);
     }
   };
+
+  const calculatedUSD =
+    priceCurrency === "INR" && Number(price) > 0 ? Math.round(Number(price) / 86.5) : Number(price);
+  const calculatedINR =
+    priceCurrency === "USD" && Number(price) > 0 ? Math.round(Number(price) * 86.5) : Number(price);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
@@ -227,7 +299,7 @@ export function ProductEditorModal({
               {editingProduct ? `Edit Product · ${editingProduct.name}` : "Add New Jewellery Product"}
             </h3>
             <p className="text-[11px] text-white/50">
-              Published updates immediately sync to storefront pages, search, and checkout.
+              Published products immediately sync to storefront homepage, shop collection, search, and checkout.
             </p>
           </div>
           <button
@@ -239,20 +311,23 @@ export function ProductEditorModal({
           </button>
         </div>
 
-        {/* Images Multi-Upload & Gallery Preview */}
+        {/* Preset Photos Selection & Multi-Upload */}
         <div className="space-y-3 p-4 rounded-xl bg-white/[0.02] border border-white/10">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="text-xs font-medium text-white">Product Images (Multi-Upload & Gallery)</span>
-            <label className="px-3 py-1.5 rounded-lg bg-white text-black text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-[#BFC3C8]">
+            <span className="text-xs font-medium text-white flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#BFC3C8]" />
+              <span>Product Image(s) · Pick Preset or Upload Custom</span>
+            </span>
+            <label className="px-3 py-1.5 rounded-lg bg-white text-black text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-[#BFC3C8] transition-all">
               {isUploading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
                 <Upload className="w-3.5 h-3.5" />
               )}
-              <span>{isUploading ? "Uploading..." : "Upload Image(s)"}</span>
+              <span>{isUploading ? "Uploading to Cloud..." : "Upload New Image"}</span>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/*"
                 multiple
                 onChange={(e) => handleFilesUpload(e.target.files)}
                 className="hidden"
@@ -260,7 +335,33 @@ export function ProductEditorModal({
             </label>
           </div>
 
-          <div className="flex gap-2">
+          {/* 1-Click Preset Gallery Shortcuts */}
+          <div>
+            <span className="text-[10px] text-white/40 block mb-1.5 uppercase tracking-wider font-mono">
+              Quick Presets (Click to use photo):
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {PRESET_JEWELLERY_PHOTOS.map((pre) => (
+                <button
+                  type="button"
+                  key={pre.url}
+                  onClick={() => handleSelectPreset(pre.url)}
+                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] transition-all cursor-pointer ${
+                    galleryImages[0] === pre.url
+                      ? "border-white bg-white/15 text-white font-semibold"
+                      : "border-white/15 bg-black/40 text-white/70 hover:border-white/30 hover:text-white"
+                  }`}
+                >
+                  <div className="relative w-4 h-4 rounded overflow-hidden">
+                    <Image src={pre.url} alt={pre.label} fill className="object-cover" sizes="16px" />
+                  </div>
+                  <span>{pre.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex gap-2 pt-1">
             <input
               type="text"
               value={manualImageUrl}
@@ -278,16 +379,16 @@ export function ProductEditorModal({
           </div>
 
           {galleryImages.length > 0 && (
-            <div className="flex flex-wrap gap-2.5 pt-1">
+            <div className="flex flex-wrap gap-2.5 pt-2">
               {galleryImages.map((imgUrl, idx) => (
                 <div
                   key={`${imgUrl}-${idx}`}
-                  className="relative w-20 h-20 rounded-lg overflow-hidden border border-white/15 bg-black group"
+                  className="relative w-20 h-20 rounded-lg overflow-hidden border border-white/20 bg-black group"
                 >
                   <Image src={imgUrl} alt={`Image ${idx + 1}`} fill className="object-cover" sizes="80px" />
                   {idx === 0 && (
-                    <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-center text-[#BFC3C8] py-0.5 font-mono">
-                      Primary
+                    <span className="absolute bottom-0 inset-x-0 bg-black/85 text-[9px] text-center text-[#BFC3C8] py-0.5 font-mono font-semibold">
+                      Primary (Live)
                     </span>
                   )}
                   <button
@@ -306,113 +407,159 @@ export function ProductEditorModal({
         {/* Core Product Fields */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
           <div>
-            <label className="block text-white/60 mb-1">Product Name *</label>
+            <label className="block text-white/70 mb-1 font-medium">Product Name *</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="L'Étoile Solitaire Diamond Ring"
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
+              placeholder="e.g. The Holy Cross Filigree Ring"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white placeholder-white/30 focus:border-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-white/60 mb-1">French / Subtitle</label>
+            <label className="block text-white/70 mb-1 font-medium">French / Subtitle</label>
             <input
               type="text"
               value={frenchTitle}
               onChange={(e) => setFrenchTitle(e.target.value)}
-              placeholder="Bague Solitaire Haute Joaillerie"
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
+              placeholder="e.g. Bague Solitaire Haute Joaillerie"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white placeholder-white/30 focus:border-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-white/60 mb-1">Category *</label>
+            <label className="block text-white/70 mb-1 font-medium">Category *</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white focus:border-white focus:outline-none"
             >
-              {categories.map((cat) => (
-                <option key={cat.slug} value={cat.slug}>
-                  {cat.name}
-                </option>
-              ))}
+              {categories.length > 0 ? (
+                categories.map((cat) => (
+                  <option key={cat.slug} value={cat.slug}>
+                    {cat.name}
+                  </option>
+                ))
+              ) : (
+                <>
+                  <option value="necklaces">Necklaces</option>
+                  <option value="rings">Rings</option>
+                  <option value="earrings">Earrings</option>
+                  <option value="bracelets">Bracelets</option>
+                  <option value="bridal">Bridal & High Jewellery</option>
+                </>
+              )}
             </select>
           </div>
           <div>
-            <label className="block text-white/60 mb-1">SKU</label>
+            <label className="block text-white/70 mb-1 font-medium">SKU (Stock Identifier)</label>
             <input
               type="text"
               value={sku}
               onChange={(e) => setSku(e.target.value.toUpperCase())}
-              placeholder="MV-RNG-001"
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono"
+              placeholder="e.g. MV-RNG-009"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono placeholder-white/30 focus:border-white focus:outline-none"
             />
           </div>
+
+          {/* Pricing Row with INR / USD Mode */}
           <div>
-            <label className="block text-white/60 mb-1">Selling Price (USD Base) *</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-white/70 font-medium">
+                Selling Price ({priceCurrency === "INR" ? "₹ Indian Rupee" : "$ USD"}) *
+              </label>
+              <div className="flex items-center gap-1 bg-white/10 p-0.5 rounded">
+                <button
+                  type="button"
+                  onClick={() => setPriceCurrency("INR")}
+                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-colors ${
+                    priceCurrency === "INR" ? "bg-white text-black font-bold" : "text-white/60 hover:text-white"
+                  }`}
+                >
+                  ₹ INR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPriceCurrency("USD")}
+                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-colors ${
+                    priceCurrency === "USD" ? "bg-white text-black font-bold" : "text-white/60 hover:text-white"
+                  }`}
+                >
+                  $ USD
+                </button>
+              </div>
+            </div>
             <input
               type="number"
               required
               min={1}
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono"
+              placeholder={priceCurrency === "INR" ? "e.g. 15000" : "e.g. 175"}
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono placeholder-white/30 focus:border-white focus:outline-none"
             />
+            {Number(price) > 0 && (
+              <span className="text-[10px] text-white/50 block mt-1 font-mono">
+                Storefront displays: <strong className="text-white">₹{calculatedINR.toLocaleString("en-IN")}</strong>{" "}
+                <span className="text-white/40">(${calculatedUSD.toLocaleString("en-US")} USD)</span>
+              </span>
+            )}
           </div>
+
           <div>
-            <label className="block text-white/60 mb-1">Original / Compare-At Price (USD Base)</label>
+            <label className="block text-white/70 mb-1 font-medium">Original / Compare-At Price ({priceCurrency})</label>
             <input
               type="number"
               min={0}
               value={originalPrice}
               onChange={(e) => setOriginalPrice(e.target.value)}
               placeholder="Optional strike-through price"
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono placeholder-white/30 focus:border-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-white/60 mb-1">Product Discount (%)</label>
+            <label className="block text-white/70 mb-1 font-medium">Product Discount (%)</label>
             <input
               type="number"
               min={0}
               max={90}
               value={discountPercent}
               onChange={(e) => setDiscountPercent(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono"
+              placeholder="0"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono placeholder-white/30 focus:border-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-white/60 mb-1">Stock Quantity</label>
+            <label className="block text-white/70 mb-1 font-medium">Stock Quantity</label>
             <input
               type="number"
               min={0}
               value={stockCount}
               onChange={(e) => setStockCount(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white font-mono focus:border-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-white/60 mb-1">Availability Status</label>
+            <label className="block text-white/70 mb-1 font-medium">Availability Status</label>
             <select
               value={availabilityStatus}
               onChange={(e) => setAvailabilityStatus(e.target.value as ProductAvailabilityStatus)}
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white focus:border-white focus:outline-none"
             >
-              <option value="available">Available (In Stock)</option>
+              <option value="available">Available (In Stock & Orderable)</option>
               <option value="unsold">Unsold (Ready for Acquisition)</option>
               <option value="out_of_stock">Out of Stock</option>
               <option value="sold">Sold (Piece Acquired)</option>
             </select>
           </div>
           <div>
-            <label className="block text-white/60 mb-1">Collection</label>
+            <label className="block text-white/70 mb-1 font-medium">Collection</label>
             <input
               type="text"
               value={collection}
               onChange={(e) => setCollection(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
+              placeholder="e.g. Place Vendôme Heirloom"
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
         </div>
@@ -425,7 +572,7 @@ export function ProductEditorModal({
               type="text"
               value={metal}
               onChange={(e) => setMetal(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
           <div>
@@ -434,7 +581,7 @@ export function ProductEditorModal({
               type="text"
               value={gemstone}
               onChange={(e) => setGemstone(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
           <div>
@@ -443,8 +590,8 @@ export function ProductEditorModal({
               type="text"
               value={caratWeight}
               onChange={(e) => setCaratWeight(e.target.value)}
-              placeholder="5.20ct"
-              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white"
+              placeholder="e.g. 5.20ct"
+              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
           <div>
@@ -453,7 +600,7 @@ export function ProductEditorModal({
               type="text"
               value={clarity}
               onChange={(e) => setClarity(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
           <div>
@@ -462,7 +609,7 @@ export function ProductEditorModal({
               type="text"
               value={colorGrade}
               onChange={(e) => setColorGrade(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
           <div>
@@ -471,7 +618,7 @@ export function ProductEditorModal({
               type="text"
               value={cut}
               onChange={(e) => setCut(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
           <div>
@@ -481,7 +628,7 @@ export function ProductEditorModal({
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
               placeholder="12.4g"
-              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
           <div>
@@ -490,7 +637,7 @@ export function ProductEditorModal({
               type="text"
               value={certificate}
               onChange={(e) => setCertificate(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white"
+              className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>
         </div>
@@ -498,23 +645,23 @@ export function ProductEditorModal({
         {/* Descriptions & Flags */}
         <div className="space-y-3 text-xs">
           <div>
-            <label className="block text-white/60 mb-1">Product Description *</label>
+            <label className="block text-white/70 mb-1 font-medium">Product Description (Optional)</label>
             <textarea
-              required
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Detailed description of craftsmanship, stone provenance, and design..."
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
+              placeholder="Detailed description of craftsmanship, stone provenance, and setting (auto-generated if left blank)..."
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white placeholder-white/30 focus:border-white focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-white/60 mb-1">Atelier Heritage Story (Optional)</label>
+            <label className="block text-white/70 mb-1 font-medium">Atelier Heritage Story (Optional)</label>
             <textarea
               rows={2}
               value={story}
               onChange={(e) => setStory(e.target.value)}
-              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
+              placeholder="Optional historic background or bespoke commissioning note..."
+              className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white placeholder-white/30 focus:border-white focus:outline-none"
             />
           </div>
           <div className="flex flex-wrap gap-5 pt-1">
@@ -523,24 +670,27 @@ export function ProductEditorModal({
                 type="checkbox"
                 checked={published}
                 onChange={(e) => setPublished(e.target.checked)}
+                className="w-4 h-4 rounded accent-white"
               />
-              <span>Published on Storefront</span>
+              <span className="font-medium">Published on Storefront</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer text-white">
               <input
                 type="checkbox"
                 checked={isFeatured}
                 onChange={(e) => setIsFeatured(e.target.checked)}
+                className="w-4 h-4 rounded accent-white"
               />
-              <span>Haute Joaillerie / Featured</span>
+              <span className="font-medium">Show in Best Sellers (Featured)</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer text-white">
               <input
                 type="checkbox"
                 checked={isNew}
                 onChange={(e) => setIsNew(e.target.checked)}
+                className="w-4 h-4 rounded accent-white"
               />
-              <span>Mark as New Arrival</span>
+              <span className="font-medium">Show in New Arrivals</span>
             </label>
           </div>
         </div>
@@ -555,15 +705,23 @@ export function ProductEditorModal({
           </button>
           <button
             type="submit"
-            disabled={isSaving}
-            className="px-5 py-2 rounded-xl bg-white text-black hover:bg-[#BFC3C8] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            disabled={isSaving || isUploading}
+            className="px-6 py-2.5 rounded-xl bg-white text-black hover:bg-[#BFC3C8] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all active:scale-95 shadow-lg"
           >
-            <Check className="w-3.5 h-3.5" />
-            <span>{isSaving ? "Saving..." : editingProduct ? "Save Product Changes" : "Create & Publish"}</span>
+            {isSaving ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Publishing Live...</span>
+              </>
+            ) : (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>{editingProduct ? "Save Changes" : "Publish to Live Storefront"}</span>
+              </>
+            )}
           </button>
         </div>
       </form>
     </div>
   );
 }
-

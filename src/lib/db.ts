@@ -2,6 +2,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import crypto from "crypto";
+import { put as putBlob, head as headBlob } from "@vercel/blob";
 import { PRODUCTS } from "@/data/products";
 import { CATEGORIES } from "@/data/categories";
 import { INITIAL_REVIEWS, Review } from "@/data/reviews";
@@ -604,6 +605,32 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
   return db;
 }
 
+const BLOB_DB_PATH = "db/maison-vendome-db.json";
+
+export async function syncDbFromBlob(): Promise<DatabaseSchema | null> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return cachedDb;
+  try {
+    const details = await headBlob(BLOB_DB_PATH).catch(() => null);
+    if (!details?.url) return cachedDb;
+
+    const res = await fetch(`${details.url}?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return cachedDb;
+
+    const remoteDb = (await res.json()) as DatabaseSchema;
+    if (remoteDb && typeof remoteDb === "object") {
+      ensureSchemaDefaults(remoteDb);
+      cachedDb = remoteDb;
+      try {
+        await fs.promises.writeFile(DB_FILE, JSON.stringify(remoteDb, null, 2), "utf-8");
+      } catch {}
+      return cachedDb;
+    }
+  } catch (err) {
+    console.warn("syncDbFromBlob non-fatal warning:", err);
+  }
+  return cachedDb;
+}
+
 export function readDb(): DatabaseSchema {
   if (cachedDb) return cachedDb;
   ensureDbFile();
@@ -633,6 +660,20 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
         await fs.promises.writeFile(tmpFile, JSON.stringify(current, null, 2), "utf-8");
         await fs.promises.rename(tmpFile, DB_FILE);
         cachedDb = current;
+
+        // Persist to Vercel Blob if token is available
+        if (process.env.BLOB_READ_WRITE_TOKEN) {
+          try {
+            await putBlob(BLOB_DB_PATH, JSON.stringify(current, null, 2), {
+              access: "public",
+              addRandomSuffix: false,
+              contentType: "application/json",
+            });
+          } catch (blobErr) {
+            console.warn("Vercel Blob DB persist error:", blobErr);
+          }
+        }
+
         resolve(current);
       } catch (err) {
         reject(err);
@@ -1147,7 +1188,7 @@ export async function createCatalogProduct(data: {
   const now = new Date().toISOString();
   const id = `mv-custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
   const images = (data.images || []).map((u) => u.trim()).filter(Boolean);
-  const safeImages = images.length > 0 ? images : ["/images/products/solitaire-ring-1.jpg"];
+  const safeImages = images.length > 0 ? images : ["/images/products/ring-001-front.jpg"];
   const basePrice = Math.max(1, Math.round(Number(data.price) || 1000));
   const discountPercent = Math.max(0, Math.min(90, Math.round(Number(data.discountPercent) || 0)));
   const availabilityStatus: ProductAvailabilityStatus =
@@ -1213,6 +1254,7 @@ export async function createCatalogProduct(data: {
       isNew: data.isNew !== undefined ? Boolean(data.isNew) : true,
       isHauteJoaillerie: Boolean(data.isFeatured),
       isFeatured: Boolean(data.isFeatured),
+      isBestseller: Boolean(data.isFeatured || (data as any).isBestseller),
       sku:
         data.sku?.trim() ||
         `MV-${data.category.slice(0, 3).toUpperCase()}-${id.slice(-4).toUpperCase()}`,

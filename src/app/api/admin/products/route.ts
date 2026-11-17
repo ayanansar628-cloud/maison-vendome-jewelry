@@ -8,6 +8,7 @@ import {
   upsertProductOverride,
   deleteOrArchiveCatalogProduct,
   recordAuditLog,
+  syncDbFromBlob,
   ProductAvailabilityStatus,
 } from "@/lib/db";
 
@@ -24,6 +25,8 @@ export async function GET(request: Request) {
     if (!admin) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
     }
+
+    await syncDbFromBlob().catch(() => {});
 
     const { searchParams } = new URL(request.url);
     const includeArchived = searchParams.get("includeArchived") !== "false";
@@ -108,27 +111,38 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
     }
 
+    await syncDbFromBlob().catch(() => {});
+
     const body = await request.json();
     const name = String(body.name || "").trim();
-    const description = String(body.description || "").trim();
-    const category = String(body.category || "necklaces").trim();
-    const price = Number(body.price);
+    let price = Number(body.price);
+
+    // If client provided INR price explicitly, convert to base USD for uniform multi-currency calculation
+    if (body.priceCurrency === "INR" || (body.inrPrice && !body.price)) {
+      const inrAmount = Number(body.inrPrice || body.price);
+      if (Number.isFinite(inrAmount) && inrAmount > 0) {
+        price = Math.max(1, Math.round(inrAmount / 86.5));
+      }
+    }
 
     if (name.length < 2) {
       return NextResponse.json({ error: "Product name is required (min 2 characters)." }, { status: 400 });
-    }
-    if (description.length < 5) {
-      return NextResponse.json({ error: "Product description is required." }, { status: 400 });
     }
     if (!Number.isFinite(price) || price <= 0) {
       return NextResponse.json({ error: "Selling price must be greater than zero." }, { status: 400 });
     }
 
-    const images = Array.isArray(body.images)
-      ? body.images.map((u: unknown) => String(u).trim()).filter(Boolean)
-      : typeof body.primaryImage === "string" && body.primaryImage.trim()
-      ? [body.primaryImage.trim()]
-      : [];
+    const description =
+      String(body.description || "").trim() ||
+      `${name} — Handcrafted Place Vendôme haute joaillerie creation sculpted in precious metals and certified natural gemstones.`;
+    const category = String(body.category || "necklaces").trim();
+
+    const images =
+      Array.isArray(body.images) && body.images.length > 0
+        ? body.images.map((u: unknown) => String(u).trim()).filter(Boolean)
+        : typeof body.primaryImage === "string" && body.primaryImage.trim()
+        ? [body.primaryImage.trim()]
+        : ["/images/products/ring-001-front.jpg"];
 
     const availRaw = String(body.availabilityStatus || "").trim() as ProductAvailabilityStatus;
     const availabilityStatus = VALID_AVAILABILITY.has(availRaw) ? availRaw : undefined;

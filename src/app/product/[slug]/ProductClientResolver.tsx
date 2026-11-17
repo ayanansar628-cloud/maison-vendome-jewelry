@@ -1,0 +1,82 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Product } from "@/types";
+import { useCart } from "@/context/CartContext";
+import { ProductDetailClient } from "./ProductDetailClient";
+import { ArrowLeft, Sparkles } from "lucide-react";
+
+interface ProductClientResolverProps {
+  slug: string;
+  initialProduct: Product | null;
+}
+
+export function ProductClientResolver({ slug, initialProduct }: ProductClientResolverProps) {
+  const { liveProducts } = useCart();
+  const [resolvedProduct, setResolvedProduct] = useState<Product | null>(initialProduct);
+  const [hasChecked, setHasChecked] = useState(Boolean(initialProduct));
+
+  useEffect(() => {
+    if (initialProduct) {
+      setResolvedProduct(initialProduct);
+      setHasChecked(true);
+      return;
+    }
+
+    // Try finding in liveProducts (hydrated from /api/catalog/offers)
+    const foundInLive = liveProducts.find((p) => p.slug === slug || p.id === slug);
+    if (foundInLive) {
+      setResolvedProduct(foundInLive);
+      setHasChecked(true);
+      return;
+    }
+
+    // Try finding in client localStorage (instant admin sync)
+    try {
+      const saved = localStorage.getItem("maison_custom_products");
+      if (saved) {
+        const list: Product[] = JSON.parse(saved);
+        const found = list.find((p) => p.slug === slug || p.id === slug);
+        if (found) {
+          setResolvedProduct(found);
+          setHasChecked(true);
+          return;
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    setHasChecked(true);
+  }, [slug, initialProduct, liveProducts]);
+
+  if (resolvedProduct) {
+    return <ProductDetailClient product={resolvedProduct} />;
+  }
+
+  if (!hasChecked) {
+    return <div className="min-h-screen bg-[#000000]" />;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#000000] text-white flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-16 h-16 rounded-full bg-white/5 border border-white/15 flex items-center justify-center mb-6">
+        <Sparkles className="w-6 h-6 text-[#BFC3C8]" />
+      </div>
+      <h1 className="font-serif text-3xl sm:text-4xl text-white mb-2">
+        Creation in Place Vendôme Atelier
+      </h1>
+      <p className="text-xs text-white/60 max-w-md font-sans leading-relaxed mb-6">
+        This high jewellery masterpiece is currently in private atelier appraisal or reserved allocation.
+      </p>
+      <Link
+        href="/shop"
+        className="px-6 py-3 rounded-full bg-white text-black hover:bg-[#BFC3C8] transition-colors text-xs font-semibold uppercase tracking-wider flex items-center gap-2"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        <span>Explore The Complete Collection</span>
+      </Link>
+    </div>
+  );
+}

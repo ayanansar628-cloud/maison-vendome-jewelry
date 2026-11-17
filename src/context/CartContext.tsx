@@ -50,6 +50,7 @@ interface CartContextType {
   liveCategories: Category[];
   publicPromos: PublicPromoBanner[];
   storeBanner: string;
+  refreshCatalog: () => Promise<void>;
   resolveLiveProduct: (product: Product) => Product;
   getProductPromos: (product: Product) => PublicPromoBanner[];
 }
@@ -69,6 +70,72 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [publicPromos, setPublicPromos] = useState<PublicPromoBanner[]>([]);
   const [storeBanner, setStoreBanner] = useState("");
 
+  const refreshCatalog = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/catalog/offers?t=${Date.now()}`, { cache: "no-store" });
+      const data = res.ok ? await res.json() : null;
+      if (!data) return;
+
+      let mergedList: Product[] = [];
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        mergedList = data.products;
+      } else {
+        mergedList = PRODUCTS;
+      }
+
+      // Blend any client-side saved products from localStorage
+      try {
+        const localRaw = localStorage.getItem("maison_custom_products");
+        if (localRaw) {
+          const localCustom = JSON.parse(localRaw) as Product[];
+          if (Array.isArray(localCustom)) {
+            const seen = new Set(mergedList.map((p) => p.id));
+            const fresh = localCustom.filter((lp) => !seen.has(lp.id));
+            mergedList = [...fresh, ...mergedList];
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      setLiveProducts(mergedList);
+
+      const offerMap = new Map<string, Product>(
+        mergedList.map((p: Product) => [p.id, p])
+      );
+      setItems((prev) =>
+        prev.map((it) => {
+          const live = offerMap.get(it.product.id);
+          if (!live) return it;
+          return {
+            ...it,
+            product: {
+              ...it.product,
+              price: live.price,
+              originalPrice: live.originalPrice,
+              discountPercent: live.discountPercent,
+              inStock: live.inStock,
+              availabilityStatus: live.availabilityStatus,
+              stockCount: live.stockCount,
+            },
+          };
+        })
+      );
+
+      if (Array.isArray(data.categories) && data.categories.length > 0) {
+        setLiveCategories(data.categories);
+      }
+      if (Array.isArray(data.publicPromos)) {
+        setPublicPromos(data.publicPromos);
+      }
+      if (data.storeSettings?.announcementBanner) {
+        setStoreBanner(data.storeSettings.announcementBanner);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -85,64 +152,43 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (savedPromo) {
           setPromoCode(savedPromo);
         }
+
+        // Check if any custom products were saved locally
+        const localRaw = localStorage.getItem("maison_custom_products");
+        if (localRaw) {
+          const localCustom = JSON.parse(localRaw) as Product[];
+          if (Array.isArray(localCustom) && localCustom.length > 0) {
+            const seen = new Set(PRODUCTS.map((p) => p.id));
+            const fresh = localCustom.filter((lp) => !seen.has(lp.id));
+            setLiveProducts([...fresh, ...PRODUCTS]);
+          }
+        }
       } catch {
         // ignore
       }
 
       setIsMounted(true);
-
-      // Sync live admin catalogue products, categories, promos, and stock overrides
-      try {
-        const res = await fetch("/api/catalog/offers");
-        const data = res.ok ? await res.json() : null;
-        if (cancelled || !data) return;
-
-        if (Array.isArray(data.products) && data.products.length > 0) {
-          setLiveProducts(data.products);
-          const offerMap = new Map<string, Product>(
-            data.products.map((p: Product) => [p.id, p])
-          );
-          setItems((prev) =>
-            prev.map((it) => {
-              const live = offerMap.get(it.product.id);
-              if (!live) return it;
-              return {
-                ...it,
-                product: {
-                  ...it.product,
-                  price: live.price,
-                  originalPrice: live.originalPrice,
-                  discountPercent: live.discountPercent,
-                  inStock: live.inStock,
-                  availabilityStatus: live.availabilityStatus,
-                  stockCount: live.stockCount,
-                },
-              };
-            })
-          );
-        }
-
-        if (Array.isArray(data.categories) && data.categories.length > 0) {
-          setLiveCategories(data.categories);
-        }
-
-        if (Array.isArray(data.publicPromos)) {
-          setPublicPromos(data.publicPromos);
-        }
-
-        if (data.storeSettings?.announcementBanner) {
-          setStoreBanner(data.storeSettings.announcementBanner);
-        }
-      } catch {
-        // ignore
-      }
+      void refreshCatalog();
     };
 
     void hydrateCart();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshCatalog]);
+
+  // Real-time catalog update listener for instant synchronization
+  useEffect(() => {
+    const handleUpdate = () => void refreshCatalog();
+    window.addEventListener("maison_catalog_updated", handleUpdate);
+    window.addEventListener("storage", handleUpdate);
+    window.addEventListener("focus", handleUpdate);
+    return () => {
+      window.removeEventListener("maison_catalog_updated", handleUpdate);
+      window.removeEventListener("storage", handleUpdate);
+      window.removeEventListener("focus", handleUpdate);
+    };
+  }, [refreshCatalog]);
 
   useEffect(() => {
     if (!isMounted || !promoCode || items.length === 0) {
@@ -409,6 +455,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         liveCategories,
         publicPromos,
         storeBanner,
+        refreshCatalog,
         resolveLiveProduct,
         getProductPromos,
       }}

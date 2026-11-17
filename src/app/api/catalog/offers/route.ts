@@ -4,6 +4,7 @@ import {
   getEffectiveCatalogProducts,
   getEffectiveCategories,
   getStoreSettings,
+  syncDbFromBlob,
 } from "@/lib/db";
 
 function isWithinDateWindow(startsAt?: string | null, expiresAt?: string | null): boolean {
@@ -25,6 +26,8 @@ function isWithinDateWindow(startsAt?: string | null, expiresAt?: string | null)
 
 export async function GET() {
   try {
+    await syncDbFromBlob().catch(() => {});
+
     const [catalog, categories, discounts, settings] = await Promise.all([
       Promise.resolve(getEffectiveCatalogProducts({ includeUnpublished: false, includeArchived: false })),
       Promise.resolve(getEffectiveCategories({ includeUnpublished: false })),
@@ -52,20 +55,27 @@ export async function GET() {
         expiresAt: d.expiresAt || null,
       }));
 
-    return NextResponse.json({
-      products: catalog,
-      categories,
-      publicPromos,
-      storeSettings: {
-        storeName: settings.storeName,
-        contactEmail: settings.contactEmail,
-        contactPhone: settings.contactPhone,
-        storeAddress: settings.storeAddress,
-        announcementBanner: settings.announcementBanner,
-        defaultCurrency: settings.defaultCurrency,
-        codEnabled: settings.codEnabled,
+    return NextResponse.json(
+      {
+        products: catalog,
+        categories,
+        publicPromos,
+        storeSettings: {
+          storeName: settings.storeName,
+          contactEmail: settings.contactEmail,
+          contactPhone: settings.contactPhone,
+          storeAddress: settings.storeAddress,
+          announcementBanner: settings.announcementBanner,
+          defaultCurrency: settings.defaultCurrency,
+          codEnabled: settings.codEnabled,
+        },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+        },
+      }
+    );
   } catch (error) {
     console.error("Public Catalog Offers GET Error:", error);
     return NextResponse.json({ error: "Failed to load catalog offers." }, { status: 500 });

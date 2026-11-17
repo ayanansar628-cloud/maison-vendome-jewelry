@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
+import { put as putBlob } from "@vercel/blob";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import {
   getUploadProductsDir,
@@ -109,8 +110,21 @@ export async function POST(request: Request) {
       const prefix = isVideo ? "review-vid" : "prod";
       const uniqueName = `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
 
+      let publicUrl = "";
+      if (process.env.BLOB_READ_WRITE_TOKEN) {
+        try {
+          const blob = await putBlob(`uploads/${uniqueName}`, buffer, {
+            access: "public",
+            contentType: mime || (isVideo ? "video/mp4" : "image/jpeg"),
+          });
+          publicUrl = blob.url;
+        } catch (blobErr) {
+          console.warn("Vercel Blob upload warning, falling back to local storage:", blobErr);
+        }
+      }
+
       if (isVideo) {
-        await fs.promises.writeFile(path.join(videoDir, uniqueName), buffer);
+        await fs.promises.writeFile(path.join(videoDir, uniqueName), buffer).catch(() => {});
         await fs.promises.writeFile(path.join(bundledVideoDir, uniqueName), buffer).catch(() => {});
 
         // If public/videos exists, copy as well for static serving convenience
@@ -120,17 +134,17 @@ export async function POST(request: Request) {
         }
 
         uploaded.push({
-          url: `/api/uploads/videos/${uniqueName}`,
+          url: publicUrl || `/api/uploads/videos/${uniqueName}`,
           fileName: uniqueName,
           size: file.size,
           isVideo: true,
         });
       } else {
-        await fs.promises.writeFile(path.join(imageDir, uniqueName), buffer);
+        await fs.promises.writeFile(path.join(imageDir, uniqueName), buffer).catch(() => {});
         await fs.promises.writeFile(path.join(bundledImageDir, uniqueName), buffer).catch(() => {});
 
         uploaded.push({
-          url: `/api/uploads/products/${uniqueName}`,
+          url: publicUrl || `/api/uploads/products/${uniqueName}`,
           fileName: uniqueName,
           size: file.size,
           isVideo: false,

@@ -107,6 +107,16 @@ export function AdminProductsTab({
         onToast(data.error || "Action failed.", true);
         return;
       }
+      try {
+        const raw = localStorage.getItem("maison_custom_products");
+        if (raw) {
+          const list = JSON.parse(raw);
+          const filtered = list.filter((p: any) => p.id !== confirmState.product.id);
+          localStorage.setItem("maison_custom_products", JSON.stringify(filtered));
+          window.dispatchEvent(new Event("maison_catalog_updated"));
+        }
+      } catch {}
+
       onToast(
         confirmState.mode === "delete"
           ? `Deleted "${confirmState.product.name}".`
