@@ -19,6 +19,7 @@ import {
 import { PRODUCTS } from "@/data/products";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useCart } from "@/context/CartContext";
+import { subscribeToRealtimeUpdates } from "@/lib/syncEvents";
 
 interface VideoReviewItem {
   id: string;
@@ -132,51 +133,73 @@ export function CustomerVideoReviewsSection() {
   const { formatPrice, formatUSD } = useCurrency();
   const { addToCart } = useCart();
 
-  useEffect(() => {
-    fetch("/api/reviews")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.reviews)) {
-          const videoOnly = data.reviews.filter(
-            (r: any) => Boolean(r.videoSrc) && r.status === "approved"
-          );
-          if (videoOnly.length > 0) {
-            const mapped: VideoReviewItem[] = videoOnly.map((r: any) => {
-              const matchedProduct =
-                PRODUCTS.find((p) => p.slug === r.productSlug || p.name === r.productName) ||
-                PRODUCTS[0];
-              const categoryKey =
-                r.category ||
-                (matchedProduct.category === "rings"
-                  ? "solitaires"
-                  : matchedProduct.category === "necklaces"
-                  ? "necklaces"
-                  : matchedProduct.category === "earrings"
-                  ? "earrings"
-                  : matchedProduct.category === "bridal"
-                  ? "bridal"
-                  : "solitaires");
+  const fetchLatestVideoReviews = React.useCallback(async () => {
+    try {
+      const res = await fetch(`/api/reviews?t=${Date.now()}`, { cache: "no-store" });
+      const data = res.ok ? await res.json() : null;
+      if (data && Array.isArray(data.reviews)) {
+        const videoOnly = data.reviews.filter(
+          (r: any) => Boolean(r.videoSrc) && r.status === "approved"
+        );
+        if (videoOnly.length > 0) {
+          const mapped: VideoReviewItem[] = videoOnly.map((r: any) => {
+            const matchedProduct =
+              PRODUCTS.find((p) => p.slug === r.productSlug || p.name === r.productName) ||
+              PRODUCTS[0];
+            const categoryKey =
+              r.category ||
+              (matchedProduct.category === "rings"
+                ? "solitaires"
+                : matchedProduct.category === "necklaces"
+                ? "necklaces"
+                : matchedProduct.category === "earrings"
+                ? "earrings"
+                : matchedProduct.category === "bridal"
+                ? "bridal"
+                : "solitaires");
 
-              return {
-                id: r.id,
-                author: r.author,
-                location: r.location,
-                verifiedTime: r.verified ? "Verified Client" : "Client Appraisal",
-                rating: r.rating,
-                quote: r.title,
-                detailReview: r.comment,
-                category: categoryKey as any,
-                videoSrc: r.videoSrc,
-                posterSrc: r.posterSrc || matchedProduct.primaryImage,
-                product: matchedProduct,
-              };
-            });
-            setLiveVideoReviews(mapped);
-          }
+            return {
+              id: r.id,
+              author: r.author,
+              location: r.location,
+              verifiedTime: r.verified ? "Verified Client" : "Client Appraisal",
+              rating: r.rating,
+              quote: r.title,
+              detailReview: r.comment,
+              category: categoryKey as any,
+              videoSrc: r.videoSrc,
+              posterSrc: r.posterSrc || matchedProduct.primaryImage,
+              product: matchedProduct,
+            };
+          });
+          setLiveVideoReviews(mapped);
         }
-      })
-      .catch(() => {});
+      }
+    } catch {}
   }, []);
+
+  useEffect(() => {
+    void fetchLatestVideoReviews();
+
+    // Real-time synchronization without page refresh
+    const unsubscribe = subscribeToRealtimeUpdates((type) => {
+      if (type === "REVIEWS_UPDATED" || type === "ALL") {
+        void fetchLatestVideoReviews();
+      }
+    });
+
+    // 8-second background poll
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        void fetchLatestVideoReviews();
+      }
+    }, 8000);
+
+    return () => {
+      unsubscribe();
+      clearInterval(interval);
+    };
+  }, [fetchLatestVideoReviews]);
 
   const filteredReviews =
     activeFilter === "all"

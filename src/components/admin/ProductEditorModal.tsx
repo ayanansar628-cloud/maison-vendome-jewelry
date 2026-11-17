@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { upload } from "@vercel/blob/client";
 import { X, Upload, Plus, Trash2, Check, Loader2, Sparkles } from "lucide-react";
+import { notifyRealtimeUpdate } from "@/lib/syncEvents";
 import {
   AdminProductRow,
   CategoryRecord,
@@ -230,7 +231,7 @@ export function ProductEditorModal({
             const list = raw ? JSON.parse(raw) : [];
             const filtered = list.filter((p: any) => p.id !== data.product.id);
             localStorage.setItem("maison_custom_products", JSON.stringify([data.product, ...filtered]));
-            window.dispatchEvent(new Event("maison_catalog_updated"));
+            notifyRealtimeUpdate("CATALOG_UPDATED");
           } catch {}
         }
 
@@ -283,7 +284,7 @@ export function ProductEditorModal({
             const list = raw ? JSON.parse(raw) : [];
             const filtered = list.filter((p: any) => p.id !== data.product.id);
             localStorage.setItem("maison_custom_products", JSON.stringify([data.product, ...filtered]));
-            window.dispatchEvent(new Event("maison_catalog_updated"));
+            notifyRealtimeUpdate("CATALOG_UPDATED");
           } catch {}
         }
 

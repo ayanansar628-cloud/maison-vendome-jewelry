@@ -25,6 +25,7 @@ import {
 import { Review } from "@/data/reviews";
 import { AdminProductRow } from "./adminTypes";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { notifyRealtimeUpdate } from "@/lib/syncEvents";
 
 interface AdminReviewsTabProps {
   products: AdminProductRow[];
@@ -229,6 +230,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
       setIsModalOpen(false);
       resetForm();
       fetchReviews();
+      notifyRealtimeUpdate("REVIEWS_UPDATED");
     } catch {
       onToast("Network error publishing appraisal.", true);
     } finally {
@@ -266,6 +268,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
         setReviews((prev) =>
           prev.map((r) => (r.id === review.id ? { ...r, status: newStatus } : r))
         );
+        notifyRealtimeUpdate("REVIEWS_UPDATED");
       } else {
         onToast("Failed to update review status.", true);
       }
@@ -285,6 +288,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
         onToast(`Deleted review from "${deleteTarget.author}" and removed from store.`);
         setReviews((prev) => prev.filter((r) => r.id !== deleteTarget.id));
         setDeleteTarget(null);
+        notifyRealtimeUpdate("REVIEWS_UPDATED");
       } else {
         onToast("Failed to delete review.", true);
       }

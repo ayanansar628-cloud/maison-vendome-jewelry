@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Product, CartItem, Category } from "@/types";
 import { PRODUCTS } from "@/data/products";
 import { CATEGORIES } from "@/data/categories";
+import { subscribeToRealtimeUpdates } from "@/lib/syncEvents";
 
 export interface PublicPromoBanner {
   code: string;
@@ -177,16 +178,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     };
   }, [refreshCatalog]);
 
-  // Real-time catalog update listener for instant synchronization
+  // Real-time catalog update listener for instant zero-refresh synchronization
   useEffect(() => {
-    const handleUpdate = () => void refreshCatalog();
-    window.addEventListener("maison_catalog_updated", handleUpdate);
-    window.addEventListener("storage", handleUpdate);
-    window.addEventListener("focus", handleUpdate);
+    // 1. Instant cross-tab & cross-window updates via BroadcastChannel, Storage, and Focus
+    const unsubscribe = subscribeToRealtimeUpdates((type) => {
+      if (type === "CATALOG_UPDATED" || type === "ALL" || type === "DISCOUNTS_UPDATED") {
+        void refreshCatalog();
+      }
+    });
+
+    // 2. Gentle 6-second auto-sync loop (only active while tab is visible) for cross-device sync
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        void refreshCatalog();
+      }
+    }, 6000);
+
     return () => {
-      window.removeEventListener("maison_catalog_updated", handleUpdate);
-      window.removeEventListener("storage", handleUpdate);
-      window.removeEventListener("focus", handleUpdate);
+      unsubscribe();
+      clearInterval(interval);
     };
   }, [refreshCatalog]);
 

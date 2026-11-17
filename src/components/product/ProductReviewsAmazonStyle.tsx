@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Review, getReviewsStats, INITIAL_REVIEWS } from "@/data/reviews";
 import { Product } from "@/types";
+import { subscribeToRealtimeUpdates, notifyRealtimeUpdate } from "@/lib/syncEvents";
 
 interface ProductReviewsAmazonStyleProps {
   product: Product;
@@ -28,19 +29,30 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submissionNotice, setSubmissionNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetch("/api/reviews")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.reviews) && data.reviews.length > 0) {
-          const approved = data.reviews.filter((r: Review) => r.status === "approved");
-          if (approved.length > 0) {
-            setAllReviews(approved);
-          }
+  const fetchAppraisals = React.useCallback(async () => {
+    try {
+      const res = await fetch(`/api/reviews?t=${Date.now()}`, { cache: "no-store" });
+      const data = res.ok ? await res.json() : null;
+      if (data && Array.isArray(data.reviews) && data.reviews.length > 0) {
+        const approved = data.reviews.filter((r: Review) => r.status === "approved");
+        if (approved.length > 0) {
+          setAllReviews(approved);
         }
-      })
-      .catch(() => {});
+      }
+    } catch {}
   }, []);
+
+  useEffect(() => {
+    void fetchAppraisals();
+
+    const unsubscribe = subscribeToRealtimeUpdates((type) => {
+      if (type === "REVIEWS_UPDATED" || type === "ALL") {
+        void fetchAppraisals();
+      }
+    });
+
+    return () => unsubscribe();
+  }, [fetchAppraisals]);
 
   // Form state
   const [formName, setFormName] = useState("");
@@ -138,6 +150,7 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
 
       if (data.review) {
         setAllReviews((prev) => [data.review, ...prev]);
+        notifyRealtimeUpdate("REVIEWS_UPDATED");
       }
 
       setSubmissionNotice(

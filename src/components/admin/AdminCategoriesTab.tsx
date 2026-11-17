@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Plus, Edit3, Trash2, Eye, EyeOff, Check, X } from "lucide-react";
 import { CategoryRecord } from "./adminTypes";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { notifyRealtimeUpdate } from "@/lib/syncEvents";
 
 interface AdminCategoriesTabProps {
   categories: CategoryRecord[];
@@ -85,6 +86,7 @@ export function AdminCategoriesTab({
       onToast(editing ? `Updated category "${name}".` : `Created category "${name}".`);
       setShowForm(false);
       onRefresh();
+      notifyRealtimeUpdate("CATALOG_UPDATED");
     } catch {
       onToast("Network error saving category.", true);
     } finally {
@@ -105,6 +107,7 @@ export function AdminCategoriesTab({
       }
       onToast(`Category "${cat.name}" is now ${cat.published === false ? "Published" : "Hidden"}.`);
       onRefresh();
+      notifyRealtimeUpdate("CATALOG_UPDATED");
     } catch {
       onToast("Network error.", true);
     }
@@ -125,6 +128,7 @@ export function AdminCategoriesTab({
       onToast(`Deleted category "${deleteTarget.name}".`);
       setDeleteTarget(null);
       onRefresh();
+      notifyRealtimeUpdate("CATALOG_UPDATED");
     } catch {
       onToast("Network error.", true);
     } finally {

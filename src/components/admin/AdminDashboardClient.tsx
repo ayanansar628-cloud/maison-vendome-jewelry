@@ -43,6 +43,7 @@ import { AdminCustomersTab } from "./AdminCustomersTab";
 import { AdminReviewsTab } from "./AdminReviewsTab";
 import { AdminDiscountsTab } from "./AdminDiscountsTab";
 import { AdminReportsTab } from "./AdminReportsTab";
+import { subscribeToRealtimeUpdates } from "@/lib/syncEvents";
 import { AdminCommunicationTab } from "./AdminCommunicationTab";
 import { AdminImportExportTab } from "./AdminImportExportTab";
 import { AdminSettingsTab } from "./AdminSettingsTab";
@@ -235,6 +236,15 @@ export function AdminDashboardClient() {
       active = false;
     };
   }, [admin, showToast]);
+
+  // Real-time synchronization across admin tabs without manual refresh
+  useEffect(() => {
+    if (!admin) return;
+    const unsubscribe = subscribeToRealtimeUpdates(() => {
+      void loadAllWorkspaceData();
+    });
+    return () => unsubscribe();
+  }, [admin, loadAllWorkspaceData]);
 
   const handlePresetChange = async (nextPreset: DateRangePreset) => {
     setPreset(nextPreset);

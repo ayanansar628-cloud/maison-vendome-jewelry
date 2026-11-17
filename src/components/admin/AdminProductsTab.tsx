@@ -21,6 +21,7 @@ import {
 } from "./adminTypes";
 import { ProductEditorModal } from "./ProductEditorModal";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { notifyRealtimeUpdate } from "@/lib/syncEvents";
 
 interface AdminProductsTabProps {
   products: AdminProductRow[];
@@ -89,6 +90,7 @@ export function AdminProductsTab({
       }
       onToast(successMsg);
       onRefresh();
+      notifyRealtimeUpdate("CATALOG_UPDATED");
     } catch {
       onToast("Network error while updating product.", true);
     }
@@ -113,7 +115,7 @@ export function AdminProductsTab({
           const list = JSON.parse(raw);
           const filtered = list.filter((p: any) => p.id !== confirmState.product.id);
           localStorage.setItem("maison_custom_products", JSON.stringify(filtered));
-          window.dispatchEvent(new Event("maison_catalog_updated"));
+          notifyRealtimeUpdate("CATALOG_UPDATED");
         }
       } catch {}
 
