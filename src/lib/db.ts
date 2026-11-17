@@ -609,6 +609,7 @@ const BLOB_DB_PATH = "db/maison-vendome-db.json";
 
 export async function syncDbFromBlob(): Promise<DatabaseSchema | null> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return cachedDb;
+  if (process.env.NEXT_PHASE === "phase-production-build") return cachedDb;
   try {
     const details = await headBlob(BLOB_DB_PATH).catch(() => null);
     if (!details?.url) return cachedDb;

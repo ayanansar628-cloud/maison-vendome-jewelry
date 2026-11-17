@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useQuickView } from "@/context/QuickViewContext";
+import { useCart } from "@/context/CartContext";
 
 interface ReelItem {
   id: string;
@@ -46,6 +47,12 @@ export function ShopTheLookReels() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { formatPrice, formatUSD } = useCurrency();
   const { openQuickView } = useQuickView();
+  const { liveProducts } = useCart();
+
+  // Dynamically resolve product data from live catalog if available
+  const getLiveProduct = (fallback: (typeof PRODUCTS)[0]) => {
+    return liveProducts.find((p) => p.slug === fallback.slug || p.id === fallback.id) || fallback;
+  };
 
   const scrollLeft = () => {
     if (scrollRef.current) {
@@ -93,68 +100,71 @@ export function ShopTheLookReels() {
           ref={scrollRef}
           className="flex items-center gap-3.5 sm:gap-5 overflow-x-auto scrollbar-none pb-4 snap-x snap-mandatory"
         >
-          {REELS.map((reel) => (
-            <div
-              key={reel.id}
-              className="relative w-[210px] sm:w-[260px] md:w-[285px] aspect-9/14 sm:aspect-9/15 shrink-0 rounded-3xl overflow-hidden bg-[#0c0c10] border border-white/15 group shadow-[0_15px_45px_rgba(0,0,0,0.85)] snap-start"
-            >
-              {/* Product Visual */}
-              <Link
-                href={`/product/${reel.product.slug}`}
-                className="relative block w-full h-full overflow-hidden"
+          {REELS.map((reel) => {
+            const product = getLiveProduct(reel.product);
+            return (
+              <div
+                key={reel.id}
+                className="relative w-[210px] sm:w-[260px] md:w-[285px] aspect-9/14 sm:aspect-9/15 shrink-0 rounded-3xl overflow-hidden bg-[#0c0c10] border border-white/15 group shadow-[0_15px_45px_rgba(0,0,0,0.85)] snap-start"
               >
-                <Image
-                  src={reel.image}
-                  alt={reel.product.name}
-                  fill
-                  sizes="(max-width: 640px) 210px, (max-width: 768px) 260px, 285px"
-                  className="object-cover object-center filter brightness-95 group-hover:scale-105 transition-transform duration-700 ease-out"
-                />
-                {/* Subtle vignette gradients */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/25 pointer-events-none" />
-              </Link>
-
-              {/* Bottom Shoppable Tag Pill (Exact Match of Screenshot) */}
-              <div className="absolute bottom-3 inset-x-3 p-2 sm:p-2.5 rounded-2xl bg-[#0e0e12]/90 backdrop-blur-xl border border-white/15 flex items-center justify-between gap-2.5 shadow-2xl z-20">
-                {/* Thumbnail */}
+                {/* Product Visual */}
                 <Link
-                  href={`/product/${reel.product.slug}`}
-                  className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg overflow-hidden bg-black border border-white/20 block"
+                  href={`/product/${product.slug}`}
+                  className="relative block w-full h-full overflow-hidden"
                 >
                   <Image
-                    src={reel.product.primaryImage}
-                    alt={reel.product.name}
+                    src={reel.image}
+                    alt={product.name}
                     fill
-                    className="object-cover"
-                    sizes="36px"
+                    sizes="(max-width: 640px) 210px, (max-width: 768px) 260px, 285px"
+                    className="object-cover object-center filter brightness-95 group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
+                  {/* Subtle vignette gradients */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/25 pointer-events-none" />
                 </Link>
 
-                {/* Details */}
-                <Link
-                  href={`/product/${reel.product.slug}`}
-                  className="flex-1 min-w-0 block"
-                >
-                  <h4 className="font-serif text-[11px] sm:text-xs text-white truncate leading-snug hover:text-[#BFC3C8] transition-colors">
-                    {reel.product.name}
-                  </h4>
-                  <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#E8E8E8] block mt-0.5">
-                    {formatPrice(reel.product.price)}{" "}
-                    <span className="text-[9px] font-normal text-white/50">({formatUSD(reel.product.price)})</span>
-                  </span>
-                </Link>
+                {/* Bottom Shoppable Tag Pill (Matches Screenshot Design) */}
+                <div className="absolute bottom-3 inset-x-3 p-2 sm:p-2.5 rounded-2xl bg-[#0e0e12]/90 backdrop-blur-xl border border-white/15 flex items-center justify-between gap-2.5 shadow-2xl z-20">
+                  {/* Circular Thumbnail */}
+                  <Link
+                    href={`/product/${product.slug}`}
+                    className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full overflow-hidden bg-black border border-white/20 block"
+                  >
+                    <Image
+                      src={product.primaryImage}
+                      alt={product.name}
+                      fill
+                      className="object-cover"
+                      sizes="36px"
+                    />
+                  </Link>
 
-                {/* White Circular Quick-View Eye Button */}
-                <button
-                  onClick={() => openQuickView(reel.product)}
-                  aria-label={`Inspect ${reel.product.name}`}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-black hover:bg-[#E8E8E8] flex items-center justify-center transition-all cursor-pointer shadow-md shrink-0 active:scale-90"
-                >
-                  <Eye className="w-3.5 h-3.5 text-black" />
-                </button>
+                  {/* Details */}
+                  <Link
+                    href={`/product/${product.slug}`}
+                    className="flex-1 min-w-0 block"
+                  >
+                    <h4 className="font-serif text-[11px] sm:text-xs text-white truncate leading-snug hover:text-[#BFC3C8] transition-colors">
+                      {product.name}
+                    </h4>
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#E8E8E8] block mt-0.5">
+                      {formatPrice(product.price)}{" "}
+                      <span className="text-[9px] font-normal text-white/50">({formatUSD(product.price)})</span>
+                    </span>
+                  </Link>
+
+                  {/* White Circular Quick-View Eye Button */}
+                  <button
+                    onClick={() => openQuickView(product)}
+                    aria-label={`Inspect ${product.name}`}
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white text-black hover:bg-[#E8E8E8] flex items-center justify-center transition-all cursor-pointer shadow-md shrink-0 active:scale-90"
+                  >
+                    <Eye className="w-3.5 h-3.5 text-black" />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

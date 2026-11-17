@@ -22,15 +22,16 @@ const RATES: Record<Currency, { rate: number; symbol: string; prefix: boolean; l
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export function CurrencyProvider({ children }: { children: React.ReactNode }) {
+  // Always default to Indian Rupee (INR) as primary currency as per client requirements
   const [currency, setCurrencyState] = useState<Currency>("INR");
 
   useEffect(() => {
     try {
+      // Enforce INR as primary currency across sessions
       const saved = localStorage.getItem("maison_currency") as Currency;
-      if (saved && RATES[saved]) {
-        setCurrencyState(saved);
-      } else {
+      if (saved !== "INR") {
         setCurrencyState("INR");
+        localStorage.setItem("maison_currency", "INR");
       }
     } catch {
       // LocalStorage unavailable in SSR

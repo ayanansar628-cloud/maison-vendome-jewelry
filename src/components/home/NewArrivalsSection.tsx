@@ -66,17 +66,21 @@ export function NewArrivalsSection() {
           </div>
         </div>
 
-        {/* 2-Column Mobile, 4-Column Responsive Grid */}
+        {/* Responsive Horizontal Carousel with Snap Scrolling */}
         <div
           ref={scrollRef}
-          className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"
+          className="flex items-stretch gap-3.5 sm:gap-6 overflow-x-auto scrollbar-none pb-4 snap-x snap-mandatory scroll-smooth"
         >
           {newProducts.map((product) => (
-            <ProductCard
+            <div
               key={product.id}
-              product={product}
-              aspectRatio="tall"
-            />
+              className="w-[200px] sm:w-[250px] md:w-[280px] shrink-0 snap-start flex flex-col"
+            >
+              <ProductCard
+                product={product}
+                aspectRatio="tall"
+              />
+            </div>
           ))}
         </div>
       </div>

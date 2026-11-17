@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import {
   Star,
   CheckCircle2,
@@ -11,7 +10,6 @@ import {
   Filter,
   Clock,
   ChevronDown,
-  Camera,
   ShieldCheck,
 } from "lucide-react";
 import { Review, getReviewsStats, INITIAL_REVIEWS } from "@/data/reviews";
@@ -50,7 +48,6 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
   const [formRating, setFormRating] = useState(5);
   const [formTitle, setFormTitle] = useState("");
   const [formFeedback, setFormFeedback] = useState("");
-  const [formImage, setFormImage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -133,7 +130,6 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
           comment: formFeedback.trim(),
           productName: product.name,
           productSlug: product.slug,
-          image: formImage.trim() || undefined,
         }),
       });
 
@@ -152,7 +148,6 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
       setFormCity("");
       setFormTitle("");
       setFormFeedback("");
-      setFormImage("");
     } catch (err: any) {
       setFormError(err.message || "Failed to submit review.");
     } finally {
