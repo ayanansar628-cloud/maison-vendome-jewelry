@@ -125,16 +125,53 @@ export function CustomerVideoReviewsSection() {
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [mutedStates, setMutedStates] = useState<Record<string, boolean>>({});
   const [pausedStates, setPausedStates] = useState<Record<string, boolean>>({});
+  const [liveVideoReviews, setLiveVideoReviews] = useState<VideoReviewItem[]>(VIDEO_REVIEWS);
   const scrollRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
 
   const { formatPrice, formatUSD } = useCurrency();
   const { addToCart } = useCart();
 
+  useEffect(() => {
+    fetch("/api/reviews")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.reviews)) {
+          const videoOnly = data.reviews.filter(
+            (r: any) => Boolean(r.videoSrc) && r.status === "approved"
+          );
+          if (videoOnly.length > 0) {
+            const mapped: VideoReviewItem[] = videoOnly.map((r: any) => {
+              const matchedProduct =
+                PRODUCTS.find((p) => p.slug === r.productSlug || p.name === r.productName) ||
+                PRODUCTS[0];
+              return {
+                id: r.id,
+                author: r.author,
+                location: r.location,
+                verifiedTime: r.verified ? "Verified Client" : "Client Appraisal",
+                rating: r.rating,
+                quote: r.title,
+                detailReview: r.comment,
+                category: "solitaires" as const,
+                videoSrc: r.videoSrc,
+                posterSrc: r.posterSrc || matchedProduct.primaryImage,
+                product: matchedProduct,
+              };
+            });
+            const existingIds = new Set(mapped.map((m) => m.id));
+            const remainingDefaults = VIDEO_REVIEWS.filter((def) => !existingIds.has(def.id));
+            setLiveVideoReviews([...mapped, ...remainingDefaults]);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const filteredReviews =
     activeFilter === "all"
-      ? VIDEO_REVIEWS
-      : VIDEO_REVIEWS.filter((r) => r.category === activeFilter);
+      ? liveVideoReviews
+      : liveVideoReviews.filter((r) => r.category === activeFilter);
 
   const scrollLeft = () => {
     if (scrollRef.current) {

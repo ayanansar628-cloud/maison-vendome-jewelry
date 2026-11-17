@@ -34,6 +34,7 @@ export type AdminTabId =
   | "categories"
   | "orders"
   | "customers"
+  | "reviews"
   | "discounts"
   | "reports"
   | "communication"

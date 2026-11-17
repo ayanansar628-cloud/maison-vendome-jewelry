@@ -10,11 +10,81 @@ export interface Review {
   productName: string;
   productSlug: string;
   image?: string;
+  videoSrc?: string;
+  posterSrc?: string;
   helpfulCount: number;
   status: "approved" | "pending";
 }
 
 export const INITIAL_REVIEWS: Review[] = [
+  {
+    id: "rev-video-solitaire",
+    author: "Ananya Kapoor",
+    location: "Mumbai, India",
+    verified: true,
+    rating: 5,
+    date: "February 16, 2026",
+    title: "The 58-facet scintillation under natural sunlight is unreal. 100% heirloom grade.",
+    comment:
+      "Ordered the 5.20ct L'Étoile Solitaire for our 10th anniversary. The armored courier delivery arrived on time in Mumbai. The sparkle is unlike any commercial diamond—pure liquid fire.",
+    productName: "L'Étoile Solitaire 5.20ct Diamond Ring",
+    productSlug: "etoile-solitaire-diamond-ring",
+    videoSrc: "/videos/model-solitaire-ring.mp4",
+    posterSrc: "/images/products/ring-001-front.jpg",
+    helpfulCount: 54,
+    status: "approved",
+  },
+  {
+    id: "rev-video-riviere",
+    author: "Camille Laurent",
+    location: "Paris, France",
+    verified: true,
+    rating: 5,
+    date: "February 15, 2026",
+    title: "Wore the Royal Rivière to our Parisian gala. It feels like wearing liquid diamond light.",
+    comment:
+      "The graduation of diamonds from center to clasp is mathematically perfect. It sits completely flat on the collarbone without twisting. Exceptional Place Vendôme craftsmanship.",
+    productName: "The Vendôme Royal Rivière Necklace",
+    productSlug: "vendome-royal-diamond-riviere",
+    videoSrc: "/videos/model-necklace-riviere.mp4",
+    posterSrc: "/images/products/necklace-001-front.jpg",
+    helpfulCount: 48,
+    status: "approved",
+  },
+  {
+    id: "rev-video-emerald",
+    author: "Aarav & Meera Singhania",
+    location: "New Delhi, India",
+    verified: true,
+    rating: 5,
+    date: "February 12, 2026",
+    title: "The Muzo emerald has that velvety forest hue you only read about in gemology journals.",
+    comment:
+      "Untreated Colombian emeralds of this saturation are virtually impossible to acquire. The marquise diamond halo gives it a monumental royal presence.",
+    productName: "The Empress Emerald & Diamond Cascade",
+    productSlug: "empress-emerald-marquise-cascade",
+    videoSrc: "/videos/model-emerald-cascade.mp4",
+    posterSrc: "/images/products/necklace-002-front.jpg",
+    helpfulCount: 62,
+    status: "approved",
+  },
+  {
+    id: "rev-video-earrings",
+    author: "Sophia Turner",
+    location: "London, UK",
+    verified: true,
+    rating: 5,
+    date: "February 10, 2026",
+    title: "Incredible movement and brilliance. Surprisingly lightweight for 12 carats of diamonds.",
+    comment:
+      "The chandelier drop catches every angle of candlelight. Received continuous compliments all evening. The packaging and GIA dossier are museum-grade.",
+    productName: "The Empress Emerald & Diamond Cascade",
+    productSlug: "empress-emerald-marquise-cascade",
+    videoSrc: "/videos/model-earrings-chandelier.mp4",
+    posterSrc: "/images/products/earrings-cascade-1.jpg",
+    helpfulCount: 39,
+    status: "approved",
+  },
   {
     id: "rev-1",
     author: "Éléonore de Montmirail",

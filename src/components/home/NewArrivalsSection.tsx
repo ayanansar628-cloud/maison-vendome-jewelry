@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -10,9 +10,11 @@ export function NewArrivalsSection() {
   const { liveProducts } = useCart();
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const newProducts = liveProducts
-    .filter((p) => p.isNew || p.category === "earrings" || p.category === "bracelets" || p.category === "rings")
-    .slice(0, 8);
+  const newProducts = useMemo(() => {
+    const explicitlyNew = liveProducts.filter((p) => Boolean(p.isNew));
+    const others = liveProducts.filter((p) => !p.isNew);
+    return [...explicitlyNew, ...others].slice(0, 8);
+  }, [liveProducts]);
 
   const scrollLeft = () => {
     if (scrollRef.current) {

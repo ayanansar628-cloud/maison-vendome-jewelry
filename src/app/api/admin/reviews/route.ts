@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
+import { Review } from "@/data/reviews";
 import {
   getAllReviews,
+  addReviewToDb,
   updateReviewStatusInDb,
   deleteReviewFromDb,
 } from "@/lib/db";
@@ -18,6 +20,65 @@ export async function GET() {
   } catch (error) {
     console.error("Admin Reviews GET Error:", error);
     return NextResponse.json({ error: "Failed to fetch reviews." }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const admin = await getAuthenticatedAdmin();
+    if (!admin) {
+      return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const {
+      author,
+      location = "Paris, France",
+      rating = 5,
+      title,
+      comment,
+      productName,
+      productSlug,
+      videoSrc,
+      posterSrc,
+      verified = true,
+      status = "approved",
+    } = body;
+
+    if (!author || typeof author !== "string" || !author.trim()) {
+      return NextResponse.json({ error: "Author name is required." }, { status: 400 });
+    }
+    if (!comment || typeof comment !== "string" || !comment.trim()) {
+      return NextResponse.json({ error: "Review text/comment is required." }, { status: 400 });
+    }
+
+    const newReview: Review = {
+      id: `rev-${Date.now()}`,
+      author: author.trim(),
+      location: String(location).trim() || "Place Vendôme Client",
+      verified: Boolean(verified),
+      rating: Math.max(1, Math.min(5, Number(rating) || 5)),
+      date: new Date().toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      }),
+      title: String(title || "Exceptional Haute Joaillerie Creation").trim(),
+      comment: comment.trim(),
+      productName: String(productName || "Haute Joaillerie").trim(),
+      productSlug: String(productSlug || "all").trim(),
+      videoSrc: videoSrc ? String(videoSrc).trim() : undefined,
+      posterSrc: posterSrc ? String(posterSrc).trim() : undefined,
+      helpfulCount: Math.floor(Math.random() * 20) + 5,
+      status: status === "pending" ? "pending" : "approved",
+    };
+
+    await addReviewToDb(newReview);
+
+    return NextResponse.json({ success: true, review: newReview }, { status: 201 });
+  } catch (error) {
+    console.error("Admin Reviews POST Error:", error);
+    return NextResponse.json({ error: "Failed to create review." }, { status: 500 });
   }
 }
 

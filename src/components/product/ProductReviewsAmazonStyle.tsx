@@ -30,6 +30,20 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submissionNotice, setSubmissionNotice] = useState<string | null>(null);
 
+  useEffect(() => {
+    fetch("/api/reviews")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.reviews) && data.reviews.length > 0) {
+          const approved = data.reviews.filter((r: Review) => r.status === "approved");
+          if (approved.length > 0) {
+            setAllReviews(approved);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Form state
   const [formName, setFormName] = useState("");
   const [formCity, setFormCity] = useState("");
@@ -131,7 +145,7 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
       }
 
       setSubmissionNotice(
-        "Thank you! Your review has been submitted and is currently pending moderation before public display."
+        "Thank you! Your verified appraisal has been published and is now live on this creation."
       );
       setIsModalOpen(false);
       setFormName("");

@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   AlertCircle,
   X,
+  Video,
 } from "lucide-react";
 import { useCurrency } from "@/context/CurrencyContext";
 import type { Currency } from "@/types";
@@ -39,6 +40,7 @@ import { AdminProductsTab } from "./AdminProductsTab";
 import { AdminCategoriesTab } from "./AdminCategoriesTab";
 import { AdminOrdersTab } from "./AdminOrdersTab";
 import { AdminCustomersTab } from "./AdminCustomersTab";
+import { AdminReviewsTab } from "./AdminReviewsTab";
 import { AdminDiscountsTab } from "./AdminDiscountsTab";
 import { AdminReportsTab } from "./AdminReportsTab";
 import { AdminCommunicationTab } from "./AdminCommunicationTab";
@@ -56,6 +58,7 @@ const NAV_ITEMS: Array<{
   { id: "categories", label: "Categories", icon: FolderTree },
   { id: "orders", label: "Orders", icon: ShoppingBag },
   { id: "customers", label: "Customers", icon: Users },
+  { id: "reviews", label: "Appraisals & Video", icon: Video },
   { id: "discounts", label: "Discounts", icon: Percent },
   { id: "reports", label: "Sales & Reports", icon: BarChart3 },
   { id: "communication", label: "Communication", icon: Send },
@@ -513,6 +516,13 @@ export function AdminDashboardClient() {
               onOpenOrderById={(orderId) => setInspectingOrderId(orderId)}
               formatPrice={formatPrice}
               onRefresh={() => void loadAllWorkspaceData()}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === "reviews" && (
+            <AdminReviewsTab
+              products={products}
               onToast={showToast}
             />
           )}

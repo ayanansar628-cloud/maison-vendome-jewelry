@@ -76,8 +76,8 @@ export async function POST(request: Request) {
       productSlug: productSlug.trim(),
       image: image || undefined,
       helpfulCount: 0,
-      // Status marked pending moderation
-      status: "pending",
+      // Status marked approved so verified appraisals are visible immediately
+      status: "approved",
     };
 
     await addReviewToDb(newReview);
