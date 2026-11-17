@@ -23,6 +23,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
   const { addToCart, resolveLiveProduct, getProductPromos } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
@@ -105,25 +106,79 @@ export function ProductCard({
           fill
           priority={priority}
           className={`object-cover object-center transition-all duration-700 ease-out ${
-            isHovered && liveProduct.secondaryImage
+            (activePhotoIndex === 1 || (isHovered && liveProduct.secondaryImage))
               ? "opacity-0 scale-105"
               : "opacity-100 scale-100 group-hover:scale-105"
           }`}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
 
-        {/* Secondary Angle Image (Reveals on Hover) */}
+        {/* Secondary Angle / Lifestyle Image */}
         {liveProduct.secondaryImage && (
           <Image
             src={liveProduct.secondaryImage}
             alt={`${liveProduct.name} alternate angle`}
             fill
             className={`object-cover object-center transition-all duration-700 ease-out ${
-              isHovered ? "opacity-100 scale-105" : "opacity-0 scale-100"
+              (activePhotoIndex === 1 || (isHovered && liveProduct.secondaryImage))
+                ? "opacity-100 scale-105"
+                : "opacity-0 scale-100"
             }`}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         )}
+
+        {/* Micro Photo Dots (Photo 1 / Photo 2 Switcher) */}
+        {liveProduct.secondaryImage && (
+          <div className="absolute bottom-2 left-2 z-20 flex items-center gap-1 pointer-events-auto">
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setActivePhotoIndex(0);
+              }}
+              className={`h-1 rounded-full transition-all cursor-pointer ${
+                activePhotoIndex === 0 ? "w-3 bg-white" : "w-1 bg-white/40"
+              }`}
+              aria-label="View Studio Cutout"
+            />
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setActivePhotoIndex(1);
+              }}
+              className={`h-1 rounded-full transition-all cursor-pointer ${
+                activePhotoIndex === 1 ? "w-3 bg-white" : "w-1 bg-white/40"
+              }`}
+              aria-label="View Lifestyle Angle"
+            />
+          </div>
+        )}
+
+        {/* Mobile Quick Add Pill Button (Bottom Right) */}
+        <button
+          onClick={handleAddToCart}
+          disabled={!isAvailable}
+          aria-label="Add to bag"
+          className={`md:hidden absolute bottom-2 right-2 z-20 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider transition-all shadow-md active:scale-90 flex items-center gap-1 ${
+            isAdded
+              ? "bg-emerald-400 text-black font-bold"
+              : "bg-white text-black hover:bg-[#BFC3C8]"
+          }`}
+        >
+          {isAdded ? (
+            <>
+              <Check className="w-3 h-3" />
+              <span>Added</span>
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="w-3 h-3" />
+              <span>+ Add</span>
+            </>
+          )}
+        </button>
 
         {/* Cinematic Vignette */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0e] via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300" />

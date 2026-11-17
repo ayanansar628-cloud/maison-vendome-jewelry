@@ -13,9 +13,11 @@ import {
   Truck,
   ArrowRight,
   Check,
+  Sparkles,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
+import { PRODUCTS } from "@/data/products";
 
 export function CartDrawer() {
   const {
@@ -23,6 +25,7 @@ export function CartDrawer() {
     itemCount,
     isCartOpen,
     closeCart,
+    addToCart,
     removeFromCart,
     updateQuantity,
     subtotal,
@@ -37,13 +40,17 @@ export function CartDrawer() {
     setGiftMessage,
   } = useCart();
 
-  const { formatPrice } = useCurrency();
+  const { formatPrice, currency } = useCurrency();
   const [promoInput, setPromoInput] = useState("");
   const [promoFeedback, setPromoFeedback] = useState<{ success: boolean; message: string } | null>(
     null
   );
   const [isMessageOpen, setIsMessageOpen] = useState(false);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
+
+  // Recommendations: products not in cart
+  const cartProductIds = new Set(items.map((i) => i.product.id));
+  const recommendedProducts = PRODUCTS.filter((p) => !cartProductIds.has(p.id)).slice(0, 3);
 
   const handleApplyPromo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,29 +90,93 @@ export function CartDrawer() {
             </button>
           </div>
 
-          {/* Luxury Insurance Guarantee Bar */}
-          <div className="bg-[#121216] px-6 py-2.5 border-b border-white/5 flex items-center gap-2 text-[11px] text-[#E8E8E8]">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#BFC3C8]" />
-            <span>Complimentary Armored Courier & Fully Insured Shipping</span>
-          </div>
+          {/* Free Armored Courier Progress Meter (Spoiled Duckie Style) */}
+          {items.length > 0 && (() => {
+            const freeThreshold = currency === "INR" ? 100000 : 1200;
+            const progress = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+            const remaining = Math.max(0, freeThreshold - subtotal);
+            const isFree = subtotal >= freeThreshold;
+
+            return (
+              <div className="bg-[#121217] px-6 py-3 border-b border-white/10 space-y-2">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-white/80 font-sans">
+                    {isFree ? (
+                      <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                        Complimentary Armored Courier & Insurance Unlocked!
+                      </span>
+                    ) : (
+                      <span>
+                        Add <strong className="text-white font-mono">{formatPrice(remaining)}</strong> for Complimentary Armored Courier
+                      </span>
+                    )}
+                  </span>
+                  <span className="font-mono text-[10px] text-white/50">{progress}%</span>
+                </div>
+                {/* Visual Progress Bar */}
+                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-500 rounded-full ${
+                      isFree ? "bg-emerald-400" : "bg-gradient-to-r from-white/70 via-white to-[#BFC3C8]"
+                    }`}
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Cart Content */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {items.length === 0 ? (
-              <div className="py-20 text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-white/40">
+              <div className="py-8 text-center space-y-5">
+                <div className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto text-white/40">
                   <Gift className="w-6 h-6" />
                 </div>
-                <h3 className="font-serif text-2xl text-white">Your bag is currently empty</h3>
-                <p className="text-xs text-white/50 max-w-xs mx-auto">
-                  Discover rare gems and timeless creations curated by our master joailliers.
-                </p>
-                <button
-                  onClick={closeCart}
-                  className="mt-4 px-6 py-2.5 rounded-full bg-[#BFC3C8] text-black text-xs font-semibold uppercase tracking-wider hover:bg-white transition-colors inline-block"
-                >
-                  Explore Creations
-                </button>
+                <div>
+                  <h3 className="font-serif text-2xl text-white">Your bag is empty</h3>
+                  <p className="text-xs text-white/50 max-w-xs mx-auto mt-1 font-sans">
+                    Discover rare gems and timeless creations curated by our master joailliers.
+                  </p>
+                </div>
+
+                {/* Interactive Category Grid (Spoiled Duckie Empty Cart Exploration) */}
+                <div className="pt-2 text-left">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#BFC3C8] block mb-3 text-center">
+                    Quick Category Exploration
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { name: "Solitaire Rings", href: "/shop?category=rings", tag: "Rings" },
+                      { name: "Necklaces & Sautoirs", href: "/shop?category=necklaces", tag: "Necklaces" },
+                      { name: "Fine Earrings", href: "/shop?category=earrings", tag: "Earrings" },
+                      { name: "Bracelets & Rivières", href: "/shop?category=bracelets", tag: "Bracelets" },
+                    ].map((cat) => (
+                      <Link
+                        key={cat.href}
+                        href={cat.href}
+                        onClick={closeCart}
+                        className="p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all flex flex-col justify-between group"
+                      >
+                        <span className="text-[9px] uppercase font-mono text-[#BFC3C8]">{cat.tag}</span>
+                        <span className="text-xs font-serif text-white mt-1 flex items-center justify-between">
+                          {cat.name}
+                          <ArrowRight className="w-3 h-3 text-white/40 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+
+                  <Link
+                    href="/shop"
+                    onClick={closeCart}
+                    className="mt-4 w-full py-3 rounded-full bg-white text-black text-xs font-semibold uppercase tracking-wider hover:bg-[#BFC3C8] transition-colors flex items-center justify-center gap-2"
+                  >
+                    <span>Shop All Creations</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
             ) : (
               <div className="space-y-4">
@@ -274,6 +345,49 @@ export function CartDrawer() {
                     </p>
                   )}
                 </div>
+
+                {/* In-Cart 1-Tap Recommendations (Spoiled Duckie "Pair It With" Pattern) */}
+                {recommendedProducts.length > 0 && (
+                  <div className="pt-4 border-t border-white/10">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#BFC3C8]">
+                        Pair It With • Curated Pairings
+                      </span>
+                    </div>
+                    <div className="space-y-2.5">
+                      {recommendedProducts.map((rec) => (
+                        <div
+                          key={rec.id}
+                          className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-colors"
+                        >
+                          <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-black border border-white/10">
+                            <Image
+                              src={rec.primaryImage}
+                              alt={rec.name}
+                              fill
+                              className="object-cover"
+                              sizes="48px"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h5 className="font-serif text-xs text-white truncate leading-snug">
+                              {rec.name}
+                            </h5>
+                            <span className="text-[11px] font-sans text-[#E8E8E8] block mt-0.5">
+                              {formatPrice(rec.price)}
+                            </span>
+                          </div>
+                          <button
+                            onClick={() => addToCart(rec, 1)}
+                            className="px-3 py-1.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] text-[10px] uppercase font-semibold tracking-wider transition-all cursor-pointer whitespace-nowrap active:scale-95 shadow-sm"
+                          >
+                            + Add
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

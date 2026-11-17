@@ -81,6 +81,43 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [isAdded, setIsAdded] = useState(false);
   const [activeTab, setActiveTab] = useState<"specifications" | "heritage" | "packaging">("specifications");
 
+  // Pincode Delivery Estimator State (Spoiled Duckie pattern)
+  const [pincodeInput, setPincodeInput] = useState("");
+  const [pincodeLoading, setPincodeLoading] = useState(false);
+  const [pincodeResult, setPincodeResult] = useState<{ success: boolean; message: string } | null>(null);
+
+  const handleCheckPincode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = pincodeInput.trim().replace(/\D/g, "");
+    if (!clean || clean.length !== 6) {
+      setPincodeResult({ success: false, message: "Please enter a valid 6-digit Indian PIN code." });
+      return;
+    }
+    setPincodeLoading(true);
+    try {
+      const res = await fetch(`/api/pincode/${clean}`);
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setPincodeResult({
+          success: true,
+          message: `Armored delivery available to ${data.district}, ${data.state} in 2-3 business days. Complimentary White-Glove Insurance included.`,
+        });
+      } else {
+        setPincodeResult({
+          success: false,
+          message: data.error || "Delivery verification failed. Please try again.",
+        });
+      }
+    } catch {
+      setPincodeResult({
+        success: false,
+        message: "Network error checking PIN code.",
+      });
+    } finally {
+      setPincodeLoading(false);
+    }
+  };
+
   // In Motion interactive state
   const [motionStage, setMotionStage] = useState(1);
   const [isMotionPlaying, setIsMotionPlaying] = useState(true);
@@ -669,6 +706,47 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 <ShieldCheck className="w-4 h-4 text-[#BFC3C8] shrink-0" />
                 <span className="text-[11px] leading-tight">GIA Certified & Place Vendôme Seal</span>
               </div>
+            </div>
+
+            {/* Delivery Pincode Estimator (Spoiled Duckie "When's it getting here?" Pattern) */}
+            <div className="p-4 rounded-2xl bg-[#0d0d12] border border-white/10 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Truck className="w-4 h-4 text-[#BFC3C8]" />
+                  <span className="text-xs uppercase tracking-wider font-semibold text-white">
+                    When&apos;s it getting here?
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono text-emerald-400 font-medium">Pan-India Express</span>
+              </div>
+              <form onSubmit={handleCheckPincode} className="flex gap-2">
+                <input
+                  type="text"
+                  maxLength={6}
+                  value={pincodeInput}
+                  onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ""))}
+                  placeholder="Enter 6-digit Pincode (e.g. 110001)"
+                  className="flex-1 bg-black/60 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder-white/30 font-mono focus:outline-none focus:border-white transition-colors"
+                />
+                <button
+                  type="submit"
+                  disabled={pincodeLoading || pincodeInput.length !== 6}
+                  className="px-4 py-2 rounded-xl bg-white text-black hover:bg-[#BFC3C8] text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-40 cursor-pointer"
+                >
+                  {pincodeLoading ? "..." : "Check"}
+                </button>
+              </form>
+              {pincodeResult && (
+                <div
+                  className={`p-2.5 rounded-xl text-xs font-sans leading-relaxed ${
+                    pincodeResult.success
+                      ? "bg-emerald-950/40 border border-emerald-500/30 text-emerald-200"
+                      : "bg-red-950/40 border border-red-500/30 text-red-200"
+                  }`}
+                >
+                  {pincodeResult.message}
+                </div>
+              )}
             </div>
 
             {/* Desktop Informational Tabs (Specs / Heritage / Packaging) */}

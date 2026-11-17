@@ -12,7 +12,14 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-type FilterTab = "all" | "haute" | "bestsellers" | "new" | "bridal";
+type FilterTab =
+  | "all"
+  | "rings"
+  | "necklaces"
+  | "earrings"
+  | "bracelets"
+  | "bestsellers"
+  | "haute";
 
 export function CuratedProductGrid() {
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
@@ -23,10 +30,12 @@ export function CuratedProductGrid() {
   const gridRef = useRef<HTMLDivElement>(null);
 
   const filteredProducts = liveProducts.filter((p) => {
+    if (activeTab === "rings") return p.category === "rings";
+    if (activeTab === "necklaces") return p.category === "necklaces";
+    if (activeTab === "earrings") return p.category === "earrings";
+    if (activeTab === "bracelets") return p.category === "bracelets";
     if (activeTab === "haute") return p.isHauteJoaillerie;
     if (activeTab === "bestsellers") return p.isBestseller;
-    if (activeTab === "new") return p.isNew;
-    if (activeTab === "bridal") return p.category === "bridal";
     return true;
   });
 
@@ -99,22 +108,24 @@ export function CuratedProductGrid() {
             </h2>
           </div>
 
-          {/* Interactive Filter Tabs */}
+          {/* Interactive Filter Pills (Spoiled Duckie High-Contrast Style) */}
           <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
             {[
-              { id: "all", label: "All Creations" },
-              { id: "haute", label: "Haute Joaillerie" },
+              { id: "all", label: "All Pieces" },
+              { id: "rings", label: "Rings" },
+              { id: "necklaces", label: "Necklaces" },
+              { id: "earrings", label: "Earrings" },
+              { id: "bracelets", label: "Bracelets" },
               { id: "bestsellers", label: "Bestsellers" },
-              { id: "new", label: "Nouveautés" },
-              { id: "bridal", label: "Royal Bridal" },
+              { id: "haute", label: "Haute Joaillerie" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as FilterTab)}
-                className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-sans uppercase tracking-wider whitespace-nowrap transition-all duration-300 cursor-pointer active:scale-95 ${
+                className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-sans uppercase tracking-wider whitespace-nowrap transition-all duration-300 cursor-pointer active:scale-95 ${
                   activeTab === tab.id
-                    ? "bg-[#BFC3C8] text-black font-semibold shadow-md"
-                    : "bg-white/5 hover:bg-white/10 text-white/70 border border-white/10"
+                    ? "bg-white text-black font-semibold shadow-[0_0_20px_rgba(255,255,255,0.4)]"
+                    : "bg-white/5 hover:bg-white/10 text-white/70 border border-white/10 hover:border-white/20"
                 }`}
               >
                 {tab.label}

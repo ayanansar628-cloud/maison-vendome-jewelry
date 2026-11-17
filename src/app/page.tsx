@@ -7,6 +7,7 @@ import { Layered3DShowcase } from "@/components/home/Layered3DShowcase";
 import { KineticEditorialScroll } from "@/components/home/KineticEditorialScroll";
 import { DirectionalScrollStory } from "@/components/home/DirectionalScrollStory";
 import { CinematicVideoPortal } from "@/components/home/CinematicVideoPortal";
+import { EditorialEditsSection } from "@/components/home/EditorialEditsSection";
 import { CategoriesSection } from "@/components/home/CategoriesSection";
 import { SignatureShowcase } from "@/components/home/SignatureShowcase";
 import { CuratedProductGrid } from "@/components/home/CuratedProductGrid";
@@ -60,6 +61,9 @@ export default function HomePage() {
 
       {/* 5 Masterwork Film Chapters & Expanding Video Portal Suite */}
       <CinematicVideoPortal />
+
+      {/* Explore the Edits: Narrative-driven Lookbook Cards (Spoiled Duckie Style) */}
+      <EditorialEditsSection />
 
       {/* Curated Collection Categories with Count & French Heritage Titles */}
       <CategoriesSection />
