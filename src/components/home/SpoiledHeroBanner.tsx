@@ -12,51 +12,60 @@ interface HeroSlide {
   headlineSub: string;
   tagline: string;
   code: string;
-  image: string;
-  videoSrc?: string;
+  desktopImage: string;
+  mobileImage: string;
+  desktopVideoSrc: string;
+  mobileVideoSrc: string;
   href: string;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
   {
-    id: "diamonds-20-off",
-    badge: "HAUTE JOAILLERIE CAMPAIGN",
-    headlineMain: "20% OFF",
-    headlineSub: "sitewide, for the season",
-    tagline: "D-Flawless center stones & graduated rivières chiseled at 12 Place Vendôme.",
-    code: "VENDOME20",
-    image: "/images/campaign/model-necklace-riviere.jpg",
-    videoSrc: "/videos/model-necklace-riviere.mp4",
-    href: "/shop?category=necklaces",
+    id: "grave-altar-drop",
+    badge: "GRAVE ALTAR / DROP LIVE",
+    headlineMain: "GRAVE ALTAR",
+    headlineSub: "the signature underground drop",
+    tagline: "Handcrafted architectural silver, statement chains & gothic cruciforms chiseled for the new era.",
+    code: "GRAVE20",
+    desktopImage: "/images/campaign/grave-altar-drop-desktop-poster.jpg",
+    mobileImage: "/images/campaign/grave-altar-drop-poster.jpg",
+    desktopVideoSrc: "/videos/grave-altar-drop-desktop.mp4",
+    mobileVideoSrc: "/videos/grave-altar-drop.mp4",
+    href: "/shop",
   },
   {
-    id: "solitaires-edit",
-    badge: "RARE TYPE IIA SOLITAIRES",
-    headlineMain: "THE SOLITAIRE EDIT",
-    headlineSub: "pure infinite refraction",
-    tagline: "5.20-carat round brilliant solitaire diamonds set in handcrafted Platinum 950.",
-    code: "SOLITAIRE",
-    image: "/images/campaign/model-solitaire-ring.jpg",
-    videoSrc: "/videos/model-solitaire-ring.mp4",
-    href: "/shop?category=rings",
+    id: "grave-altar-iced",
+    badge: "CUSTOM GRILLZ & DIAMOND STREETWEAR",
+    headlineMain: "ICED COUTURE",
+    headlineSub: "pure street prestige",
+    tagline: "Bespoke diamond grillz and spiked curb links hand-forged in solid 925 sterling silver.",
+    code: "ICE10",
+    desktopImage: "/images/campaign/grave-altar-grillz-poster.jpg",
+    mobileImage: "/images/campaign/grave-altar-grillz-mobile-poster.jpg",
+    desktopVideoSrc: "/videos/grave-altar-grillz.mp4",
+    mobileVideoSrc: "/videos/grave-altar-grillz-mobile.mp4",
+    href: "/shop",
   },
   {
-    id: "empress-emerald",
-    badge: "COLOMBIAN MUZO EMERALDS",
-    headlineMain: "VERT IMPÉRIAL",
-    headlineSub: "unheated royal gemstones",
-    tagline: "Monumental 14.80ct untreated Colombian emerald framed by marquise diamonds.",
-    code: "EMERALD",
-    image: "/images/campaign/model-emerald-cascade.jpg",
-    videoSrc: "/videos/model-emerald-cascade.mp4",
-    href: "/shop?category=rings",
+    id: "grave-altar-cross",
+    badge: "HAUTE GOTHIC CRUCIFIX",
+    headlineMain: "THE HOLY CROSS",
+    headlineSub: "signature filigree pendant",
+    tagline: "Solid oxidized silver holy cross pendant with diamond-cut wheat chain. Limited edition release.",
+    code: "HOLY",
+    desktopImage: "/images/campaign/grave-altar-cross-desktop-poster.jpg",
+    mobileImage: "/images/campaign/grave-altar-cross-poster.jpg",
+    desktopVideoSrc: "/videos/grave-altar-cross-desktop.mp4",
+    mobileVideoSrc: "/videos/grave-altar-cross.mp4",
+    href: "/shop",
   },
 ];
 
 export function SpoiledHeroBanner() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const desktopVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const mobileVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
@@ -69,53 +78,101 @@ export function SpoiledHeroBanner() {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
+    }, 7000);
     return () => clearInterval(timer);
   }, []);
+
+  // Sync mute state across all video elements
+  useEffect(() => {
+    desktopVideoRefs.current.forEach((video) => {
+      if (video) video.muted = isMuted;
+    });
+    mobileVideoRefs.current.forEach((video) => {
+      if (video) video.muted = isMuted;
+    });
+  }, [isMuted]);
+
+  // Play only active video, pause inactive to save CPU / battery
+  useEffect(() => {
+    desktopVideoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      if (idx === currentSlide) {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+
+    mobileVideoRefs.current.forEach((video, idx) => {
+      if (!video) return;
+      if (idx === currentSlide) {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, [currentSlide]);
 
   const slide = HERO_SLIDES[currentSlide];
 
   return (
-    <section className="relative w-full h-[540px] sm:h-[680px] md:h-[780px] bg-black overflow-hidden pt-14 sm:pt-16 select-none">
+    <section className="relative w-full h-[560px] sm:h-[680px] md:h-[780px] bg-black overflow-hidden pt-14 sm:pt-16 select-none">
       {/* Background Slides */}
-      {HERO_SLIDES.map((item, idx) => (
-        <div
-          key={item.id}
-          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-            idx === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-          }`}
-        >
-          {item.videoSrc ? (
-            <video
-              ref={(el) => {
-                videoRefs.current[idx] = el;
-              }}
-              src={item.videoSrc}
-              poster={item.image}
-              autoPlay
-              loop
-              muted={isMuted}
-              playsInline
-              className="w-full h-full object-cover object-center filter brightness-95"
-            />
-          ) : (
-            <Image
-              src={item.image}
-              alt={item.headlineMain}
-              fill
-              priority={idx === 0}
-              className="w-full h-full object-cover object-center filter brightness-95"
-            />
-          )}
+      {HERO_SLIDES.map((item, idx) => {
+        const isActive = idx === currentSlide;
+        return (
+          <div
+            key={item.id}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+            }`}
+          >
+            {/* Desktop View Video (16:9 Landscape Optimized) */}
+            <div className="hidden md:block w-full h-full relative">
+              <video
+                ref={(el) => {
+                  desktopVideoRefs.current[idx] = el;
+                }}
+                src={item.desktopVideoSrc}
+                poster={item.desktopImage}
+                autoPlay={idx === 0}
+                loop
+                muted={isMuted}
+                playsInline
+                preload={idx === 0 ? "auto" : "metadata"}
+                className="w-full h-full object-cover object-center filter brightness-95"
+              />
+            </div>
 
-          {/* Gritty Film Grain & Chiaroscuro Vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/40" />
-        </div>
-      ))}
+            {/* Mobile / Phone View Video (9:16 Portrait Optimized) */}
+            <div className="block md:hidden w-full h-full relative">
+              <video
+                ref={(el) => {
+                  mobileVideoRefs.current[idx] = el;
+                }}
+                src={item.mobileVideoSrc}
+                poster={item.mobileImage}
+                autoPlay={idx === 0}
+                loop
+                muted={isMuted}
+                playsInline
+                preload={idx === 0 ? "auto" : "metadata"}
+                className="w-full h-full object-cover object-center filter brightness-95"
+              />
+            </div>
+
+            {/* Gritty Film Grain & Chiaroscuro Vignette for readability */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/45 pointer-events-none" />
+            <div className="absolute inset-0 bg-radial-gradient from-transparent via-transparent to-black/60 pointer-events-none" />
+          </div>
+        );
+      })}
 
       {/* Hero Typography & Content Overlay (Spoiled Duckie Liquid Chrome Style) */}
       <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-8 flex flex-col justify-end pb-12 sm:pb-16 text-center items-center">
-        <span className="px-3.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[9px] sm:text-[10px] font-mono tracking-[0.25em] text-[#BFC3C8] uppercase font-semibold mb-3">
+        <span className="px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-[9px] sm:text-[10px] font-mono tracking-[0.25em] text-[#BFC3C8] uppercase font-semibold mb-3">
           {slide.badge}
         </span>
 
@@ -127,23 +184,27 @@ export function SpoiledHeroBanner() {
           </span>
         </h1>
 
-        <p className="text-xs sm:text-sm text-white/70 max-w-lg mt-3 sm:mt-4 font-sans leading-relaxed">
+        <p className="text-xs sm:text-sm text-white/80 max-w-lg mt-3 sm:mt-4 font-sans leading-relaxed drop-shadow-md">
           {slide.tagline}
         </p>
 
-        {/* Direct CTA Pill */}
-        <div className="mt-5 sm:mt-6 flex items-center gap-3">
+        {/* Direct CTA Pill & Promo Code */}
+        <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             href={slide.href}
             className="px-6 sm:px-8 py-3 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] hover:bg-[#BFC3C8] transition-all shadow-[0_0_25px_rgba(255,255,255,0.4)] flex items-center gap-2 active:scale-95 cursor-pointer"
           >
-            <span>Shop Now</span>
+            <span>Shop The Drop</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
+
+          <span className="px-4 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[11px] font-mono tracking-wider text-white/80">
+            USE CODE: <strong className="text-white tracking-widest">{slide.code}</strong>
+          </span>
         </div>
       </div>
 
-      {/* Lateral Arrow Controls (Spoiled Duckie Left/Right Controls) */}
+      {/* Lateral Arrow Controls */}
       <button
         onClick={prevSlide}
         aria-label="Previous Slide"
@@ -160,7 +221,7 @@ export function SpoiledHeroBanner() {
         <ChevronRight className="w-5 h-5" />
       </button>
 
-      {/* Bottom Pagination Dashes & Mute Control (Spoiled Duckie Bottom Bar) */}
+      {/* Bottom Pagination Dashes & Mute Control */}
       <div className="absolute bottom-4 inset-x-0 z-30 px-6 flex items-center justify-between pointer-events-none">
         <div className="w-8" />
 
@@ -171,8 +232,8 @@ export function SpoiledHeroBanner() {
               key={i}
               onClick={() => setCurrentSlide(i)}
               aria-label={`Go to slide ${i + 1}`}
-              className={`h-1 rounded-full transition-all cursor-pointer ${
-                i === currentSlide ? "w-8 bg-white" : "w-2 bg-white/40"
+              className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                i === currentSlide ? "w-8 bg-white" : "w-2.5 bg-white/40 hover:bg-white/70"
               }`}
             />
           ))}
@@ -184,10 +245,9 @@ export function SpoiledHeroBanner() {
           aria-label={isMuted ? "Unmute sound" : "Mute sound"}
           className="p-2 rounded-full bg-black/60 hover:bg-black text-white/80 hover:text-white border border-white/20 backdrop-blur-md pointer-events-auto cursor-pointer transition-colors"
         >
-          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
       </div>
     </section>
   );
 }
-
