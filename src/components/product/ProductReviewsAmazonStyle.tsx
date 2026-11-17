@@ -149,9 +149,9 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
   return (
     <section
       id="customer-reviews-section"
-      className="w-full pt-16 sm:pt-24 pb-20 border-t border-white/10 bg-[#000000] text-white"
+      className="w-full pt-12 sm:pt-16 pb-16 border-t border-white/10 bg-[#000000] text-white"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Amazon / Flipkart Style Section Header */}
         <div className="mb-10">
           <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#BFC3C8] block mb-1">
@@ -298,16 +298,16 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
           {displayedReviews.map((rev) => (
             <div
               key={rev.id}
-              className="p-5 sm:p-7 rounded-2xl bg-[#080808] border border-white/10 hover:border-white/20 transition-all shadow-md flex flex-col justify-between"
+              className="p-4 sm:p-5 rounded-2xl bg-[#0a0a0d] border border-white/10 hover:border-white/20 transition-all shadow-md flex flex-col justify-between"
             >
               <div>
                 {/* Author Profile Row */}
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 rounded-full bg-white/10 border border-white/20 flex items-center justify-center font-mono text-xs font-bold text-white shrink-0">
+                <div className="flex items-center gap-2.5 mb-2.5">
+                  <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center font-mono text-xs font-bold text-white shrink-0">
                     {rev.author.charAt(0)}
                   </div>
                   <div>
-                    <span className="text-xs sm:text-sm font-semibold text-white font-sans block">
+                    <span className="text-xs sm:text-sm font-semibold text-white font-sans block leading-tight">
                       {rev.author}
                     </span>
                     <span className="text-[10px] font-mono text-white/40 block">
@@ -317,12 +317,12 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
                 </div>
 
                 {/* Rating Stars & Title Row */}
-                <div className="flex flex-wrap items-center gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-2 mb-1.5">
                   <div className="flex items-center gap-0.5">
                     {[...Array(5)].map((_, i) => (
                       <Star
                         key={i}
-                        className={`w-3.5 h-3.5 ${
+                        className={`w-3 h-3 ${
                           i < rev.rating
                             ? "fill-[#FFFFFF] text-[#FFFFFF]"
                             : "text-white/20"
@@ -331,13 +331,13 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
                     ))}
                   </div>
 
-                  <h3 className="font-serif text-base sm:text-lg text-white font-medium">
+                  <h3 className="font-serif text-sm sm:text-base text-white font-medium">
                     {rev.title}
                   </h3>
                 </div>
 
                 {/* Date & Verified Purchase Tag */}
-                <div className="flex items-center gap-3 text-[11px] font-mono text-white/50 mb-3">
+                <div className="flex items-center gap-2.5 text-[10px] font-mono text-white/50 mb-2.5">
                   <span>Reviewed on {rev.date}</span>
                   {rev.status === "pending" ? (
                     <span className="flex items-center gap-1 text-amber-300">
@@ -353,23 +353,9 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
                 </div>
 
                 {/* Review Written Feedback */}
-                <p className="text-xs sm:text-sm text-[#E8E8E8] font-sans leading-relaxed mb-4">
+                <p className="text-xs sm:text-sm text-[#E8E8E8] font-sans leading-relaxed mb-3">
                   {rev.comment}
                 </p>
-
-                {/* Optional Customer Review Photograph */}
-                {rev.image && (
-                  <div className="mb-4">
-                    <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-white/15 bg-black">
-                      <Image
-                        src={rev.image}
-                        alt="Customer review photo"
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* Helpful Votes Footer */}
@@ -529,22 +515,6 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
                   onChange={(e) => setFormFeedback(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-white resize-none"
                 />
-              </div>
-
-              {/* Optional Review Image */}
-              <div>
-                <label className="text-xs font-mono uppercase tracking-widest text-white/70 block mb-1">
-                  Optional Photograph URL
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="url"
-                    placeholder="https://... (image link)"
-                    value={formImage}
-                    onChange={(e) => setFormImage(e.target.value)}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-white text-xs placeholder:text-white/30 focus:outline-none focus:border-white"
-                  />
-                </div>
               </div>
 
               {/* Moderation Note */}

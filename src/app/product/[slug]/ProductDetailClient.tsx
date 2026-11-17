@@ -413,14 +413,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   </button>
                 </div>
 
-                {/* Add to Bag (Acquire) */}
+                {/* Add to Bag Button (Spoiled Duckie Ivory Pill Style - Matches Image 2) */}
                 <button
                   onClick={handleAddToCart}
                   disabled={isAdded || !isAvailable}
-                  className={`flex-1 py-3.5 px-4 sm:px-6 rounded-full font-semibold text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 ${
+                  className={`flex-1 py-3.5 px-6 rounded-full font-semibold text-xs tracking-wider flex items-center justify-center gap-2 transition-all duration-300 ${
                     !isAvailable
                       ? "bg-white/10 text-red-300 border border-red-400/30 cursor-not-allowed"
-                      : "bg-[#BFC3C8] hover:bg-white text-black shadow-[0_4px_25px_rgba(191,195,200,0.35)] cursor-pointer"
+                      : isAdded
+                      ? "bg-emerald-400 text-black font-bold shadow-lg"
+                      : "bg-[#f4f4f0] hover:bg-white text-black shadow-[0_4px_25px_rgba(255,255,255,0.25)] cursor-pointer active:scale-95"
                   }`}
                 >
                   {!isAvailable ? (
@@ -429,13 +431,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     </span>
                   ) : isAdded ? (
                     <>
-                      <Check className="w-4 h-4 text-emerald-800" />
-                      <span>Secured in Bag</span>
+                      <Check className="w-4 h-4 text-black" />
+                      <span>Added to bag</span>
                     </>
                   ) : (
                     <>
                       <ShoppingBag className="w-4 h-4" />
-                      <span>Acquire Creation</span>
+                      <span>Add to bag</span>
                     </>
                   )}
                 </button>
@@ -709,42 +711,52 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         )}
       </div>
 
-      {/* Mobile Sticky Bottom Action Bar (Price, In-Motion / 3D Toggle, Acquire) */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0a0a0d]/95 backdrop-blur-xl border-t border-white/10 p-3 px-4 flex items-center justify-between gap-3 shadow-[0_-10px_35px_rgba(0,0,0,0.85)]">
-        <div className="flex flex-col min-w-0">
-          <span className="text-[9px] uppercase tracking-wider text-[#BFC3C8] font-medium truncate">
-            {liveProduct.caratWeight.split(" ")[0]} • {liveProduct.metal.split(" ")[0]}
-          </span>
-          <span className="text-base sm:text-lg font-sans font-bold text-[#E8E8E8]">
-            {formatPrice(effectivePrice)}
-          </span>
+      {/* Floating Pill Add to Bag Bar (Exact 1:1 Match of Image 2) */}
+      <div className="fixed bottom-4 inset-x-3 sm:inset-x-6 z-40 max-w-md mx-auto rounded-full bg-[#121214]/95 backdrop-blur-2xl border border-white/20 p-2 pl-3.5 pr-2 flex items-center justify-between gap-3 shadow-[0_12px_45px_rgba(0,0,0,0.9)] select-none">
+        {/* Left: Circular Product Thumbnail + Name & Price */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="relative w-8 h-8 rounded-full overflow-hidden bg-black shrink-0 border border-white/20">
+            <Image
+              src={product.primaryImage}
+              alt={product.name}
+              fill
+              className="object-cover"
+              sizes="32px"
+            />
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className="text-xs font-sans text-white font-medium truncate leading-tight">
+              {product.name}
+            </span>
+            <span className="text-[11px] font-mono text-[#D8DCE2] font-semibold mt-0.5">
+              {formatPrice(effectivePrice)}
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={handleAddToCart}
-            disabled={isAdded || !isAvailable}
-            className={`py-2.5 px-5 sm:px-6 rounded-full font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-lg ${
-              !isAvailable
-                ? "bg-white/10 text-red-300 border border-red-400/30 cursor-not-allowed"
-                : "bg-[#BFC3C8] hover:bg-white text-black cursor-pointer"
-            }`}
-          >
-            {!isAvailable ? (
-              <span>{liveProduct.availabilityStatus === "sold" ? "Sold" : "Unavailable"}</span>
-            ) : isAdded ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-800" />
-                <span>Added</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span>Acquire</span>
-              </>
-            )}
-          </button>
-        </div>
+        {/* Right: Ivory / Off-White Pill "Add to bag" Button (Matches Image 2) */}
+        <button
+          onClick={handleAddToCart}
+          disabled={isAdded || !isAvailable}
+          className={`px-5 py-2.5 rounded-full font-semibold text-xs tracking-wider transition-all duration-200 shrink-0 shadow-md cursor-pointer active:scale-95 flex items-center gap-1.5 ${
+            !isAvailable
+              ? "bg-white/10 text-white/40 cursor-not-allowed border border-white/10"
+              : isAdded
+              ? "bg-emerald-400 text-black font-bold"
+              : "bg-[#f4f4f0] hover:bg-white text-black"
+          }`}
+        >
+          {!isAvailable ? (
+            <span>Sold</span>
+          ) : isAdded ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-black" />
+              <span>Added</span>
+            </>
+          ) : (
+            <span>Add to bag</span>
+          )}
+        </button>
       </div>
 
       {/* Full-Screen High-Resolution Lightbox Modal */}

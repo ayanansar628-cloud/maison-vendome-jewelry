@@ -193,16 +193,16 @@ export function ProductCard({
               />
             </button>
 
-            {/* Direct + Add Dark Pill Button (Spoiled Duckie Signature) */}
+            {/* Direct + Add Ivory Pill Button (Matches Image 2 Style) */}
             <button
               onClick={handleAddToCart}
               disabled={!isAvailable}
               aria-label="Add to bag"
               className={`px-3 py-1 rounded-full text-xs font-semibold tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1 ${
                 isAdded
-                  ? "bg-white text-black font-bold"
+                  ? "bg-emerald-400 text-black font-bold"
                   : isAvailable
-                  ? "bg-[#18181c] hover:bg-[#25252b] text-white border border-white/20 active:scale-95"
+                  ? "bg-[#f4f4f0] hover:bg-white text-black active:scale-95 shadow-sm"
                   : "bg-white/5 text-white/40 border border-white/5 cursor-not-allowed"
               }`}
             >

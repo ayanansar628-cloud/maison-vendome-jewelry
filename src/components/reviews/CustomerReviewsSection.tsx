@@ -347,18 +347,8 @@ export function CustomerReviewsSection({
                 {/* Product Reference Link */}
                 <Link
                   href={`/product/${rev.productSlug}`}
-                  className="flex items-center gap-3 p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group/item"
+                  className="flex items-center gap-3 p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors group/item"
                 >
-                  {rev.image && (
-                    <div className="relative w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-white/10">
-                      <Image
-                        src={rev.image}
-                        alt={rev.productName}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  )}
                   <div className="flex-1 min-w-0">
                     <span className="text-[9px] uppercase tracking-widest text-[#BFC3C8] font-mono block">
                       Acquired Piece
