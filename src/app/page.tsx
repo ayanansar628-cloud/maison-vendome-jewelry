@@ -1,84 +1,38 @@
 import { Header } from "@/components/navigation/Header";
-import { HeroSection } from "@/components/home/HeroSection";
-import { AnnouncementBar } from "@/components/navigation/AnnouncementBar";
-import { ImmersivePortalScroll } from "@/components/home/ImmersivePortalScroll";
-import { JewelleryMacroSection } from "@/components/home/JewelleryMacroSection";
-import { Layered3DShowcase } from "@/components/home/Layered3DShowcase";
-import { KineticEditorialScroll } from "@/components/home/KineticEditorialScroll";
-import { DirectionalScrollStory } from "@/components/home/DirectionalScrollStory";
-import { CinematicVideoPortal } from "@/components/home/CinematicVideoPortal";
+import { SpoiledHeroBanner } from "@/components/home/SpoiledHeroBanner";
+import { CategoryPillBar } from "@/components/home/CategoryPillBar";
+import { BestSellersSection } from "@/components/home/BestSellersSection";
+import { ShopTheLookReels } from "@/components/home/ShopTheLookReels";
 import { EditorialEditsSection } from "@/components/home/EditorialEditsSection";
-import { CategoriesSection } from "@/components/home/CategoriesSection";
-import { SignatureShowcase } from "@/components/home/SignatureShowcase";
-import { CuratedProductGrid } from "@/components/home/CuratedProductGrid";
-import { BrandStorySection } from "@/components/home/BrandStorySection";
-import { VipConciergeSection } from "@/components/home/VipConciergeSection";
-import { Footer } from "@/components/navigation/Footer";
-import { GenZInteractiveAtmosphere } from "@/components/home/GenZInteractiveAtmosphere";
-import { MobileHomePage } from "@/components/mobile/MobileHomePage";
+import { NewArrivalsSection } from "@/components/home/NewArrivalsSection";
+import { SpoiledFooter } from "@/components/navigation/SpoiledFooter";
 
 export default function HomePage() {
   return (
-    <main className="relative min-h-screen bg-[#000000] text-white overflow-hidden selection:bg-white selection:text-black">
-      {/* Gen-Z Interactive Floating Atmosphere (Specular Spheres & Magnetic Cursor Aura - Desktop only) */}
-      <div className="hidden md:block">
-        <GenZInteractiveAtmosphere />
-      </div>
-
-      {/* Floating Glassmorphic Pill Navigation Header */}
+    <main className="relative min-h-screen bg-[#000000] text-white selection:bg-white selection:text-black">
+      {/* 1. Full-Width Sticky Top Navigation Bar (Spoiled Duckie Style) */}
       <Header />
 
-      {/* HERO EXPERIENCE: Desktop Video Hero (>= md) + Touch-Swipe Jewellery Reel (< md) */}
-      <div className="hidden md:block">
-        <HeroSection />
-      </div>
+      {/* 2. Full-Width Hero Presentation Banner with Carousel & Promo Badge */}
+      <SpoiledHeroBanner />
 
-      <div className="block md:hidden">
-        <MobileHomePage />
-      </div>
+      {/* 3. Horizontal Category Navigation Pills */}
+      <CategoryPillBar />
 
-      {/* UNIFIED LUXURY EXPERIENCE: All 12 Sections & Animations Shared Across Desktop & Mobile */}
-      {/* Floating Glassmorphic Pill Announcement Marquee */}
-      <AnnouncementBar />
+      {/* 4. Best Sellers: Immediate 2-col Mobile / 4-col Desktop Product Grid */}
+      <BestSellersSection />
 
-      {/* The Fine Jewellery Masterpiece Catalogue Grid (Immediate Product Access on First Scroll) */}
-      <CuratedProductGrid />
+      {/* 5. Shop The Look: Shoppable Vertical Video Reels */}
+      <ShopTheLookReels />
 
-      {/* 3D Haute Joaillerie Virtual Showroom (3 Levitating Pedestals & Mouse Parallax) */}
-      <ImmersivePortalScroll />
-
-      {/* 58 Facet Optical Analysis & Macro Gemology */}
-      <JewelleryMacroSection />
-
-      {/* Benchmark 3D Layered Collection Showcase (Strictly Preserved) */}
-      <Layered3DShowcase />
-
-      {/* Gen-Z Kinetic Editorial Typography & 3D Depth Zoom (Floating Bubble Words) */}
-      <KineticEditorialScroll />
-
-      {/* Multi-Directional Kinetic Storytelling (Emerald, Ring & Articulated Platinum) */}
-      <DirectionalScrollStory />
-
-      {/* 5 Masterwork Film Chapters & Expanding Video Portal Suite */}
-      <CinematicVideoPortal />
-
-      {/* Explore the Edits: Narrative-driven Lookbook Cards (Spoiled Duckie Style) */}
+      {/* 6. Explore The Edits: Narrative-driven Lookbook Stories */}
       <EditorialEditsSection />
 
-      {/* Curated Collection Categories with Count & French Heritage Titles */}
-      <CategoriesSection />
+      {/* 7. New Arrivals: Curated Masterworks */}
+      <NewArrivalsSection />
 
-      {/* Signature Masterwork Spotlight Showcase */}
-      <SignatureShowcase />
-
-      {/* 1894 Place Vendôme Atelier Heritage & Savoir-Faire */}
-      <BrandStorySection />
-
-      {/* VIP Private Concierge & Bespoke Salon Commission */}
-      <VipConciergeSection />
-
-      {/* Brand Footer */}
-      <Footer />
+      {/* 8. Rounded Container Footer with Mobile Accordions */}
+      <SpoiledFooter />
     </main>
   );
 }
