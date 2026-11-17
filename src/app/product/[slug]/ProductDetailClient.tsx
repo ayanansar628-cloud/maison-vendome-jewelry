@@ -41,19 +41,6 @@ interface ProductDetailClientProps {
   product: Product;
 }
 
-type ViewMode = "visuals" | "motion";
-
-const MOTION_STAGES = [
-  { id: 1, name: "1. Front View", description: "Front-facing high jewellery silhouette" },
-  { id: 2, name: "2. Drift Left", description: "Smooth transition toward left perspective" },
-  { id: 3, name: "3. Side Profile", description: "Precision profile angle and claw architecture" },
-  { id: 4, name: "4. Sweep Right", description: "Smooth lateral glide toward right perspective" },
-  { id: 5, name: "5. Back View", description: "Under-gallery setting and hallmark inspection" },
-  { id: 6, name: "6. Close-Up", description: "Macro detailing into pavilion facets" },
-  { id: 7, name: "7. Rotational Orbit", description: "Continuous rotational orbit with prismatic flare" },
-  { id: 8, name: "8. Front Finish", description: "Flawless resolution to original front presentation" },
-];
-
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
   const { addToCart, resolveLiveProduct, getProductPromos, liveProducts } = useCart();
@@ -70,8 +57,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       ? liveProduct.originalPrice
       : undefined;
 
-  // Mode Selection: "visuals" | "3d" | "motion"
-  const [activeMode, setActiveMode] = useState<ViewMode>("visuals");
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState(
     product.availableSizes ? product.availableSizes[0] : ""
@@ -118,10 +103,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     }
   };
 
-  // In Motion interactive state
-  const [motionStage, setMotionStage] = useState(1);
-  const [isMotionPlaying, setIsMotionPlaying] = useState(true);
-
   // Mobile Accordion States
   const [isDescExpanded, setIsDescExpanded] = useState(false);
   const [isSpecsExpanded, setIsSpecsExpanded] = useState(false);
@@ -150,11 +131,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     if (distance > 45) {
       // Swiped Left -> Next
       setActiveImageIndex((prev) => (prev + 1) % images.length);
-      setActiveMode("visuals");
     } else if (distance < -45) {
       // Swiped Right -> Prev
       setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
-      setActiveMode("visuals");
     }
     touchStartX.current = null;
     touchEndX.current = null;
@@ -163,10 +142,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   // Synchronize state and preload all product images immediately on product change
   useEffect(() => {
     setActiveImageIndex(0);
-    setActiveMode("visuals");
     setSelectedSize(product.availableSizes ? product.availableSizes[0] : "");
     setQuantity(1);
-    setMotionStage(1);
 
     // Preload gallery images to eliminate any flash between product selections
     if (typeof window !== "undefined") {
@@ -178,64 +155,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       });
     }
   }, [product.id]);
-
-  // Automated In-Motion sequence player
-  useEffect(() => {
-    if (activeMode !== "motion" || !isMotionPlaying) return;
-
-    const interval = setInterval(() => {
-      setMotionStage((prev) => (prev >= 8 ? 1 : prev + 1));
-    }, 2800);
-
-    return () => clearInterval(interval);
-  }, [activeMode, isMotionPlaying]);
-
-  // Compute In-Motion dynamic transform based on stage
-  const getMotionTransform = () => {
-    switch (motionStage) {
-      case 1: // Front
-        return {
-          transform: "scale(1.0) translate3d(0px, 0px, 0px) rotateY(0deg)",
-          img: product.primaryImage,
-        };
-      case 2: // Left drift
-        return {
-          transform: "scale(1.05) translate3d(-35px, 0px, 20px) rotateY(-18deg)",
-          img: product.primaryImage,
-        };
-      case 3: // Side angle
-        return {
-          transform: "scale(1.15) translate3d(-15px, -10px, 40px) rotateY(45deg)",
-          img: product.secondaryImage || product.primaryImage,
-        };
-      case 4: // Sweep right
-        return {
-          transform: "scale(1.12) translate3d(35px, 0px, 30px) rotateY(25deg)",
-          img: product.secondaryImage || product.primaryImage,
-        };
-      case 5: // Back view
-        return {
-          transform: "scale(1.08) translate3d(0px, 0px, 20px) rotateY(180deg)",
-          img: product.secondaryImage || product.primaryImage,
-        };
-      case 6: // Close-up detailing
-        return {
-          transform: "scale(1.48) translate3d(0px, -20px, 60px) rotateY(0deg)",
-          img: product.primaryImage,
-        };
-      case 7: // Orbit
-        return {
-          transform: "scale(1.1) translate3d(0px, 0px, 40px) rotateY(360deg)",
-          img: product.primaryImage,
-        };
-      case 8: // Front finish
-      default:
-        return {
-          transform: "scale(1.05) translate3d(0px, 0px, 0px) rotateY(0deg)",
-          img: product.primaryImage,
-        };
-    }
-  };
 
   const handleAddToCart = () => {
     if (!isAvailable) return;
@@ -281,39 +200,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
         {/* Main Product Showcase Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Media Stage & Mode Selectors (7 cols) */}
+          {/* Left Column: Media Stage & Gallery (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
-            {/* Mode Switcher Tabs: 1. View Visuals | 2. In Motion */}
-            <div className="flex items-center justify-between p-1.5 rounded-2xl bg-[#0f0f14] border border-white/10 text-xs">
-              <button
-                onClick={() => setActiveMode("visuals")}
-                className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeMode === "visuals"
-                    ? "bg-[#BFC3C8] text-black shadow-md"
-                    : "text-white/70 hover:text-white"
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span className="text-[11px] sm:text-xs">View Visuals</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setActiveMode("motion");
-                  setMotionStage(1);
-                  setIsMotionPlaying(true);
-                }}
-                className={`flex-1 py-2.5 px-3 rounded-xl uppercase tracking-wider font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeMode === "motion"
-                    ? "bg-[#BFC3C8] text-black shadow-md"
-                    : "text-white/70 hover:text-white"
-                }`}
-              >
-                <Film className="w-3.5 h-3.5" />
-                <span className="text-[11px] sm:text-xs">In Motion</span>
-              </button>
-            </div>
-
             {/* Central Media Stage (Touch Swipe enabled for Mobile) */}
             <div
               onTouchStart={handleTouchStart}
@@ -321,105 +209,25 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               onTouchEnd={handleTouchEnd}
               className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.95)] select-none"
             >
-              {/* =========================================================
-                  MODE 1: VIEW VISUALS (Still & Lifestyle Gallery)
-              ========================================================= */}
-              {activeMode === "visuals" && (
-                <div
-                  className="relative w-full h-full cursor-zoom-in group"
-                  onClick={() => setIsLightboxOpen(true)}
-                  title="Click to inspect full-screen high resolution"
-                >
-                  <Image
-                    key={`${product.id}-${activeImageIndex}`}
-                    src={images[activeImageIndex] || product.primaryImage}
-                    alt={product.name}
-                    fill
-                    priority
-                    className="object-cover object-center filter brightness-105 transition-transform duration-500 group-hover:scale-103 animate-fadeIn"
-                    sizes="(max-width: 1024px) 100vw, 700px"
-                  />
-                  <div className="absolute bottom-4 right-4 p-2.5 rounded-full bg-black/60 hover:bg-black text-white/90 border border-white/20 backdrop-blur-md transition-colors shadow-lg">
-                    <Maximize2 className="w-4 h-4 text-[#BFC3C8]" />
-                  </div>
+              {/* Photo & Lifestyle Gallery */}
+              <div
+                className="relative w-full h-full cursor-zoom-in group"
+                onClick={() => setIsLightboxOpen(true)}
+                title="Click to inspect full-screen high resolution"
+              >
+                <Image
+                  key={`${product.id}-${activeImageIndex}`}
+                  src={images[activeImageIndex] || product.primaryImage}
+                  alt={product.name}
+                  fill
+                  priority
+                  className="object-cover object-center filter brightness-105 transition-transform duration-500 group-hover:scale-103 animate-fadeIn"
+                  sizes="(max-width: 1024px) 100vw, 700px"
+                />
+                <div className="absolute bottom-4 right-4 p-2.5 rounded-full bg-black/60 hover:bg-black text-white/90 border border-white/20 backdrop-blur-md transition-colors shadow-lg">
+                  <Maximize2 className="w-4 h-4 text-[#BFC3C8]" />
                 </div>
-              )}
-
-              {/* =========================================================
-                  MODE 2: IN MOTION (8-Stage Cinematic Sequence)
-              ========================================================= */}
-              {activeMode === "motion" && (
-                <div className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(22,22,28,1)_0%,#030305_100%)] p-6 overflow-hidden">
-                  {(() => {
-                    const m = getMotionTransform();
-                    return (
-                      <div
-                        className="relative w-4/5 h-4/5 transition-all duration-1000 ease-in-out will-change-transform"
-                        style={{
-                          transform: `perspective(1000px) ${m.transform}`,
-                        }}
-                      >
-                        <Image
-                          key={`${product.id}-motion-${motionStage}`}
-                          src={m.img}
-                          alt={`${product.name} in motion stage ${motionStage}`}
-                          fill
-                          priority
-                          className="object-contain filter brightness-110 drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)] animate-fadeIn"
-                          sizes="(max-width: 1024px) 100vw, 700px"
-                        />
-
-                        {/* Light Shimmer Pulse */}
-                        <div
-                          className="absolute inset-0 pointer-events-none mix-blend-screen opacity-70"
-                          style={{
-                            background: `linear-gradient(${
-                              motionStage * 45
-                            }deg, transparent 35%, rgba(255,255,255,0.6) 50%, transparent 65%)`,
-                          }}
-                        />
-                      </div>
-                    );
-                  })()}
-
-                  {/* Active Motion Stage Badge */}
-                  <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-[#BFC3C8]/50 text-[10px] text-[#E8E8E8] uppercase tracking-wider font-semibold shadow-lg">
-                    {MOTION_STAGES[motionStage - 1].name}
-                  </div>
-
-                  {/* Motion Playback Controls */}
-                  <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
-                    <button
-                      onClick={() => setIsMotionPlaying(!isMotionPlaying)}
-                      className="p-2 rounded-full bg-black/80 hover:bg-[#BFC3C8] text-white hover:text-black border border-white/20 transition-all cursor-pointer shadow-lg"
-                      title={isMotionPlaying ? "Pause Motion" : "Play Motion"}
-                    >
-                      {isMotionPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-                    </button>
-                    <button
-                      onClick={() => setMotionStage(1)}
-                      className="p-2 rounded-full bg-black/80 hover:bg-white text-white hover:text-black border border-white/20 transition-all cursor-pointer shadow-lg"
-                      title="Restart Animation"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* Bottom Stage Progress Bar */}
-                  <div className="absolute bottom-4 inset-x-6 z-10 flex flex-col gap-1.5">
-                    <div className="flex justify-between text-[10px] text-white/70 font-mono">
-                      <span>{MOTION_STAGES[motionStage - 1].description}</span>
-                      <span>{motionStage} / 8</span>
-                    </div>
-                    <div className="w-full h-1 bg-white/15 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#BFC3C8] transition-all duration-300"
-                        style={{ width: `${(motionStage / 8) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+              </div>
 
               {/* Haute Joaillerie Hallmark */}
               {product.isHauteJoaillerie && (
@@ -429,36 +237,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               )}
             </div>
 
-            {/* Contextual Mode Controls Underneath Viewport */}
-
-            {/* In-Motion 8-Stage Direct Selector Pills */}
-            {activeMode === "motion" && (
-              <div className="p-3.5 rounded-xl bg-[#0d0d12] border border-white/10 space-y-2">
-                <span className="text-[10px] uppercase tracking-wider text-[#BFC3C8] font-semibold block">
-                  Motion Choreography Stages
-                </span>
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-[10px]">
-                  {MOTION_STAGES.map((stg) => (
-                    <button
-                      key={stg.id}
-                      onClick={() => {
-                        setMotionStage(stg.id);
-                        setIsMotionPlaying(false);
-                      }}
-                      className={`py-1.5 px-1 rounded border text-center transition-all truncate ${
-                        motionStage === stg.id
-                          ? "bg-[#BFC3C8] text-black font-bold border-[#BFC3C8]"
-                          : "bg-black/50 hover:bg-white/10 text-white/70 border-white/10"
-                      }`}
-                      title={stg.description}
-                    >
-                      {stg.id}. {stg.name.split(" ")[1]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Mobile Swipe Dots & Position Counter (< lg) */}
             <div className="flex lg:hidden items-center justify-between px-2 pt-0.5 text-[11px] font-mono text-white/50">
               <div className="flex items-center gap-1.5">
@@ -467,10 +245,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     key={i}
                     onClick={() => {
                       setActiveImageIndex(i);
-                      setActiveMode("visuals");
                     }}
                     className={`h-1.5 rounded-full transition-all ${
-                      activeImageIndex === i && activeMode === "visuals"
+                      activeImageIndex === i
                         ? "bg-white w-5"
                         : "bg-white/20 w-1.5"
                     }`}
@@ -489,10 +266,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   key={idx}
                   onClick={() => {
                     setActiveImageIndex(idx);
-                    setActiveMode("visuals");
                   }}
                   className={`relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-xl overflow-hidden border transition-all cursor-pointer ${
-                    activeImageIndex === idx && activeMode === "visuals"
+                    activeImageIndex === idx
                       ? "border-[#BFC3C8] scale-105 shadow-md"
                       : "border-white/15 opacity-60 hover:opacity-100"
                   }`}
@@ -946,17 +722,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => setActiveMode(activeMode === "motion" ? "visuals" : "motion")}
-            className="p-2.5 rounded-full bg-white/10 hover:bg-[#BFC3C8] text-white hover:text-black border border-white/20 transition-colors cursor-pointer shadow-md text-xs flex items-center gap-1.5"
-          >
-            <Film className="w-3.5 h-3.5 text-[#BFC3C8]" />
-            <span className="text-[10px] uppercase font-bold">{activeMode === "motion" ? "Photos" : "In Motion"}</span>
-          </button>
-
-          <button
             onClick={handleAddToCart}
             disabled={isAdded || !isAvailable}
-            className={`py-2.5 px-4 sm:px-5 rounded-full font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-lg ${
+            className={`py-2.5 px-5 sm:px-6 rounded-full font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-lg ${
               !isAvailable
                 ? "bg-white/10 text-red-300 border border-red-400/30 cursor-not-allowed"
                 : "bg-[#BFC3C8] hover:bg-white text-black cursor-pointer"

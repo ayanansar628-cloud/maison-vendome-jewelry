@@ -49,42 +49,39 @@ export function Header() {
             : "bg-[#000000]/85 backdrop-blur-xl border-white/10"
         }`}
       >
-        {/* LEFT: Menu Drawer Trigger + Search (+ Shop on desktop) */}
-        <div className="flex items-center gap-1 sm:gap-2">
-          {/* Menu Button (Restored on both mobile & desktop) */}
+        {/* LEFT: Glassy Circular Buttons: Menu + Search (+ Shop on desktop) */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Menu Button - Glassy Circle */}
           <button
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Open Navigation Menu"
-            className="p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 backdrop-blur-xl flex items-center justify-center text-white transition-all shadow-[0_4px_16px_rgba(0,0,0,0.4)] cursor-pointer active:scale-95"
           >
-            <Menu className="w-5 h-5" />
-            <span className="hidden md:inline-block text-xs uppercase tracking-widest text-white/80 font-medium">
-              Menu
-            </span>
+            <Menu className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
 
-          {/* Search Button */}
+          {/* Search Button - Glassy Circle */}
           <button
             onClick={() => setIsSearchOpen(true)}
             aria-label="Search Collection"
-            className="p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 backdrop-blur-xl flex items-center justify-center text-white transition-all shadow-[0_4px_16px_rgba(0,0,0,0.4)] cursor-pointer active:scale-95"
           >
-            <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
 
-          {/* Quick Shop Button (Desktop only, so phone header stays clean) */}
+          {/* Quick Shop Button (Desktop only) */}
           <Link
             href="/shop"
-            className="hidden md:inline-flex items-center px-3 py-1 rounded-full bg-white/10 hover:bg-white hover:text-black border border-white/20 text-xs font-medium tracking-widest uppercase text-white transition-all duration-200 cursor-pointer ml-1"
+            className="hidden md:inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white hover:text-black border border-white/20 backdrop-blur-xl text-xs font-medium tracking-widest uppercase text-white transition-all duration-200 cursor-pointer ml-1 active:scale-95 shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
           >
             Shop
           </Link>
         </div>
 
         {/* CENTER: In Phone view, BS LOGO ("MAISON VENDÔME" with emblem only) */}
-        <Link href="/" className="flex flex-col items-center group cursor-pointer text-center">
+        <Link href="/" className="flex flex-col items-center group cursor-pointer text-center px-1">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="font-display tracking-[0.24em] sm:tracking-[0.32em] text-sm sm:text-base md:text-lg font-semibold text-white group-hover:text-[#BFC3C8] transition-colors whitespace-nowrap">
+            <span className="font-display tracking-[0.20em] sm:tracking-[0.30em] text-xs sm:text-base md:text-lg font-semibold text-white group-hover:text-[#BFC3C8] transition-colors whitespace-nowrap">
               MAISON VENDÔME
             </span>
             <span
@@ -102,54 +99,54 @@ export function Header() {
           </span>
         </Link>
 
-        {/* RIGHT: Currency Toggle, Account, Wishlist (Desktop) + Shopping Bag (Mobile & Desktop) */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {/* Quick Currency Toggle Pill (Desktop only, available in drawer for mobile) */}
+        {/* RIGHT: Glassy Circular Action Buttons: Account + Saved + Bag (+ Currency on desktop) */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          {/* Quick Currency Toggle Pill (Desktop only) */}
           <button
             onClick={() => setCurrency(currency === "USD" ? "INR" : "USD")}
             aria-label="Toggle Currency"
-            className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[10px] sm:text-xs font-mono text-white border border-white/15 transition-all cursor-pointer"
+            className="hidden md:inline-flex px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] sm:text-xs font-mono text-white border border-white/20 backdrop-blur-xl transition-all cursor-pointer mr-0.5 active:scale-95 shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
           >
             {currency === "INR" ? "₹ INR" : "$ USD"}
           </button>
 
-          {/* User Account / Sign In (Desktop only, available in drawer for mobile) */}
+          {/* User Account / Sign In - Glassy Circle (Visible on Mobile & Desktop) */}
           <Link
             href="/account"
             aria-label="Client Account"
-            className="hidden sm:inline-flex p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 backdrop-blur-xl flex items-center justify-center text-white transition-all shadow-[0_4px_16px_rgba(0,0,0,0.4)] active:scale-95"
           >
-            <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            <User className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </Link>
 
-          {/* Wishlist Bookmark (Desktop only, available in drawer for mobile) */}
+          {/* Saved / Wishlist - Glassy Circle with Badge (Visible on Mobile & Desktop) */}
           <Link
             href="/account"
             aria-label="Saved Creations"
-            className="hidden sm:inline-flex p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors relative"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 backdrop-blur-xl flex items-center justify-center text-white transition-all shadow-[0_4px_16px_rgba(0,0,0,0.4)] relative active:scale-95"
           >
-            <Heart className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             {wishlist.length > 0 && (
-              <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-rose-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-tr from-rose-600 to-rose-400 text-white text-[8px] font-bold rounded-full flex items-center justify-center shadow-md">
                 {wishlist.length}
               </span>
             )}
           </Link>
 
-          {/* Shopping Bag with Badge (Always visible on mobile & desktop) */}
+          {/* Shopping Bag - Glassy Circle with Radiant Badge (Visible on Mobile & Desktop) */}
           <button
             onClick={openCart}
             aria-label="Shopping Bag"
-            className="p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors relative cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 backdrop-blur-xl flex items-center justify-center text-white transition-all shadow-[0_4px_16px_rgba(0,0,0,0.4)] relative cursor-pointer active:scale-95"
           >
-            <ShoppingBag className="w-5 h-5 sm:w-4.5 sm:h-4.5" />
+            <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             {itemCount > 0 && (
               <span
-                className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full text-black text-[8px] font-bold flex items-center justify-center animate-pulse"
+                className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-black text-[8px] font-bold flex items-center justify-center animate-pulse shadow-md"
                 style={{
                   background:
                     "radial-gradient(circle at 30% 30%, #ffffff 0%, #E8E8E8 40%, #BFC3C8 70%, #666666 100%)",
-                  boxShadow: "0 0 6px rgba(255,255,255,0.8)",
+                  boxShadow: "0 0 8px rgba(255,255,255,0.9)",
                 }}
               >
                 {itemCount}

@@ -250,10 +250,10 @@ export function CustomerVideoReviewsSection() {
           ))}
         </div>
 
-        {/* Vertical Shorts Video Carousel (9:16 Reels Format) */}
+        {/* Vertical Shorts Video Carousel (Sleek Compact Width, No Product Photo) */}
         <div
           ref={scrollRef}
-          className="flex items-center gap-4 sm:gap-6 overflow-x-auto scrollbar-none pb-4 snap-x snap-mandatory"
+          className="flex items-center gap-3 sm:gap-5 overflow-x-auto scrollbar-none pb-4 snap-x snap-mandatory"
         >
           {filteredReviews.map((review) => {
             const isPaused = pausedStates[review.id] ?? false;
@@ -263,7 +263,7 @@ export function CustomerVideoReviewsSection() {
               <div
                 key={review.id}
                 onClick={() => togglePlayPause(review.id)}
-                className="relative w-[260px] sm:w-[300px] md:w-[320px] aspect-9/16 shrink-0 rounded-3xl overflow-hidden bg-[#0a0a0e] border border-white/15 group shadow-[0_20px_50px_rgba(0,0,0,0.9)] cursor-pointer snap-start select-none"
+                className="relative w-[165px] sm:w-[195px] md:w-[220px] aspect-9/16 shrink-0 rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0a0a0e] border border-white/15 group shadow-[0_15px_40px_rgba(0,0,0,0.85)] cursor-pointer snap-start select-none"
               >
                 {/* Autoplay Loop Video */}
                 <video
@@ -280,27 +280,27 @@ export function CustomerVideoReviewsSection() {
                 />
 
                 {/* Top Ambient Vignette */}
-                <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/80 via-black/30 to-transparent pointer-events-none" />
+                <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/85 via-black/35 to-transparent pointer-events-none" />
 
                 {/* Bottom Ambient Vignette */}
-                <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/95 via-black/70 to-transparent pointer-events-none" />
+                <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/95 via-black/75 to-transparent pointer-events-none" />
 
-                {/* Top Bar: Verified Badge & Audio Toggle */}
-                <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between z-20">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-mono text-white">
-                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                    <span>Verified Buyer</span>
+                {/* Top Bar: Glassy Verified Badge & Audio Toggle */}
+                <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-20">
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[9px] font-mono text-white">
+                    <ShieldCheck className="w-2.5 h-2.5 text-emerald-400" />
+                    <span>Verified</span>
                   </div>
 
                   <button
                     onClick={(e) => toggleMute(review.id, e)}
                     aria-label={isMuted ? "Unmute video" : "Mute video"}
-                    className="w-7 h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
+                    className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
                   >
                     {isMuted ? (
-                      <VolumeX className="w-3.5 h-3.5" />
+                      <VolumeX className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     ) : (
-                      <Volume2 className="w-3.5 h-3.5 text-white" />
+                      <Volume2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" />
                     )}
                   </button>
                 </div>
@@ -308,67 +308,54 @@ export function CustomerVideoReviewsSection() {
                 {/* Center Play/Pause Indicator if paused */}
                 {isPaused && (
                   <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/30 pointer-events-none">
-                    <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center text-white">
-                      <Play className="w-5 h-5 ml-0.5 fill-white" />
+                    <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/40 flex items-center justify-center text-white">
+                      <Play className="w-4 h-4 ml-0.5 fill-white" />
                     </div>
                   </div>
                 )}
 
-                {/* Bottom Content Area: Stars, Client Name, Quote, Shoppable Pill */}
-                <div className="absolute bottom-3 inset-x-3 z-20 flex flex-col gap-2 pointer-events-auto">
+                {/* Bottom Content Area: Stars, Client Name, Quote, Clean Tag (NO PHOTO) */}
+                <div className="absolute bottom-2.5 inset-x-2.5 z-20 flex flex-col gap-1.5 pointer-events-auto">
                   {/* Star Rating & Author Info */}
                   <div className="flex flex-col">
-                    <div className="flex items-center gap-1 mb-1">
+                    <div className="flex items-center gap-0.5 mb-0.5">
                       {"★★★★★".split("").map((_, i) => (
                         <Star
                           key={i}
-                          className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400 text-amber-400"
                         />
                       ))}
-                      <span className="text-[10px] font-mono text-white/60 ml-1.5">
-                        {review.verifiedTime}
+                      <span className="text-[8px] sm:text-[9px] font-mono text-white/60 ml-1">
+                        5.0
                       </span>
                     </div>
 
-                    <h4 className="font-serif text-sm font-semibold text-white tracking-wide">
+                    <h4 className="font-serif text-xs sm:text-sm font-semibold text-white tracking-wide truncate">
                       {review.author}
                     </h4>
-                    <span className="text-[10px] font-sans text-white/60">
+                    <span className="text-[9px] font-sans text-white/50 truncate">
                       {review.location}
                     </span>
                   </div>
 
                   {/* Review Quote */}
-                  <p className="font-serif italic text-xs text-white/90 line-clamp-2 leading-relaxed">
+                  <p className="font-serif italic text-[10px] sm:text-[11px] text-white/90 line-clamp-2 leading-tight">
                     &ldquo;{review.quote}&rdquo;
                   </p>
 
-                  {/* Shoppable Product Tag Pill */}
+                  {/* Clean Text-Only Product Tag Pill (NO PHOTO, as requested) */}
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className="p-2.5 rounded-2xl bg-black/85 backdrop-blur-xl border border-white/20 flex items-center justify-between gap-2.5 shadow-2xl mt-1 hover:border-white/40 transition-colors"
+                    className="p-1.5 sm:p-2 rounded-xl bg-black/80 backdrop-blur-xl border border-white/20 flex items-center justify-between gap-1.5 shadow-xl mt-0.5 hover:border-white/40 transition-colors"
                   >
-                    <Link
-                      href={`/product/${review.product.slug}`}
-                      className="relative w-9 h-9 shrink-0 rounded-lg overflow-hidden bg-[#0a0a0e] border border-white/15 block"
-                    >
-                      <Image
-                        src={review.product.primaryImage}
-                        alt={review.product.name}
-                        fill
-                        className="object-cover"
-                        sizes="36px"
-                      />
-                    </Link>
-
                     <Link
                       href={`/product/${review.product.slug}`}
                       className="flex-1 min-w-0"
                     >
-                      <h5 className="font-sans text-[11px] font-medium text-white truncate hover:text-[#BFC3C8] transition-colors">
+                      <h5 className="font-sans text-[9px] sm:text-[10px] font-medium text-white truncate hover:text-[#BFC3C8] transition-colors leading-tight">
                         {review.product.name}
                       </h5>
-                      <span className="text-[11px] font-mono font-semibold text-[#E8E8E8]">
+                      <span className="text-[9px] sm:text-[10px] font-mono font-semibold text-[#E8E8E8] block">
                         {formatPrice(review.product.price)}
                       </span>
                     </Link>
@@ -376,10 +363,9 @@ export function CustomerVideoReviewsSection() {
                     <button
                       onClick={() => addToCart(review.product, 1)}
                       aria-label="Add to bag"
-                      className="px-2.5 py-1.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] text-[10px] font-bold uppercase tracking-wider transition-all shrink-0 cursor-pointer flex items-center gap-1 shadow-md"
+                      className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white text-black hover:bg-[#BFC3C8] flex items-center justify-center transition-all shrink-0 cursor-pointer shadow-md active:scale-95"
                     >
-                      <ShoppingBag className="w-3 h-3" />
-                      <span>+ Bag</span>
+                      <ShoppingBag className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                     </button>
                   </div>
                 </div>
@@ -419,3 +405,4 @@ export function CustomerVideoReviewsSection() {
     </section>
   );
 }
+
