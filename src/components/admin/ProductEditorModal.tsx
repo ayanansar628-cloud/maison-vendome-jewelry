@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { upload } from "@vercel/blob/client";
 import { X, Upload, Plus, Trash2, Check, Loader2, Sparkles } from "lucide-react";
 import {
   AdminProductRow,
@@ -100,23 +101,37 @@ export function ProductEditorModal({
     if (!files || files.length === 0) return;
     setIsUploading(true);
     try {
-      const formData = new FormData();
-      Array.from(files).forEach((f) => formData.append("files", f));
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        onError(data.error || "Image upload failed.");
-        return;
+      const uploadedUrls: string[] = [];
+
+      for (const file of Array.from(files)) {
+        try {
+          const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
+          const blob = await upload(`uploads/products/prod-${Date.now()}-${cleanName}`, file, {
+            access: "public",
+            handleUploadUrl: "/api/admin/blob-upload",
+          });
+          if (blob?.url) {
+            uploadedUrls.push(blob.url);
+          }
+        } catch {
+          // Fallback to /api/admin/upload for small files
+          if (file.size <= 4.5 * 1024 * 1024) {
+            const formData = new FormData();
+            formData.append("files", file);
+            const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
+            const data = await res.json();
+            if (data.urls?.[0]) uploadedUrls.push(data.urls[0]);
+          }
+        }
       }
-      if (Array.isArray(data.urls) && data.urls.length > 0) {
-        // Prepend new uploaded photo to gallery and set as primary
+
+      if (uploadedUrls.length > 0) {
         setGalleryImages((prev) => [
-          ...data.urls,
-          ...prev.filter((p) => p !== "/images/products/ring-001-front.jpg" || data.urls.length === 0),
+          ...uploadedUrls,
+          ...prev.filter((p) => p !== "/images/products/ring-001-front.jpg" || uploadedUrls.length === 0),
         ]);
+      } else {
+        onError("Could not upload selected photos. Please check file sizes.");
       }
     } catch {
       onError("Network error during image upload.");

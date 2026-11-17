@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
+import { upload } from "@vercel/blob/client";
 import {
   Star,
   Video,
@@ -42,6 +43,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
 
   // Upload States
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [isUploadingPoster, setIsUploadingPoster] = useState(false);
   const videoFileInputRef = useRef<HTMLInputElement>(null);
   const posterFileInputRef = useRef<HTMLInputElement>(null);
@@ -90,27 +92,46 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
     if (!file) return;
 
     setIsUploadingVideo(true);
+    setUploadProgress(1);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
+      // 1. Direct high-speed upload to Vercel Blob (bypasses 4.5 MB serverless limit, supports up to 500 MB)
+      const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
+      const blob = await upload(`uploads/videos/review-vid-${Date.now()}-${cleanName}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/blob-upload",
+        onUploadProgress: (progress) => {
+          setUploadProgress(Math.round(progress.percentage));
+        },
       });
-      const data = await res.json();
-      if (!res.ok || !data.urls?.[0]) {
-        onToast(data.error || "Failed to upload video.", true);
+
+      if (blob?.url) {
+        setVideoSrc(blob.url);
+        onToast(`Video uploaded successfully! (${(file.size / (1024 * 1024)).toFixed(1)} MB)`);
         return;
       }
-
-      const uploadedUrl = data.urls[0];
-      setVideoSrc(uploadedUrl);
-      onToast("Video file uploaded successfully! Ready to publish.");
-    } catch {
-      onToast("Network error uploading video file.", true);
+    } catch (clientErr: any) {
+      console.warn("Direct blob client upload failed, attempting fallback:", clientErr);
+      // Fallback for smaller files under 4.5MB
+      if (file.size <= 4.5 * 1024 * 1024) {
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          const res = await fetch("/api/admin/upload", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+          if (data.urls?.[0]) {
+            setVideoSrc(data.urls[0]);
+            onToast("Video file uploaded successfully!");
+            return;
+          }
+        } catch {}
+      }
+      onToast(clientErr?.message || "Failed to upload video. Check format and size.", true);
     } finally {
       setIsUploadingVideo(false);
+      setUploadProgress(0);
       if (e.target) e.target.value = "";
     }
   };
@@ -121,23 +142,36 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
 
     setIsUploadingPoster(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
+      const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
+      const blob = await upload(`uploads/posters/poster-${Date.now()}-${cleanName}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/blob-upload",
       });
-      const data = await res.json();
-      if (!res.ok || !data.urls?.[0]) {
-        onToast(data.error || "Failed to upload poster.", true);
+
+      if (blob?.url) {
+        setPosterSrc(blob.url);
+        onToast("Cover poster uploaded successfully!");
         return;
       }
-
-      setPosterSrc(data.urls[0]);
-      onToast("Cover poster uploaded successfully!");
-    } catch {
-      onToast("Network error uploading poster.", true);
+    } catch (clientErr: any) {
+      console.warn("Direct poster upload failed, attempting fallback:", clientErr);
+      if (file.size <= 4.5 * 1024 * 1024) {
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          const res = await fetch("/api/admin/upload", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+          if (data.urls?.[0]) {
+            setPosterSrc(data.urls[0]);
+            onToast("Cover poster uploaded successfully!");
+            return;
+          }
+        } catch {}
+      }
+      onToast(clientErr?.message || "Failed to upload poster.", true);
     } finally {
       setIsUploadingPoster(false);
       if (e.target) e.target.value = "";
@@ -725,7 +759,9 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                       {isUploadingVideo ? (
                         <>
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Uploading...</span>
+                          <span>
+                            {uploadProgress > 0 ? `Uploading ${uploadProgress}%...` : "Uploading to Cloud..."}
+                          </span>
                         </>
                       ) : (
                         <>
@@ -754,58 +790,54 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
 
                     {/* Presets */}
                     <div className="flex flex-wrap gap-1.5 mt-2 text-[10px] font-mono text-white/40">
-                      <span>Presets:</span>
+                      <span>1-Click Presets:</span>
                       <button
                         type="button"
                         onClick={() => {
-                          setVideoSrc("/videos/grave-altar-drop.mp4");
+                          setVideoSrc("https://jp24dxshxuzwqzgd.public.blob.vercel-storage.com/videos/grave-altar-drop.mp4");
                           setPosterSrc("/images/campaign/grave-altar-drop-poster.jpg");
                         }}
-                        className="underline hover:text-white"
+                        className="px-2 py-0.5 rounded bg-white/10 hover:bg-emerald-500 hover:text-black transition-colors text-white/80"
                       >
                         Grave Altar Drop
                       </button>
-                      <span>•</span>
                       <button
                         type="button"
                         onClick={() => {
-                          setVideoSrc("/videos/grave-altar-grillz.mp4");
+                          setVideoSrc("https://jp24dxshxuzwqzgd.public.blob.vercel-storage.com/videos/grave-altar-grillz.mp4");
                           setPosterSrc("/images/campaign/grave-altar-grillz-poster.jpg");
                         }}
-                        className="underline hover:text-white"
+                        className="px-2 py-0.5 rounded bg-white/10 hover:bg-emerald-500 hover:text-black transition-colors text-white/80"
                       >
                         Iced Grillz
                       </button>
-                      <span>•</span>
                       <button
                         type="button"
                         onClick={() => {
-                          setVideoSrc("/videos/grave-altar-cross.mp4");
+                          setVideoSrc("https://jp24dxshxuzwqzgd.public.blob.vercel-storage.com/videos/grave-altar-cross.mp4");
                           setPosterSrc("/images/campaign/grave-altar-cross-poster.jpg");
                         }}
-                        className="underline hover:text-white"
+                        className="px-2 py-0.5 rounded bg-white/10 hover:bg-emerald-500 hover:text-black transition-colors text-white/80"
                       >
                         Holy Cross
                       </button>
-                      <span>•</span>
                       <button
                         type="button"
                         onClick={() => {
                           setVideoSrc("/videos/model-solitaire-ring.mp4");
                           setPosterSrc("/images/products/ring-001-front.jpg");
                         }}
-                        className="underline hover:text-white"
+                        className="px-2 py-0.5 rounded bg-white/10 hover:bg-white hover:text-black transition-colors text-white/80"
                       >
                         Solitaire Ring
                       </button>
-                      <span>•</span>
                       <button
                         type="button"
                         onClick={() => {
                           setVideoSrc("/videos/model-necklace-riviere.mp4");
                           setPosterSrc("/images/products/necklace-001-front.jpg");
                         }}
-                        className="underline hover:text-white"
+                        className="px-2 py-0.5 rounded bg-white/10 hover:bg-white hover:text-black transition-colors text-white/80"
                       >
                         Rivière Necklace
                       </button>
