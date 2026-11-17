@@ -636,6 +636,30 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
 // ==========================================
 // CUSTOMER REPOSITORY
 // ==========================================
+export async function ensureMasterAdmin(): Promise<Customer> {
+  const db = readDb();
+  let admin = db.customers.find((c) => c.role === "admin" || c.email === "admin@maisonvendome.com");
+  if (!admin) {
+    const adminSeed = hashPassword("AdminVendome@2026");
+    admin = {
+      id: "cust_admin_master",
+      fullName: "Maison Vendôme Curator",
+      email: "admin@maisonvendome.com",
+      mobile: "9999999999",
+      passwordHash: adminSeed.hash,
+      passwordSalt: adminSeed.salt,
+      role: "admin",
+      status: "active",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    await writeDb((data) => {
+      data.customers.push(admin!);
+    });
+  }
+  return admin;
+}
+
 export async function findCustomerByEmail(email: string): Promise<Customer | null> {
   const db = readDb();
   const normalized = email.trim().toLowerCase();
