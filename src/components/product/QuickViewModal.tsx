@@ -61,7 +61,7 @@ export function QuickViewModal() {
     (liveProduct.availableSizes ? liveProduct.availableSizes[0] : "");
 
   const handleAddToCart = () => {
-    if (!isAvailable) return;
+    if (!isAvailable || isAdded) return;
     addToCart(liveProduct, 1, currentSize, liveProduct.metal as never);
     setIsAdded(true);
     setTimeout(() => {

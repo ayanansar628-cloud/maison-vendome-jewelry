@@ -416,12 +416,17 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
             <p>© 1894–2026 Maison Vendôme Haute Joaillerie Paris. All Rights Reserved.</p>
             <span className="hidden md:inline text-white/20">•</span>
-            <Link
-              href="/admin"
-              className="text-[11px] font-mono text-white/45 hover:text-white transition-colors"
-            >
-              Admin Vault
-            </Link>
+            <span>
+              Created by{" "}
+              <a
+                href="https://codeorbit.cloud"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/80 hover:text-white underline underline-offset-2 transition-colors font-medium"
+              >
+                codeorbit.cloud
+              </a>
+            </span>
           </div>
 
           <div className="flex items-center gap-6">

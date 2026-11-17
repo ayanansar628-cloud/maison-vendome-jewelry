@@ -23,6 +23,7 @@ export function MobileProductCard({ product, badge }: MobileProductCardProps) {
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (isAdded) return;
     addToCart(product, 1);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1600);

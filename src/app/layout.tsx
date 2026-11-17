@@ -1,8 +1,10 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Cinzel, Montserrat } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { ScrollToTopOnNav } from "@/components/navigation/ScrollToTopOnNav";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
 
@@ -60,6 +62,9 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#000000] text-white font-sans antialiased selection:bg-[#BFC3C8] selection:text-black">
         <Providers>
           <CustomCursor />
+          <Suspense fallback={null}>
+            <ScrollToTopOnNav />
+          </Suspense>
           {children}
           <CartDrawer />
           <QuickViewModal />

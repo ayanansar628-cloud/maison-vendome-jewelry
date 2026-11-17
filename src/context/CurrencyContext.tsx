@@ -21,13 +21,15 @@ const RATES: Record<Currency, { rate: number; symbol: string; prefix: boolean; l
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export function CurrencyProvider({ children }: { children: React.ReactNode }) {
-  const [currency, setCurrencyState] = useState<Currency>("USD");
+  const [currency, setCurrencyState] = useState<Currency>("INR");
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("maison_currency") as Currency;
       if (saved && RATES[saved]) {
         setCurrencyState(saved);
+      } else {
+        setCurrencyState("INR");
       }
     } catch {
       // LocalStorage unavailable in SSR
@@ -44,9 +46,9 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   };
 
   const formatPrice = (amountInUSD: number): string => {
-    const config = RATES[currency] || RATES.USD;
+    const config = RATES[currency] || RATES.INR;
     const converted = Math.round(amountInUSD * config.rate);
-    const formatted = converted.toLocaleString(config.locale || "en-US");
+    const formatted = converted.toLocaleString(config.locale || "en-IN");
     return config.prefix ? `${config.symbol}${formatted}` : `${formatted} ${config.symbol}`;
   };
 

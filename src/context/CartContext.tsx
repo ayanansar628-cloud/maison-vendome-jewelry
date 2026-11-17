@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Product, CartItem, Category } from "@/types";
 import { PRODUCTS } from "@/data/products";
 import { CATEGORIES } from "@/data/categories";
@@ -29,7 +29,8 @@ interface CartContextType {
     quantity?: number,
     selectedSize?: string,
     selectedMetal?: string,
-    engraving?: string
+    engraving?: string,
+    overwriteQuantity?: boolean
   ) => void;
   removeFromCart: (productId: string, selectedSize?: string) => void;
   updateQuantity: (productId: string, quantity: number, selectedSize?: string) => void;
@@ -201,14 +202,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const openCart = () => setIsCartOpen(true);
   const closeCart = () => setIsCartOpen(false);
 
+  const lastAddRef = useRef<{ id: string; time: number }>({ id: "", time: 0 });
+
   const addToCart = (
     product: Product,
     quantity: number = 1,
     selectedSize?: string,
     selectedMetal?: string,
-    engraving?: string
+    engraving?: string,
+    overwriteQuantity: boolean = false
   ) => {
+    // 500ms debounce guard to prevent double-tap or ghost touch/click duplication
+    const now = Date.now();
     const sizeToUse = selectedSize || (product.availableSizes ? product.availableSizes[0] : undefined);
+    const itemKey = `${product.id}-${sizeToUse || ""}`;
+    if (lastAddRef.current.id === itemKey && now - lastAddRef.current.time < 500) {
+      return;
+    }
+    lastAddRef.current = { id: itemKey, time: now };
+
+    const validQuantity = Math.max(1, Math.floor(quantity || 1));
     const metalToUse = selectedMetal || product.metal;
 
     setItems((prev) => {
@@ -217,14 +230,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       );
       if (index > -1) {
         const copy = [...prev];
-        copy[index].quantity += quantity;
+        copy[index].quantity = overwriteQuantity
+          ? validQuantity
+          : copy[index].quantity + validQuantity;
         return copy;
       } else {
         return [
           ...prev,
           {
             product,
-            quantity,
+            quantity: validQuantity,
             selectedSize: sizeToUse,
             selectedMetal: metalToUse,
             engraving,

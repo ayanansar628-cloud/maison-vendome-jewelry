@@ -157,15 +157,15 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   }, [product.id]);
 
   const handleAddToCart = () => {
-    if (!isAvailable) return;
-    addToCart(liveProduct, quantity, selectedSize, liveProduct.metal as never);
+    if (!isAvailable || isAdded) return;
+    addToCart(liveProduct, quantity, selectedSize, liveProduct.metal as never, undefined, true);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1500);
   };
 
   const handleBuyNow = () => {
     if (!isAvailable) return;
-    addToCart(liveProduct, quantity, selectedSize, liveProduct.metal as never);
+    addToCart(liveProduct, quantity, selectedSize, liveProduct.metal as never, undefined, true);
     router.push("/checkout");
   };
 
@@ -174,7 +174,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   ).slice(0, 4);
 
   return (
-    <main className="min-h-screen bg-[#000000] text-white">
+    <main className="min-h-screen bg-[#000000] text-white animate-page-enter">
       <Header />
 
       <div className="pt-24 sm:pt-28 pb-28 lg:pb-20 max-w-7xl mx-auto px-4 sm:px-6 md:px-12">

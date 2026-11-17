@@ -255,7 +255,7 @@ export function CustomerVideoReviewsSection() {
           ref={scrollRef}
           className="flex items-center gap-3 sm:gap-5 overflow-x-auto scrollbar-none pb-4 snap-x snap-mandatory"
         >
-          {filteredReviews.map((review) => {
+          {filteredReviews.map((review, idx) => {
             const isPaused = pausedStates[review.id] ?? false;
             const isMuted = mutedStates[review.id] ?? true;
 
@@ -265,14 +265,15 @@ export function CustomerVideoReviewsSection() {
                 onClick={() => togglePlayPause(review.id)}
                 className="relative w-[165px] sm:w-[195px] md:w-[220px] aspect-9/16 shrink-0 rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0a0a0e] border border-white/15 group shadow-[0_15px_40px_rgba(0,0,0,0.85)] cursor-pointer snap-start select-none"
               >
-                {/* Autoplay Loop Video */}
+                {/* Lightweight Video with Metadata Preloading */}
                 <video
                   ref={(el) => {
                     videoRefs.current[review.id] = el;
                   }}
                   src={review.videoSrc}
                   poster={review.posterSrc}
-                  autoPlay
+                  preload={idx === 0 ? "auto" : "metadata"}
+                  autoPlay={idx === 0}
                   loop
                   muted={isMuted}
                   playsInline

@@ -19,16 +19,20 @@ import { CategorySlug, GemstoneType, MetalType } from "@/types";
 
 function ShopContent() {
   const searchParams = useSearchParams();
-  const initialCategory = (searchParams.get("category") as CategorySlug) || "all";
+  const catParam = searchParams.get("category");
   const { liveProducts, liveCategories } = useCart();
 
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [selectedCategory, setSelectedCategory] = useState<string>(catParam || "all");
   const [selectedMetal, setSelectedMetal] = useState<string>("all");
   const [selectedGemstone, setSelectedGemstone] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("featured");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [isMobileSortSheetOpen, setIsMobileSortSheetOpen] = useState(false);
+
+  React.useEffect(() => {
+    setSelectedCategory(catParam || "all");
+  }, [catParam]);
 
   // Active category details
   const activeCategoryObj = liveCategories.find((c) => c.slug === selectedCategory);
@@ -475,7 +479,7 @@ function ShopContent() {
 
 export default function ShopPage() {
   return (
-    <main className="min-h-screen bg-[#000000] text-white">
+    <main className="min-h-screen bg-[#000000] text-white animate-page-enter">
       <Header />
       <Suspense fallback={<div className="min-h-screen pt-32 text-center text-white/50 font-serif">Loading Haute Joaillerie Catalogue...</div>}>
         <ShopContent />

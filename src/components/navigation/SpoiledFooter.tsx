@@ -34,7 +34,6 @@ const SECTIONS: FooterSection[] = [
       { label: "Maison Heritage 1894", href: "/story" },
       { label: "Atelier Savoir-Faire", href: "/story#craftsmanship" },
       { label: "Ethical Gemstone Sourcing", href: "/story#ethical" },
-      { label: "Admin Vault", href: "/admin" },
     ],
   },
   {
@@ -133,7 +132,21 @@ export function SpoiledFooter() {
 
         {/* Copyright & Certified Note */}
         <div className="pt-6 sm:pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-white/40 gap-3 text-center sm:text-left">
-          <span>© 2026 Maison Vendôme Paris. All Rights Reserved.</span>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
+            <span>© 2026 Maison Vendôme Paris. All Rights Reserved.</span>
+            <span className="text-white/20">•</span>
+            <span>
+              Created by{" "}
+              <a
+                href="https://codeorbit.cloud"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/80 hover:text-white underline underline-offset-2 transition-colors font-medium"
+              >
+                codeorbit.cloud
+              </a>
+            </span>
+          </div>
           <span className="font-mono text-[10px] text-white/30">
             Certified Haute Joaillerie • Platinum 950 • D-Flawless Natural Diamonds
           </span>

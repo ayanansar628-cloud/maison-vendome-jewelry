@@ -36,7 +36,7 @@ export function ProductCard({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isAvailable) return;
+    if (!isAvailable || isAdded) return;
     addToCart(liveProduct, 1);
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1200);

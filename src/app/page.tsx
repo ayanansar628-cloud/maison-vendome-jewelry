@@ -3,18 +3,17 @@ import { SpoiledHeroBanner } from "@/components/home/SpoiledHeroBanner";
 import { CategoryPillBar } from "@/components/home/CategoryPillBar";
 import { BestSellersSection } from "@/components/home/BestSellersSection";
 import { CustomerVideoReviewsSection } from "@/components/home/CustomerVideoReviewsSection";
-import { ShopTheLookReels } from "@/components/home/ShopTheLookReels";
 import { EditorialEditsSection } from "@/components/home/EditorialEditsSection";
-import { NewArrivalsSection } from "@/components/home/NewArrivalsSection";
+import { AtelierCollectionBanner } from "@/components/home/AtelierCollectionBanner";
 import { SpoiledFooter } from "@/components/navigation/SpoiledFooter";
 
 export default function HomePage() {
   return (
-    <main className="relative min-h-screen bg-[#000000] text-white selection:bg-white selection:text-black">
-      {/* 1. Full-Width Sticky Top Navigation Bar (Phone view: Menu, clean logo, bag; Desktop: full luxury actions) */}
+    <main className="relative min-h-screen bg-[#000000] text-white selection:bg-white selection:text-black animate-page-enter">
+      {/* 1. Full-Width Sticky Top Navigation Bar */}
       <Header />
 
-      {/* 2. Full-Width Hero Presentation Banner with Carousel & Promo Badge */}
+      {/* 2. Full-Width Hero Presentation Banner */}
       <SpoiledHeroBanner />
 
       {/* 3. Horizontal Category Navigation Pills */}
@@ -26,16 +25,13 @@ export default function HomePage() {
       {/* 5. Customer Stories & Video Reviews (Shorts 9:16 Reels Format with Verified Appraisals) */}
       <CustomerVideoReviewsSection />
 
-      {/* 6. Shop The Look: Shoppable Vertical Video Reels */}
-      <ShopTheLookReels />
-
-      {/* 7. Explore The Edits: Narrative-driven Lookbook Stories */}
+      {/* 6. Explore The Edits: Narrative-driven Lookbook Stories */}
       <EditorialEditsSection />
 
-      {/* 8. New Arrivals: Curated Masterworks */}
-      <NewArrivalsSection />
+      {/* 7. Single High-Impact Atelier Showcase Banner directly linking to /shop */}
+      <AtelierCollectionBanner />
 
-      {/* 9. Rounded Container Footer with Mobile Accordions */}
+      {/* 8. Rounded Container Footer with Mobile Accordions */}
       <SpoiledFooter />
     </main>
   );
