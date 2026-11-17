@@ -667,6 +667,7 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
             await putBlob(BLOB_DB_PATH, JSON.stringify(current, null, 2), {
               access: "public",
               addRandomSuffix: false,
+              allowOverwrite: true,
               contentType: "application/json",
             });
           } catch (blobErr) {
