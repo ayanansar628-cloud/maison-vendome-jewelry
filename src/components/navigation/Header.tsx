@@ -10,6 +10,8 @@ import {
   Menu,
   X,
   ArrowRight,
+  ShieldCheck,
+  Compass,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -37,10 +39,8 @@ export function Header() {
     <>
       {/* 
         SPOILED DUCKIE INSPIRED FULL-WIDTH STICKY TOP BAR
-        - Attached directly to top edge (h-14 sm:h-16)
-        - Left: Menu drawer + Search
-        - Center: Sculptural luxury emblem logo
-        - Right: Currency toggle, User, Wishlist Bookmark, Bag with count
+        - Phone view: Menu (left), BS Logo (center), Shopping Bag (right) - zero clutter!
+        - Desktop view: Menu + Search + Shop (left), Logo with Paris (center), Currency + Account + Wishlist + Bag (right)
       */}
       <header
         className={`fixed top-0 inset-x-0 z-50 h-14 sm:h-16 transition-all duration-300 flex items-center justify-between px-3 sm:px-6 md:px-8 border-b ${
@@ -49,27 +49,42 @@ export function Header() {
             : "bg-[#000000]/85 backdrop-blur-xl border-white/10"
         }`}
       >
-        {/* LEFT: Shop Quick Button + Search (3 lines removed on mobile as requested) */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            href="/shop"
-            className="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/10 hover:bg-white hover:text-black border border-white/20 text-[11px] sm:text-xs font-medium tracking-widest uppercase text-white transition-all duration-200 cursor-pointer"
+        {/* LEFT: Menu Drawer Trigger + Search (+ Shop on desktop) */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          {/* Menu Button (Restored on both mobile & desktop) */}
+          <button
+            onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Open Navigation Menu"
+            className="p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            Shop
-          </Link>
+            <Menu className="w-5 h-5" />
+            <span className="hidden md:inline-block text-xs uppercase tracking-widest text-white/80 font-medium">
+              Menu
+            </span>
+          </button>
+
+          {/* Search Button */}
           <button
             onClick={() => setIsSearchOpen(true)}
             aria-label="Search Collection"
-            className="p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
+
+          {/* Quick Shop Button (Desktop only, so phone header stays clean) */}
+          <Link
+            href="/shop"
+            className="hidden md:inline-flex items-center px-3 py-1 rounded-full bg-white/10 hover:bg-white hover:text-black border border-white/20 text-xs font-medium tracking-widest uppercase text-white transition-all duration-200 cursor-pointer ml-1"
+          >
+            Shop
+          </Link>
         </div>
 
-        {/* CENTER: Sculptural Brand Emblem Logo */}
-        <Link href="/" className="flex flex-col items-center group cursor-pointer">
-          <div className="flex items-center gap-2">
-            <span className="font-display tracking-[0.28em] sm:tracking-[0.32em] text-sm sm:text-base md:text-lg font-semibold text-white group-hover:text-[#BFC3C8] transition-colors">
+        {/* CENTER: In Phone view, BS LOGO ("MAISON VENDÔME" with emblem only) */}
+        <Link href="/" className="flex flex-col items-center group cursor-pointer text-center">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="font-display tracking-[0.24em] sm:tracking-[0.32em] text-sm sm:text-base md:text-lg font-semibold text-white group-hover:text-[#BFC3C8] transition-colors whitespace-nowrap">
               MAISON VENDÔME
             </span>
             <span
@@ -81,36 +96,37 @@ export function Header() {
               }}
             />
           </div>
-          <span className="text-[7px] sm:text-[8px] uppercase tracking-[0.35em] text-[#BFC3C8] font-sans">
+          {/* Subtitle hidden on phone view so only the clean logo is visible */}
+          <span className="hidden sm:block text-[7px] sm:text-[8px] uppercase tracking-[0.35em] text-[#BFC3C8] font-sans">
             Haute Joaillerie Paris
           </span>
         </Link>
 
-        {/* RIGHT: Currency Toggle, Account, Wishlist Bookmark & Bag */}
+        {/* RIGHT: Currency Toggle, Account, Wishlist (Desktop) + Shopping Bag (Mobile & Desktop) */}
         <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {/* Quick Currency Toggle Pill */}
+          {/* Quick Currency Toggle Pill (Desktop only, available in drawer for mobile) */}
           <button
             onClick={() => setCurrency(currency === "USD" ? "INR" : "USD")}
             aria-label="Toggle Currency"
-            className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[10px] sm:text-xs font-mono text-white border border-white/15 transition-all cursor-pointer"
+            className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[10px] sm:text-xs font-mono text-white border border-white/15 transition-all cursor-pointer"
           >
             {currency === "INR" ? "₹ INR" : "$ USD"}
           </button>
 
-          {/* User Account / Sign In */}
+          {/* User Account / Sign In (Desktop only, available in drawer for mobile) */}
           <Link
             href="/account"
             aria-label="Client Account"
-            className="p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+            className="hidden sm:inline-flex p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors"
           >
             <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </Link>
 
-          {/* Wishlist Bookmark */}
+          {/* Wishlist Bookmark (Desktop only, available in drawer for mobile) */}
           <Link
             href="/account"
             aria-label="Saved Creations"
-            className="p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors relative"
+            className="hidden sm:inline-flex p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors relative"
           >
             <Heart className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             {wishlist.length > 0 && (
@@ -120,13 +136,13 @@ export function Header() {
             )}
           </Link>
 
-          {/* Shopping Bag with Badge */}
+          {/* Shopping Bag with Badge (Always visible on mobile & desktop) */}
           <button
             onClick={openCart}
             aria-label="Shopping Bag"
             className="p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors relative cursor-pointer"
           >
-            <ShoppingBag className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            <ShoppingBag className="w-5 h-5 sm:w-4.5 sm:h-4.5" />
             {itemCount > 0 && (
               <span
                 className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full text-black text-[8px] font-bold flex items-center justify-center animate-pulse"
@@ -145,7 +161,8 @@ export function Header() {
 
       {/* Full-Screen Numbered Navigation Drawer (Spoiled Duckie Spine Style) */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-[#000000]/98 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-10 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 bg-[#000000]/98 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-10 animate-in fade-in duration-200 overflow-y-auto">
+          {/* Drawer Top */}
           <div className="flex items-center justify-between pb-6 border-b border-white/10">
             <Link
               href="/"
@@ -168,11 +185,42 @@ export function Header() {
             </button>
           </div>
 
-          <nav className="flex flex-col space-y-4 my-auto">
+          {/* Quick Mobile Shortcuts (Currency + Account + Wishlist) */}
+          <div className="py-4 border-b border-white/10 flex items-center justify-between gap-2">
+            <button
+              onClick={() => setCurrency(currency === "USD" ? "INR" : "USD")}
+              className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-mono text-white flex items-center gap-1.5"
+            >
+              <span>Currency:</span>
+              <span className="font-bold text-emerald-400">{currency === "INR" ? "₹ INR" : "$ USD"}</span>
+            </button>
+
+            <div className="flex items-center gap-2">
+              <Link
+                href="/account"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white flex items-center gap-1"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Account</span>
+              </Link>
+              <Link
+                href="/account"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white flex items-center gap-1"
+              >
+                <Heart className="w-3.5 h-3.5 text-rose-400" />
+                <span>Saved ({wishlist.length})</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Numbered Category Navigation */}
+          <nav className="flex flex-col space-y-3.5 my-auto py-6">
             {[
               { num: "01", label: "Solitaire Rings", href: "/shop?category=rings" },
-              { num: "02", label: "Necklaces & Pendants", href: "/shop?category=necklaces" },
-              { num: "03", label: "Bracelets & Rivières", href: "/shop?category=bracelets" },
+              { num: "02", label: "Necklaces & Rivières", href: "/shop?category=necklaces" },
+              { num: "03", label: "Diamond Bracelets", href: "/shop?category=bracelets" },
               { num: "04", label: "Fine Earrings", href: "/shop?category=earrings" },
               { num: "05", label: "Royal Bridal Parures", href: "/shop?category=bridal" },
               { num: "06", label: "All Masterpieces", href: "/shop" },
@@ -181,7 +229,7 @@ export function Header() {
                 key={item.num}
                 href={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="group flex items-center gap-4 py-2 text-white hover:text-[#BFC3C8] transition-colors"
+                className="group flex items-center gap-4 py-1.5 text-white hover:text-[#BFC3C8] transition-colors"
               >
                 <span className="text-xs font-mono text-[#BFC3C8] tracking-widest">{item.num}</span>
                 <span className="font-serif text-2xl sm:text-3xl group-hover:translate-x-2 transition-transform">
@@ -192,15 +240,16 @@ export function Header() {
             ))}
           </nav>
 
+          {/* Drawer Bottom Links */}
           <div className="pt-6 border-t border-white/10 flex items-center justify-between text-xs text-white/50 font-sans">
-            <Link href="/account" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white">
-              Client Account
+            <Link href="/track-order" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white">
+              Track Order
             </Link>
             <Link href="/story" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white">
               Heritage 1894
             </Link>
             <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white">
-              Concierge
+              Salons Privés
             </Link>
           </div>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, Check } from "lucide-react";
@@ -23,6 +23,7 @@ export function ProductCard({
   const [isHovered, setIsHovered] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   const { addToCart, resolveLiveProduct } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
@@ -47,6 +48,25 @@ export function ProductCard({
     toggleWishlist(liveProduct);
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const diff = e.changedTouches[0].clientX - touchStartX.current;
+    if (Math.abs(diff) > 30 && liveProduct.secondaryImage) {
+      if (diff < 0) {
+        // Swiped left -> show photo 2
+        setActivePhotoIndex(1);
+      } else {
+        // Swiped right -> show photo 1
+        setActivePhotoIndex(0);
+      }
+    }
+    touchStartX.current = null;
+  };
+
   const aspectClass =
     aspectRatio === "tall"
       ? "aspect-4/5"
@@ -60,37 +80,54 @@ export function ProductCard({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Product Image Area */}
+      {/* Product Image Area with Touch Swipe Support */}
       <Link
         href={`/product/${liveProduct.slug}`}
         prefetch={true}
-        className={`relative w-full ${aspectClass} overflow-hidden bg-[#07070a] rounded-2xl block active:scale-[0.985] transition-transform duration-150 cursor-pointer border border-white/5 hover:border-white/15`}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className={`relative w-full ${aspectClass} overflow-hidden bg-[#07070a] rounded-2xl block active:scale-[0.985] transition-transform duration-150 cursor-pointer border border-white/10 hover:border-white/20`}
       >
-        {/* Photo Switcher Micro Dashes (Spoiled Duckie Style) */}
+        {/* Luxury Badge Top Left */}
+        <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
+          {liveProduct.isBestseller ? (
+            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[9px] font-mono uppercase tracking-wider text-white">
+              Bestseller
+            </span>
+          ) : liveProduct.caratWeight ? (
+            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[9px] font-mono uppercase tracking-wider text-[#BFC3C8]">
+              {liveProduct.caratWeight}
+            </span>
+          ) : null}
+        </div>
+
+        {/* Photo Switcher Micro Dashes with Touch Friendly Glass Pill */}
         {liveProduct.secondaryImage && (
-          <div className="absolute top-3 inset-x-0 z-20 flex justify-center items-center gap-1.5 pointer-events-auto">
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setActivePhotoIndex(0);
-              }}
-              className={`h-0.5 rounded-full transition-all cursor-pointer ${
-                activePhotoIndex === 0 ? "w-5 bg-white" : "w-2 bg-white/40"
-              }`}
-              aria-label="Photo 1"
-            />
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setActivePhotoIndex(1);
-              }}
-              className={`h-0.5 rounded-full transition-all cursor-pointer ${
-                activePhotoIndex === 1 ? "w-5 bg-white" : "w-2 bg-white/40"
-              }`}
-              aria-label="Photo 2"
-            />
+          <div className="absolute top-2.5 inset-x-0 z-20 flex justify-center items-center pointer-events-auto">
+            <div className="px-2 py-1 rounded-full bg-black/50 backdrop-blur-md flex items-center gap-1.5 border border-white/15 shadow-sm">
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setActivePhotoIndex(0);
+                }}
+                className={`h-1 rounded-full transition-all cursor-pointer ${
+                  activePhotoIndex === 0 ? "w-4 bg-white" : "w-1.5 bg-white/40"
+                }`}
+                aria-label="Photo 1"
+              />
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setActivePhotoIndex(1);
+                }}
+                className={`h-1 rounded-full transition-all cursor-pointer ${
+                  activePhotoIndex === 1 ? "w-4 bg-white" : "w-1.5 bg-white/40"
+                }`}
+                aria-label="Photo 2"
+              />
+            </div>
           </div>
         )}
 
@@ -161,33 +198,35 @@ export function ProductCard({
               onClick={handleAddToCart}
               disabled={!isAvailable}
               aria-label="Add to bag"
-              className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-medium tracking-wider transition-all cursor-pointer flex items-center gap-1 active:scale-95 ${
+              className={`px-3 py-1 rounded-full text-xs font-semibold tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1 ${
                 isAdded
-                  ? "bg-emerald-400 text-black font-bold"
-                  : "bg-[#18181c] hover:bg-white text-white hover:text-black border border-white/15"
+                  ? "bg-white text-black font-bold"
+                  : isAvailable
+                  ? "bg-[#18181c] hover:bg-[#25252b] text-white border border-white/20 active:scale-95"
+                  : "bg-white/5 text-white/40 border border-white/5 cursor-not-allowed"
               }`}
             >
               {isAdded ? (
                 <>
-                  <Check className="w-2.5 h-2.5" />
+                  <Check className="w-3 h-3 text-black" />
                   <span>Added</span>
                 </>
+              ) : isAvailable ? (
+                <span>+ Add</span>
               ) : (
-                <>
-                  <span>+ Add</span>
-                </>
+                <span>Sold</span>
               )}
             </button>
           </div>
         </div>
 
-        {/* Pricing */}
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-xs sm:text-sm font-sans font-medium text-white">
+        {/* Pricing Row */}
+        <div className="flex items-baseline gap-2 mt-1">
+          <span className="font-sans text-xs sm:text-sm text-white font-medium">
             {formatPrice(liveProduct.price)}
           </span>
           {liveProduct.originalPrice && liveProduct.originalPrice > liveProduct.price && (
-            <span className="text-[10px] font-sans line-through text-white/40">
+            <span className="font-sans text-[11px] text-white/40 line-through">
               {formatPrice(liveProduct.originalPrice)}
             </span>
           )}
