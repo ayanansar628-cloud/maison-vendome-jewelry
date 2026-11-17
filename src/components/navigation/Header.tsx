@@ -49,19 +49,18 @@ export function Header() {
             : "bg-[#000000]/85 backdrop-blur-xl border-white/10"
         }`}
       >
-        {/* LEFT: Menu Drawer Trigger + Search */}
-        <div className="flex items-center gap-1 sm:gap-2">
-          <button
-            onClick={() => setIsMobileMenuOpen(true)}
-            aria-label="Open Navigation Menu"
-            className="p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-2 cursor-pointer"
+        {/* LEFT: Shop Quick Button + Search (3 lines removed on mobile as requested) */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/shop"
+            className="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/10 hover:bg-white hover:text-black border border-white/20 text-[11px] sm:text-xs font-medium tracking-widest uppercase text-white transition-all duration-200 cursor-pointer"
           >
-            <Menu className="w-5 h-5" />
-          </button>
+            Shop
+          </Link>
           <button
             onClick={() => setIsSearchOpen(true)}
             aria-label="Search Collection"
-            className="p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
