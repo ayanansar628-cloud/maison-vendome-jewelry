@@ -293,6 +293,14 @@ export function getBundledUploadProductsDir(): string {
   return path.join(BUNDLED_DATA_DIR, "uploads", "products");
 }
 
+export function getUploadVideosDir(): string {
+  return path.join(RUNTIME_DATA_DIR, "uploads", "videos");
+}
+
+export function getBundledUploadVideosDir(): string {
+  return path.join(BUNDLED_DATA_DIR, "uploads", "videos");
+}
+
 const DB_DIR = RUNTIME_DATA_DIR;
 const DB_FILE = path.join(DB_DIR, "db.json");
 const BUNDLED_DB_FILE = path.join(BUNDLED_DATA_DIR, "db.json");

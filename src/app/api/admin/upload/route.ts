@@ -3,11 +3,18 @@ import path from "path";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
-import { getUploadProductsDir, recordAuditLog } from "@/lib/db";
+import {
+  getUploadProductsDir,
+  getBundledUploadProductsDir,
+  getUploadVideosDir,
+  getBundledUploadVideosDir,
+  recordAuditLog,
+} from "@/lib/db";
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8 MB
+const MAX_IMAGE_SIZE = 15 * 1024 * 1024; // 15 MB
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100 MB
 
-const ALLOWED_EXT: Record<string, string> = {
+const ALLOWED_IMAGE_MIMES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/jpg": "jpg",
   "image/png": "png",
@@ -15,6 +22,19 @@ const ALLOWED_EXT: Record<string, string> = {
   "image/avif": "avif",
   "image/gif": "gif",
 };
+
+const ALLOWED_VIDEO_MIMES: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+  "video/x-m4v": "m4v",
+  "video/ogg": "ogv",
+};
+
+function getExtensionFromFileName(name: string): string {
+  const ext = path.extname(name).toLowerCase().replace(/^\./, "");
+  return ext;
+}
 
 export async function POST(request: Request) {
   try {
@@ -31,45 +51,97 @@ export async function POST(request: Request) {
     );
 
     if (candidates.length === 0) {
-      return NextResponse.json({ error: "No image file uploaded." }, { status: 400 });
+      return NextResponse.json({ error: "No media file uploaded." }, { status: 400 });
     }
 
-    const uploadDir = getUploadProductsDir();
-    await fs.promises.mkdir(uploadDir, { recursive: true });
-    const uploaded: Array<{ url: string; fileName: string; size: number }> = [];
+    const imageDir = getUploadProductsDir();
+    const bundledImageDir = getBundledUploadProductsDir();
+    const videoDir = getUploadVideosDir();
+    const bundledVideoDir = getBundledUploadVideosDir();
 
-    for (const file of candidates.slice(0, 8)) {
-      const ext = ALLOWED_EXT[file.type.toLowerCase()];
-      if (!ext) {
+    await fs.promises.mkdir(imageDir, { recursive: true });
+    await fs.promises.mkdir(videoDir, { recursive: true });
+    await fs.promises.mkdir(bundledImageDir, { recursive: true }).catch(() => {});
+    await fs.promises.mkdir(bundledVideoDir, { recursive: true }).catch(() => {});
+
+    const uploaded: Array<{ url: string; fileName: string; size: number; isVideo: boolean }> = [];
+
+    for (const file of candidates.slice(0, 10)) {
+      const mime = (file.type || "").toLowerCase();
+      const extFromName = getExtensionFromFileName(file.name);
+
+      let isVideo = false;
+      let ext = "";
+
+      if (ALLOWED_VIDEO_MIMES[mime]) {
+        isVideo = true;
+        ext = ALLOWED_VIDEO_MIMES[mime];
+      } else if (ALLOWED_IMAGE_MIMES[mime]) {
+        isVideo = false;
+        ext = ALLOWED_IMAGE_MIMES[mime];
+      } else if (["mp4", "webm", "mov", "m4v"].includes(extFromName)) {
+        isVideo = true;
+        ext = extFromName;
+      } else if (["jpg", "jpeg", "png", "webp", "avif"].includes(extFromName)) {
+        isVideo = false;
+        ext = extFromName === "jpeg" ? "jpg" : extFromName;
+      } else {
         return NextResponse.json(
-          { error: `Unsupported image type (${file.type || "unknown"}). Allowed: JPG, PNG, WebP, AVIF, GIF.` },
+          {
+            error: `Unsupported file type (${mime || extFromName || "unknown"}). Allowed formats: MP4, WebM, MOV, JPG, PNG, WebP.`,
+          },
           { status: 400 }
         );
       }
 
-      if (file.size > MAX_FILE_SIZE) {
+      const maxSize = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
+      if (file.size > maxSize) {
         return NextResponse.json(
-          { error: `Image "${file.name}" exceeds 8 MB maximum upload size.` },
+          {
+            error: `File "${file.name}" exceeds the ${isVideo ? "100 MB" : "15 MB"} upload limit.`,
+          },
           { status: 400 }
         );
       }
 
       const arrayBuffer = await file.arrayBuffer();
       const buffer = Buffer.from(arrayBuffer);
-      const uniqueName = `prod-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
-      await fs.promises.writeFile(path.join(uploadDir, uniqueName), buffer);
+      const prefix = isVideo ? "review-vid" : "prod";
+      const uniqueName = `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
 
-      uploaded.push({
-        url: `/api/uploads/products/${uniqueName}`,
-        fileName: uniqueName,
-        size: file.size,
-      });
+      if (isVideo) {
+        await fs.promises.writeFile(path.join(videoDir, uniqueName), buffer);
+        await fs.promises.writeFile(path.join(bundledVideoDir, uniqueName), buffer).catch(() => {});
+
+        // If public/videos exists, copy as well for static serving convenience
+        const publicVideosDir = path.join(process.cwd(), "public", "videos");
+        if (fs.existsSync(publicVideosDir)) {
+          await fs.promises.writeFile(path.join(publicVideosDir, uniqueName), buffer).catch(() => {});
+        }
+
+        uploaded.push({
+          url: `/api/uploads/videos/${uniqueName}`,
+          fileName: uniqueName,
+          size: file.size,
+          isVideo: true,
+        });
+      } else {
+        await fs.promises.writeFile(path.join(imageDir, uniqueName), buffer);
+        await fs.promises.writeFile(path.join(bundledImageDir, uniqueName), buffer).catch(() => {});
+
+        uploaded.push({
+          url: `/api/uploads/products/${uniqueName}`,
+          fileName: uniqueName,
+          size: file.size,
+          isVideo: false,
+        });
+      }
     }
 
     await recordAuditLog({
-      action: "PRODUCT_IMAGE_UPLOADED",
+      action: "MEDIA_UPLOADED",
       entityType: "product",
-      summary: `Uploaded ${uploaded.length} product image(s)`,
+      summary: `Uploaded ${uploaded.length} media file(s)`,
       actor: admin.fullName || admin.email,
       details: uploaded.map((u) => u.fileName).join(", "),
     }).catch(console.error);
@@ -80,8 +152,7 @@ export async function POST(request: Request) {
       files: uploaded,
     });
   } catch (error) {
-    console.error("Admin Image Upload Error:", error);
-    return NextResponse.json({ error: "Failed to upload product image." }, { status: 500 });
+    console.error("Admin Media Upload Error:", error);
+    return NextResponse.json({ error: "Failed to upload media file." }, { status: 500 });
   }
 }
-

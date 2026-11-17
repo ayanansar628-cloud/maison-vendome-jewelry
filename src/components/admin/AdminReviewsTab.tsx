@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import {
   Star,
@@ -17,6 +17,9 @@ import {
   Play,
   X,
   Upload,
+  Loader2,
+  Film,
+  Sparkles,
 } from "lucide-react";
 import { Review } from "@/data/reviews";
 import { AdminProductRow } from "./adminTypes";
@@ -31,11 +34,17 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filterType, setFilterType] = useState<"all" | "video" | "text" | "pending">("all");
+  const [filterType, setFilterType] = useState<"all" | "video" | "text" | "pending">("video");
 
   // Modal State for Adding New Review / Video Review
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Upload States
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [isUploadingPoster, setIsUploadingPoster] = useState(false);
+  const videoFileInputRef = useRef<HTMLInputElement>(null);
+  const posterFileInputRef = useRef<HTMLInputElement>(null);
 
   // Form Fields
   const [isShortsVideo, setIsShortsVideo] = useState(true);
@@ -45,8 +54,8 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
   const [selectedProductSlug, setSelectedProductSlug] = useState(products[0]?.slug || "");
   const [title, setTitle] = useState("");
   const [comment, setComment] = useState("");
-  const [videoSrc, setVideoSrc] = useState("/videos/model-solitaire-ring.mp4");
-  const [posterSrc, setPosterSrc] = useState("/images/products/ring-001-front.jpg");
+  const [videoSrc, setVideoSrc] = useState("/videos/grave-altar-drop.mp4");
+  const [posterSrc, setPosterSrc] = useState("/images/campaign/grave-altar-drop-poster.jpg");
   const [verified, setVerified] = useState(true);
   const [status, setStatus] = useState<"approved" | "pending">("approved");
 
@@ -76,14 +85,77 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
     fetchReviews();
   }, []);
 
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingVideo(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.urls?.[0]) {
+        onToast(data.error || "Failed to upload video.", true);
+        return;
+      }
+
+      const uploadedUrl = data.urls[0];
+      setVideoSrc(uploadedUrl);
+      onToast("Video file uploaded successfully! Ready to publish.");
+    } catch {
+      onToast("Network error uploading video file.", true);
+    } finally {
+      setIsUploadingVideo(false);
+      if (e.target) e.target.value = "";
+    }
+  };
+
+  const handlePosterUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingPoster(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.urls?.[0]) {
+        onToast(data.error || "Failed to upload poster.", true);
+        return;
+      }
+
+      setPosterSrc(data.urls[0]);
+      onToast("Cover poster uploaded successfully!");
+    } catch {
+      onToast("Network error uploading poster.", true);
+    } finally {
+      setIsUploadingPoster(false);
+      if (e.target) e.target.value = "";
+    }
+  };
+
   const handleCreateReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!author.trim()) {
-      onToast("Author name is required.", true);
+      onToast("Author / Client name is required.", true);
       return;
     }
     if (!comment.trim()) {
       onToast("Review text commentary is required.", true);
+      return;
+    }
+    if (isShortsVideo && !videoSrc.trim()) {
+      onToast("Please upload or provide a video file URL for video reviews.", true);
       return;
     }
 
@@ -98,7 +170,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
           author: author.trim(),
           location: location.trim() || "Place Vendôme Client",
           rating,
-          title: title.trim() || `${rating}-Star Haute Joaillerie Appraisal`,
+          title: title.trim() || (isShortsVideo ? "Client Video Appraisal" : `${rating}-Star Haute Joaillerie Appraisal`),
           comment: comment.trim(),
           productName: matchedProduct ? matchedProduct.name : "Haute Joaillerie Creation",
           productSlug: matchedProduct ? matchedProduct.slug : "all",
@@ -115,7 +187,11 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
         return;
       }
 
-      onToast(isShortsVideo ? "Video appraisal published live!" : "Client review published live!");
+      onToast(
+        isShortsVideo
+          ? "Video review saved & published live in 'Seen on Clients'!"
+          : "Customer review published live!"
+      );
       setIsModalOpen(false);
       resetForm();
       fetchReviews();
@@ -132,8 +208,8 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
     setRating(5);
     setTitle("");
     setComment("");
-    setVideoSrc("/videos/model-solitaire-ring.mp4");
-    setPosterSrc("/images/products/ring-001-front.jpg");
+    setVideoSrc("/videos/grave-altar-drop.mp4");
+    setPosterSrc("/images/campaign/grave-altar-drop-poster.jpg");
     setIsShortsVideo(true);
     setStatus("approved");
     setVerified(true);
@@ -148,12 +224,16 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
         body: JSON.stringify({ id: review.id, status: newStatus }),
       });
       if (res.ok) {
-        onToast(newStatus === "approved" ? "Appraisal approved and visible on store." : "Appraisal marked as pending / hidden.");
+        onToast(
+          newStatus === "approved"
+            ? "Review approved and now live in 'Seen on Clients'!"
+            : "Review marked as pending / hidden from store."
+        );
         setReviews((prev) =>
           prev.map((r) => (r.id === review.id ? { ...r, status: newStatus } : r))
         );
       } else {
-        onToast("Failed to update appraisal status.", true);
+        onToast("Failed to update review status.", true);
       }
     } catch {
       onToast("Network error updating status.", true);
@@ -168,7 +248,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
         method: "DELETE",
       });
       if (res.ok) {
-        onToast(`Deleted review from "${deleteTarget.author}".`);
+        onToast(`Deleted review from "${deleteTarget.author}" and removed from store.`);
         setReviews((prev) => prev.filter((r) => r.id !== deleteTarget.id));
         setDeleteTarget(null);
       } else {
@@ -211,11 +291,16 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
       {/* Top Header & Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-serif text-white font-medium">
-            Customer Appraisals & Video Reviews
-          </h2>
-          <p className="text-xs text-white/50 mt-0.5">
-            Manage customer feedback, testimonials, and 9:16 vertical video reviews visible across the boutique.
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-serif text-white font-medium">
+              Customer Appraisals & Video Reviews
+            </h2>
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono border border-emerald-500/30">
+              Syncs with "Seen on Clients"
+            </span>
+          </div>
+          <p className="text-xs text-white/50 mt-1">
+            Upload new customer video reviews, manage ratings, and delete or publish appraisals visible in the "Seen on Clients" section.
           </p>
         </div>
 
@@ -227,7 +312,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-black hover:bg-[#BFC3C8] text-xs font-semibold cursor-pointer shadow-md transition-all active:scale-95 shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>Add Appraisal / Video Review</span>
+          <span>Add / Upload Video Review</span>
         </button>
       </div>
 
@@ -237,8 +322,11 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
           <span className="text-[10px] font-mono uppercase tracking-wider text-white/50 block">Total Reviews</span>
           <span className="text-xl font-mono font-bold text-white mt-1 block">{reviews.length}</span>
         </div>
-        <div className="p-4 rounded-2xl bg-[#0e0e12] border border-white/10">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 block">Video Reviews</span>
+        <div className="p-4 rounded-2xl bg-[#0e0e12] border border-emerald-500/30 bg-emerald-500/[0.03]">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 block flex items-center gap-1">
+            <Video className="w-3 h-3" />
+            <span>Seen on Clients Videos</span>
+          </span>
           <span className="text-xl font-mono font-bold text-emerald-400 mt-1 block">{videoCount}</span>
         </div>
         <div className="p-4 rounded-2xl bg-[#0e0e12] border border-white/10">
@@ -270,10 +358,10 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
         <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto scrollbar-none">
           {(
             [
-              { id: "all", label: `All (${reviews.length})` },
-              { id: "video", label: `Video Reviews (${videoCount})` },
+              { id: "video", label: `Seen on Clients Videos (${videoCount})` },
+              { id: "all", label: `All Reviews (${reviews.length})` },
               { id: "text", label: "Text Only" },
-              { id: "pending", label: "Pending Moderation" },
+              { id: "pending", label: "Pending" },
             ] as const
           ).map((tab) => (
             <button
@@ -281,7 +369,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
               onClick={() => setFilterType(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-sans whitespace-nowrap transition-all cursor-pointer ${
                 filterType === tab.id
-                  ? "bg-white text-black font-semibold"
+                  ? "bg-white text-black font-semibold shadow-md"
                   : "bg-white/5 hover:bg-white/10 text-white/70 border border-white/10"
               }`}
             >
@@ -294,63 +382,75 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
       {/* Reviews Table / Grid */}
       <div className="rounded-2xl bg-[#0e0e12] border border-white/10 overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-xs text-white/40 font-mono">Loading reviews from atelier vault...</div>
+          <div className="p-12 text-center text-xs text-white/40 font-mono flex items-center justify-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin text-white/60" />
+            <span>Loading reviews from atelier vault...</span>
+          </div>
         ) : filteredReviews.length === 0 ? (
           <div className="p-12 text-center text-xs text-white/40 font-sans">
             No appraisals found matching this filter.
           </div>
         ) : (
-          <div className="divide-y divide-white/10">
+          <div className="divide-y divide-white/5">
             {filteredReviews.map((rev) => (
-              <div key={rev.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-start justify-between gap-4 hover:bg-white/[0.02] transition-colors">
-                {/* Left: Avatar / Video Badge & Details */}
-                <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                  {/* Media Icon or Video Preview Thumbnail */}
-                  <div className="relative w-12 h-16 sm:w-14 sm:h-20 rounded-xl overflow-hidden bg-black border border-white/15 shrink-0 flex items-center justify-center">
-                    {rev.videoSrc ? (
-                      <>
-                        {rev.posterSrc ? (
-                          <Image
-                            src={rev.posterSrc}
-                            alt={rev.author}
-                            fill
-                            className="object-cover"
-                            sizes="56px"
-                          />
-                        ) : null}
-                        <button
-                          onClick={() => setPreviewVideoUrl(rev.videoSrc || null)}
-                          className="absolute inset-0 bg-black/50 hover:bg-black/30 flex items-center justify-center text-white transition-colors cursor-pointer"
-                          aria-label="Play video"
-                        >
-                          <Play className="w-5 h-5 fill-white text-white drop-shadow-md" />
-                        </button>
-                        <span className="absolute bottom-1 right-1 px-1 rounded bg-black/80 text-[8px] font-mono text-emerald-300 font-bold">
-                          VIDEO
-                        </span>
-                      </>
-                    ) : rev.image ? (
+              <div
+                key={rev.id}
+                className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
+              >
+                {/* Left: Thumbnail & Author Info */}
+                <div className="flex items-start gap-3.5 min-w-0">
+                  {/* Thumbnail / Video Indicator */}
+                  {rev.videoSrc ? (
+                    <div
+                      onClick={() => setPreviewVideoUrl(rev.videoSrc!)}
+                      className="relative w-14 h-20 sm:w-16 sm:h-24 rounded-xl bg-black border border-white/15 overflow-hidden shrink-0 group cursor-pointer shadow-md"
+                      title="Click to preview video"
+                    >
+                      <video
+                        src={rev.videoSrc}
+                        poster={rev.posterSrc || rev.image}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                        muted
+                        playsInline
+                      />
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/20 transition-colors">
+                        <div className="w-6 h-6 rounded-full bg-white/90 text-black flex items-center justify-center shadow-md">
+                          <Play className="w-3 h-3 fill-black ml-0.5" />
+                        </div>
+                      </div>
+                      <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/80 text-[8px] font-mono text-emerald-300">
+                        9:16
+                      </span>
+                    </div>
+                  ) : rev.image ? (
+                    <div className="relative w-14 h-14 rounded-xl bg-black border border-white/10 overflow-hidden shrink-0">
                       <Image
                         src={rev.image}
                         alt={rev.author}
                         fill
                         className="object-cover"
-                        sizes="56px"
                       />
-                    ) : (
-                      <MessageSquare className="w-5 h-5 text-white/30" />
-                    )}
-                  </div>
+                    </div>
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40 shrink-0">
+                      <MessageSquare className="w-5 h-5" />
+                    </div>
+                  )}
 
-                  {/* Review Text Information */}
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-sans text-sm font-semibold text-white truncate">{rev.author}</h4>
-                      <span className="text-[11px] text-white/45">• {rev.location}</span>
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="font-serif text-sm text-white font-medium">{rev.author}</h4>
+                      <span className="text-[11px] text-white/40 font-sans">• {rev.location}</span>
+                      {rev.videoSrc && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-mono border border-emerald-500/30">
+                          <Video className="w-2.5 h-2.5" />
+                          Seen on Clients Video
+                        </span>
+                      )}
                       {rev.verified && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-mono">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[9px] font-mono">
                           <CheckCircle2 className="w-2.5 h-2.5" />
-                          Verified Buyer
+                          Verified
                         </span>
                       )}
                       <span className="text-[10px] text-white/30 font-mono ml-auto sm:ml-0">{rev.date}</span>
@@ -380,6 +480,17 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
 
                 {/* Right: Actions (Status Toggle & Delete) */}
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  {rev.videoSrc && (
+                    <button
+                      onClick={() => setPreviewVideoUrl(rev.videoSrc!)}
+                      className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 hover:text-white border border-white/10 text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-colors"
+                      title="Preview video review"
+                    >
+                      <Play className="w-3 h-3" />
+                      <span>Preview</span>
+                    </button>
+                  )}
+
                   <button
                     onClick={() => handleToggleStatus(rev)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
@@ -391,12 +502,12 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                     {rev.status === "approved" ? (
                       <>
                         <Eye className="w-3 h-3" />
-                        <span>Live / Approved</span>
+                        <span>Live on Store</span>
                       </>
                     ) : (
                       <>
                         <EyeOff className="w-3 h-3" />
-                        <span>Pending</span>
+                        <span>Pending / Hidden</span>
                       </>
                     )}
                   </button>
@@ -405,6 +516,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                     onClick={() => setDeleteTarget(rev)}
                     className="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-white/50 hover:text-red-400 border border-white/10 transition-colors cursor-pointer"
                     aria-label="Delete appraisal"
+                    title="Delete review"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -436,12 +548,33 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
         </div>
       )}
 
+      {/* Hidden File Inputs for Video and Poster Upload */}
+      <input
+        ref={videoFileInputRef}
+        type="file"
+        accept="video/mp4,video/webm,video/quicktime,video/*"
+        onChange={handleVideoUpload}
+        className="hidden"
+      />
+      <input
+        ref={posterFileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/*"
+        onChange={handlePosterUpload}
+        className="hidden"
+      />
+
       {/* Add New Review / Video Review Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="relative w-full max-w-lg bg-[#0e0e12] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 my-8">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-base font-serif text-white font-medium">Add Customer Appraisal / Video Review</h3>
+              <div>
+                <h3 className="text-base font-serif text-white font-medium">Add Video Review / Client Appraisal</h3>
+                <p className="text-[11px] text-white/50 font-sans mt-0.5">
+                  Appears live in the "Seen on Clients" section on the homepage.
+                </p>
+              </div>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-white/40 hover:text-white p-1 cursor-pointer"
@@ -460,7 +593,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                 }`}
               >
                 <Video className="w-3.5 h-3.5" />
-                <span>9:16 Video Shorts Review</span>
+                <span>9:16 Video Shorts Review (Seen on Clients)</span>
               </button>
               <button
                 type="button"
@@ -483,7 +616,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Ananya Kapoor"
+                    placeholder="e.g. Aaryan & Team"
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-white/30 focus:outline-none focus:border-white/40"
@@ -506,12 +639,12 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
               {/* Product Association */}
               <div>
                 <label className="block text-[11px] font-mono uppercase tracking-wider text-white/60 mb-1">
-                  Associated Creation / Product
+                  Associated Jewelry Creation *
                 </label>
                 <select
                   value={selectedProductSlug}
                   onChange={(e) => setSelectedProductSlug(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#141419] border border-white/15 text-xs text-white focus:outline-none focus:border-white/40"
+                  className="w-full px-3 py-2 rounded-xl bg-[#141419] border border-white/15 text-xs text-white focus:outline-none focus:border-white/40 cursor-pointer"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.slug}>
@@ -552,7 +685,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. The 58-facet scintillation under natural sunlight is unreal."
+                  placeholder="e.g. The fire of the center stone under chandelier light is breathtaking."
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-white/30 focus:outline-none focus:border-white/40"
@@ -562,42 +695,105 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
               {/* Full Comment */}
               <div>
                 <label className="block text-[11px] font-mono uppercase tracking-wider text-white/60 mb-1">
-                  Full Customer Commentary *
+                  Customer Commentary *
                 </label>
                 <textarea
                   rows={3}
                   required
-                  placeholder="Share detailed experience regarding packaging, armored delivery, fire, and craftsmanship..."
+                  placeholder="Share details regarding packaging, craftsmanship, fit, diamond fire, and unboxing..."
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-xs text-white placeholder-white/30 focus:outline-none focus:border-white/40 resize-none"
                 />
               </div>
 
-              {/* Video Specific URLs */}
+              {/* Video Specific File Upload & Path Configuration */}
               {isShortsVideo && (
-                <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
-                    <Video className="w-3.5 h-3.5" />
-                    <span>Vertical Video Reel Configuration (9:16)</span>
+                <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                      <Video className="w-3.5 h-3.5" />
+                      <span>9:16 Vertical Video Configuration</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => videoFileInputRef.current?.click()}
+                      disabled={isUploadingVideo}
+                      className="px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all active:scale-95 shadow-md shadow-emerald-500/20"
+                    >
+                      {isUploadingVideo ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Uploading...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Upload Video File</span>
+                        </>
+                      )}
+                    </button>
                   </div>
 
+                  {/* Video Path / URL Input */}
                   <div>
                     <label className="block text-[10px] font-mono uppercase tracking-wider text-white/50 mb-1">
-                      Video MP4 File URL / Path *
+                      Video File URL / Path *
                     </label>
-                    <input
-                      type="text"
-                      placeholder="/videos/model-solitaire-ring.mp4"
-                      value={videoSrc}
-                      onChange={(e) => setVideoSrc(e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs text-white placeholder-white/30 font-mono focus:outline-none focus:border-emerald-400"
-                    />
-                    <div className="flex flex-wrap gap-1.5 mt-1.5 text-[9px] font-mono text-white/40">
+                    <div className="relative">
+                      <input
+                        type="text"
+                        required
+                        placeholder="/videos/grave-altar-drop.mp4"
+                        value={videoSrc}
+                        onChange={(e) => setVideoSrc(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs text-white placeholder-white/30 font-mono focus:outline-none focus:border-emerald-400"
+                      />
+                    </div>
+
+                    {/* Presets */}
+                    <div className="flex flex-wrap gap-1.5 mt-2 text-[10px] font-mono text-white/40">
                       <span>Presets:</span>
                       <button
                         type="button"
-                        onClick={() => setVideoSrc("/videos/model-solitaire-ring.mp4")}
+                        onClick={() => {
+                          setVideoSrc("/videos/grave-altar-drop.mp4");
+                          setPosterSrc("/images/campaign/grave-altar-drop-poster.jpg");
+                        }}
+                        className="underline hover:text-white"
+                      >
+                        Grave Altar Drop
+                      </button>
+                      <span>•</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVideoSrc("/videos/grave-altar-grillz.mp4");
+                          setPosterSrc("/images/campaign/grave-altar-grillz-poster.jpg");
+                        }}
+                        className="underline hover:text-white"
+                      >
+                        Iced Grillz
+                      </button>
+                      <span>•</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVideoSrc("/videos/grave-altar-cross.mp4");
+                          setPosterSrc("/images/campaign/grave-altar-cross-poster.jpg");
+                        }}
+                        className="underline hover:text-white"
+                      >
+                        Holy Cross
+                      </button>
+                      <span>•</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVideoSrc("/videos/model-solitaire-ring.mp4");
+                          setPosterSrc("/images/products/ring-001-front.jpg");
+                        }}
                         className="underline hover:text-white"
                       >
                         Solitaire Ring
@@ -605,42 +801,61 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                       <span>•</span>
                       <button
                         type="button"
-                        onClick={() => setVideoSrc("/videos/model-necklace-riviere.mp4")}
+                        onClick={() => {
+                          setVideoSrc("/videos/model-necklace-riviere.mp4");
+                          setPosterSrc("/images/products/necklace-001-front.jpg");
+                        }}
                         className="underline hover:text-white"
                       >
                         Rivière Necklace
                       </button>
-                      <span>•</span>
-                      <button
-                        type="button"
-                        onClick={() => setVideoSrc("/videos/model-emerald-cascade.mp4")}
-                        className="underline hover:text-white"
-                      >
-                        Emerald Cascade
-                      </button>
-                      <span>•</span>
-                      <button
-                        type="button"
-                        onClick={() => setVideoSrc("/videos/model-earrings-chandelier.mp4")}
-                        className="underline hover:text-white"
-                      >
-                        Chandelier Drop
-                      </button>
                     </div>
                   </div>
 
+                  {/* Poster / Cover Image URL */}
                   <div>
-                    <label className="block text-[10px] font-mono uppercase tracking-wider text-white/50 mb-1">
-                      Video Poster / Cover Image URL
-                    </label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-[10px] font-mono uppercase tracking-wider text-white/50">
+                        Video Cover / Poster Image URL
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => posterFileInputRef.current?.click()}
+                        disabled={isUploadingPoster}
+                        className="text-[10px] font-mono text-white/60 hover:text-white underline cursor-pointer"
+                      >
+                        {isUploadingPoster ? "Uploading..." : "Upload Poster Image"}
+                      </button>
+                    </div>
                     <input
                       type="text"
-                      placeholder="/images/products/ring-001-front.jpg"
+                      placeholder="/images/campaign/grave-altar-drop-poster.jpg"
                       value={posterSrc}
                       onChange={(e) => setPosterSrc(e.target.value)}
                       className="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs text-white placeholder-white/30 font-mono focus:outline-none focus:border-white/40"
                     />
                   </div>
+
+                  {/* Mini Preview */}
+                  {videoSrc && (
+                    <div className="p-2.5 rounded-xl bg-black/60 border border-white/10 flex items-center gap-3">
+                      <div className="w-10 h-16 rounded-lg bg-black overflow-hidden border border-white/20 shrink-0 relative">
+                        <video
+                          src={videoSrc}
+                          poster={posterSrc}
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="text-[11px] space-y-0.5">
+                        <span className="text-emerald-400 font-mono font-medium block">Video Ready for Stream</span>
+                        <span className="text-white/40 font-mono text-[10px] block truncate max-w-[280px]">
+                          {videoSrc}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -653,7 +868,7 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                     onChange={(e) => setVerified(e.target.checked)}
                     className="accent-white"
                   />
-                  <span>Mark as Verified Buyer</span>
+                  <span>Mark as Verified Collector</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer text-white/80">
@@ -678,11 +893,20 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSaving}
-                  className="px-5 py-2 rounded-xl bg-white text-black hover:bg-[#BFC3C8] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-md"
+                  disabled={isSaving || isUploadingVideo}
+                  className="px-5 py-2 rounded-xl bg-white text-black hover:bg-[#BFC3C8] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-md transition-all active:scale-95"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{isSaving ? "Publishing..." : "Publish Live Appraisal"}</span>
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving to Vault...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Save & Publish Video Review</span>
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -693,13 +917,15 @@ export function AdminReviewsTab({ products, onToast }: AdminReviewsTabProps) {
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Delete Customer Appraisal?"
+        title="Delete Customer Review?"
         message={
           deleteTarget
-            ? `Are you sure you want to permanently delete the appraisal submitted by "${deleteTarget.author}"? This action cannot be undone.`
+            ? `Are you sure you want to permanently delete the ${
+                deleteTarget.videoSrc ? "video review" : "review"
+              } from "${deleteTarget.author}"? It will immediately be removed from the "Seen on Clients" section.`
             : ""
         }
-        confirmLabel="Delete Appraisal"
+        confirmLabel="Delete Review"
         danger={true}
         busy={deleteBusy}
         onCancel={() => setDeleteTarget(null)}

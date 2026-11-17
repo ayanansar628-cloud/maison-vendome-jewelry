@@ -145,6 +145,18 @@ export function CustomerVideoReviewsSection() {
               const matchedProduct =
                 PRODUCTS.find((p) => p.slug === r.productSlug || p.name === r.productName) ||
                 PRODUCTS[0];
+              const categoryKey =
+                r.category ||
+                (matchedProduct.category === "rings"
+                  ? "solitaires"
+                  : matchedProduct.category === "necklaces"
+                  ? "necklaces"
+                  : matchedProduct.category === "earrings"
+                  ? "earrings"
+                  : matchedProduct.category === "bridal"
+                  ? "bridal"
+                  : "solitaires");
+
               return {
                 id: r.id,
                 author: r.author,
@@ -153,15 +165,13 @@ export function CustomerVideoReviewsSection() {
                 rating: r.rating,
                 quote: r.title,
                 detailReview: r.comment,
-                category: "solitaires" as const,
+                category: categoryKey as any,
                 videoSrc: r.videoSrc,
                 posterSrc: r.posterSrc || matchedProduct.primaryImage,
                 product: matchedProduct,
               };
             });
-            const existingIds = new Set(mapped.map((m) => m.id));
-            const remainingDefaults = VIDEO_REVIEWS.filter((def) => !existingIds.has(def.id));
-            setLiveVideoReviews([...mapped, ...remainingDefaults]);
+            setLiveVideoReviews(mapped);
           }
         }
       })
