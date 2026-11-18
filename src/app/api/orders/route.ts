@@ -404,7 +404,10 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: "Order not found." }, { status: 404 });
       }
 
-      return NextResponse.json({ order });
+      return NextResponse.json(
+        { order },
+        { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+      );
     }
 
     // 2. Authenticated customer order history lookup
@@ -414,7 +417,10 @@ export async function GET(request: Request) {
     }
 
     const orders = await getOrdersByCustomerId(customer.id);
-    return NextResponse.json({ orders });
+    return NextResponse.json(
+      { orders },
+      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+    );
   } catch (error) {
     console.error("Fetch Orders Error:", error);
     return NextResponse.json({ error: "Failed to fetch orders." }, { status: 500 });

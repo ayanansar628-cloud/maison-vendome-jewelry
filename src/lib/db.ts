@@ -622,7 +622,14 @@ export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | nu
     const details = await headBlob(BLOB_DB_PATH).catch(() => null);
     if (!details?.url) return cachedDb;
 
-    const res = await fetch(`${details.url}?t=${Date.now()}`, { cache: "no-store" });
+    const fetchTarget = details.downloadUrl || `${details.url}?download=1&_t=${Date.now()}`;
+    const res = await fetch(fetchTarget, {
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        Pragma: "no-cache",
+      },
+    });
     if (!res.ok) return cachedDb;
 
     const remoteDb = (await res.json()) as DatabaseSchema;
@@ -632,11 +639,13 @@ export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | nu
       lastSyncTimestamp = Date.now();
       try {
         await fs.promises.writeFile(DB_FILE, JSON.stringify(remoteDb, null, 2), "utf-8");
-      } catch { }
+      } catch {}
       return cachedDb;
     }
-  } catch (err) {
-    console.warn("syncDbFromBlob non-fatal warning:", err);
+  } catch (err: any) {
+    if (err?.digest !== "HANGING_PROMISE_REJECTION") {
+      console.warn("syncDbFromBlob non-fatal warning:", err);
+    }
   }
   return cachedDb;
 }
@@ -682,6 +691,7 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
               addRandomSuffix: false,
               allowOverwrite: true,
               contentType: "application/json",
+              cacheControlMaxAge: 0,
             });
             lastSyncTimestamp = Date.now();
           } catch (blobErr) {
