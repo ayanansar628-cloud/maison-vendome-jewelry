@@ -6,6 +6,7 @@ import {
   updateCategoryRecord,
   deleteCategoryRecord,
   recordAuditLog,
+  syncDbFromBlob,
 } from "@/lib/db";
 
 export async function GET() {
@@ -15,6 +16,7 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
     }
 
+    await syncDbFromBlob().catch(() => {});
     const categories = getEffectiveCategories({ includeUnpublished: true });
     return NextResponse.json({ categories });
   } catch (error) {

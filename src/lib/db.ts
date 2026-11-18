@@ -222,14 +222,14 @@ export interface AuditLogEntry {
   id: string;
   action: string;
   entityType:
-    | "product"
-    | "category"
-    | "order"
-    | "customer"
-    | "discount"
-    | "settings"
-    | "communication"
-    | "import_export";
+  | "product"
+  | "category"
+  | "order"
+  | "customer"
+  | "discount"
+  | "settings"
+  | "communication"
+  | "import_export";
   entityId?: string;
   summary: string;
   actor: string;
@@ -607,9 +607,17 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
 
 const BLOB_DB_PATH = "db/maison-vendome-db.json";
 
-export async function syncDbFromBlob(): Promise<DatabaseSchema | null> {
+let lastSyncTimestamp = 0;
+const SYNC_THROTTLE_MS = 1000;
+
+export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | null> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return cachedDb;
-  if (process.env.NEXT_PHASE === "phase-production-build") return cachedDb;
+
+  const now = Date.now();
+  if (!force && cachedDb && now - lastSyncTimestamp < SYNC_THROTTLE_MS) {
+    return cachedDb;
+  }
+
   try {
     const details = await headBlob(BLOB_DB_PATH).catch(() => null);
     if (!details?.url) return cachedDb;
@@ -621,9 +629,10 @@ export async function syncDbFromBlob(): Promise<DatabaseSchema | null> {
     if (remoteDb && typeof remoteDb === "object") {
       ensureSchemaDefaults(remoteDb);
       cachedDb = remoteDb;
+      lastSyncTimestamp = Date.now();
       try {
         await fs.promises.writeFile(DB_FILE, JSON.stringify(remoteDb, null, 2), "utf-8");
-      } catch {}
+      } catch { }
       return cachedDb;
     }
   } catch (err) {
@@ -654,6 +663,8 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
   return new Promise((resolve, reject) => {
     writeQueue = writeQueue.then(async () => {
       try {
+        // ALWAYS hydrate from latest cloud Blob state before mutating
+        await syncDbFromBlob(true).catch(() => {});
         const current = readDb();
         updater(current);
 
@@ -661,6 +672,7 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
         await fs.promises.writeFile(tmpFile, JSON.stringify(current, null, 2), "utf-8");
         await fs.promises.rename(tmpFile, DB_FILE);
         cachedDb = current;
+        lastSyncTimestamp = Date.now();
 
         // Persist to Vercel Blob if token is available
         if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -671,6 +683,7 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
               allowOverwrite: true,
               contentType: "application/json",
             });
+            lastSyncTimestamp = Date.now();
           } catch (blobErr) {
             console.warn("Vercel Blob DB persist error:", blobErr);
           }
@@ -712,6 +725,7 @@ export async function ensureMasterAdmin(): Promise<Customer> {
 }
 
 export async function findCustomerByEmail(email: string): Promise<Customer | null> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   const normalized = email.trim().toLowerCase();
   return db.customers.find((c) => c.email.toLowerCase() === normalized) || null;
@@ -852,16 +866,19 @@ export async function createOrder(orderData: Omit<Order, "id" | "createdAt" | "u
 }
 
 export async function getOrdersByCustomerId(customerId: string): Promise<Order[]> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   return db.orders.filter((o) => o.customerId === customerId);
 }
 
 export async function getOrderById(orderId: string): Promise<Order | null> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   return db.orders.find((o) => o.id === orderId) || null;
 }
 
 export async function getAllOrders(): Promise<Order[]> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   return db.orders;
 }
@@ -945,8 +962,8 @@ export async function decrementStockOnOrder(
         ov?.stockCount !== undefined
           ? ov.stockCount
           : custom?.stockCount !== undefined
-          ? custom.stockCount
-          : undefined;
+            ? custom.stockCount
+            : undefined;
 
       if (knownStock !== undefined) {
         const nextStock = Math.max(0, knownStock - qty);
@@ -993,16 +1010,16 @@ function resolveProductAvailability(
     ov?.stockCount !== undefined
       ? ov.stockCount
       : custom?.stockCount !== undefined
-      ? custom.stockCount
-      : undefined;
+        ? custom.stockCount
+        : undefined;
 
   const explicitStatus = ov?.availabilityStatus ?? custom?.availabilityStatus;
   const explicitInStock =
     ov?.inStock !== undefined
       ? ov.inStock
       : custom?.inStock !== undefined
-      ? custom.inStock
-      : baseInStock;
+        ? custom.inStock
+        : baseInStock;
 
   let availabilityStatus: ProductAvailabilityStatus =
     explicitStatus || (explicitInStock ? "available" : "out_of_stock");
@@ -1035,15 +1052,15 @@ function mergeProductRecord(
     ov?.customPrice && ov.customPrice > 0
       ? ov.customPrice
       : customMeta?.basePrice && customMeta.basePrice > 0
-      ? customMeta.basePrice
-      : prod.price;
+        ? customMeta.basePrice
+        : prod.price;
 
   const rawDiscount =
     ov?.discountPercent !== undefined
       ? ov.discountPercent
       : customMeta?.discountPercent !== undefined
-      ? customMeta.discountPercent
-      : 0;
+        ? customMeta.discountPercent
+        : 0;
   const discountPercent = Math.max(0, Math.min(90, Math.round(rawDiscount || 0)));
 
   const effectivePrice =
@@ -1053,19 +1070,19 @@ function mergeProductRecord(
     ov?.originalPriceOverride && ov.originalPriceOverride > effectivePrice
       ? ov.originalPriceOverride
       : discountPercent > 0
-      ? basePrice
-      : ov?.customPrice && ov.customPrice < prod.price
-      ? prod.price
-      : prod.originalPrice && prod.originalPrice > effectivePrice
-      ? prod.originalPrice
-      : undefined;
+        ? basePrice
+        : ov?.customPrice && ov.customPrice < prod.price
+          ? prod.price
+          : prod.originalPrice && prod.originalPrice > effectivePrice
+            ? prod.originalPrice
+            : undefined;
 
   const mergedGallery =
     ov?.galleryImages && ov.galleryImages.length > 0
       ? ov.galleryImages
       : prod.galleryImages && prod.galleryImages.length > 0
-      ? prod.galleryImages
-      : [prod.primaryImage];
+        ? prod.galleryImages
+        : [prod.primaryImage];
   const primaryImage = ov?.primaryImage || mergedGallery[0] || prod.primaryImage;
   const secondaryImage = ov?.secondaryImage || mergedGallery[1] || primaryImage;
 
@@ -1510,6 +1527,7 @@ export async function deleteCategoryRecord(idOrSlug: string): Promise<boolean> {
 // DISCOUNT & PROMO CODE REPOSITORY
 // ==========================================
 export async function getAllDiscounts(): Promise<DiscountCoupon[]> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   return db.discounts || [];
 }
@@ -1738,6 +1756,7 @@ export async function incrementDiscountUsage(code: string): Promise<void> {
 // CUSTOMER MANAGEMENT (ADMIN)
 // ==========================================
 export async function getAllCustomers(): Promise<Customer[]> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   return db.customers;
 }
@@ -2093,6 +2112,7 @@ export async function updateStoreSettings(
 // REVIEWS REPOSITORY
 // ==========================================
 export async function getAllReviews(): Promise<Review[]> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   return db.reviews || [...INITIAL_REVIEWS];
 }

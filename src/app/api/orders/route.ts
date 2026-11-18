@@ -12,6 +12,7 @@ import {
   saveOrUpdateAddress,
   getOrdersByCustomerId,
   getOrderById,
+  syncDbFromBlob,
   OrderItem,
   Customer,
 } from "@/lib/db";
@@ -372,6 +373,7 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
   try {
+    await syncDbFromBlob().catch(() => {});
     const { searchParams } = new URL(request.url);
     const orderId = searchParams.get("orderId");
     const email = searchParams.get("email");
