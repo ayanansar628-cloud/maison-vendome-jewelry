@@ -607,20 +607,19 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
 
 const BLOB_DB_PATH = "db/maison-vendome-db.json";
 
-let lastSyncTimestamp = 0;
-const SYNC_THROTTLE_MS = 1000;
+let lastKnownEtag = "";
 
 export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | null> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return cachedDb;
 
-  const now = Date.now();
-  if (!force && cachedDb && now - lastSyncTimestamp < SYNC_THROTTLE_MS) {
-    return cachedDb;
-  }
-
   try {
     const details = await headBlob(BLOB_DB_PATH).catch(() => null);
     if (!details?.url) return cachedDb;
+
+    // If cached in memory and ETag is identical, data is already fresh!
+    if (!force && cachedDb && details.etag && details.etag === lastKnownEtag) {
+      return cachedDb;
+    }
 
     const fetchTarget = details.downloadUrl || `${details.url}?download=1&_t=${Date.now()}`;
     const res = await fetch(fetchTarget, {
@@ -636,7 +635,7 @@ export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | nu
     if (remoteDb && typeof remoteDb === "object") {
       ensureSchemaDefaults(remoteDb);
       cachedDb = remoteDb;
-      lastSyncTimestamp = Date.now();
+      if (details.etag) lastKnownEtag = details.etag;
       try {
         await fs.promises.writeFile(DB_FILE, JSON.stringify(remoteDb, null, 2), "utf-8");
       } catch {}
@@ -672,8 +671,10 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
   return new Promise((resolve, reject) => {
     writeQueue = writeQueue.then(async () => {
       try {
-        // ALWAYS hydrate from latest cloud Blob state before mutating
-        await syncDbFromBlob(true).catch(() => {});
+        // If not loaded yet, sync from Blob once
+        if (!cachedDb) {
+          await syncDbFromBlob(true).catch(() => {});
+        }
         const current = readDb();
         updater(current);
 
@@ -681,19 +682,20 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
         await fs.promises.writeFile(tmpFile, JSON.stringify(current, null, 2), "utf-8");
         await fs.promises.rename(tmpFile, DB_FILE);
         cachedDb = current;
-        lastSyncTimestamp = Date.now();
 
         // Persist to Vercel Blob if token is available
         if (process.env.BLOB_READ_WRITE_TOKEN) {
           try {
-            await putBlob(BLOB_DB_PATH, JSON.stringify(current, null, 2), {
+            const blobResult = await putBlob(BLOB_DB_PATH, JSON.stringify(current, null, 2), {
               access: "public",
               addRandomSuffix: false,
               allowOverwrite: true,
               contentType: "application/json",
               cacheControlMaxAge: 0,
             });
-            lastSyncTimestamp = Date.now();
+            if (blobResult?.etag) {
+              lastKnownEtag = blobResult.etag;
+            }
           } catch (blobErr) {
             console.warn("Vercel Blob DB persist error:", blobErr);
           }
