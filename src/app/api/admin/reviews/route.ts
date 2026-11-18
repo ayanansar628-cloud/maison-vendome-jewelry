@@ -41,9 +41,14 @@ export async function POST(request: Request) {
       productSlug,
       videoSrc,
       posterSrc,
+      videoUrl,
+      posterUrl,
       verified = true,
       status = "approved",
     } = body;
+
+    const resolvedVideoSrc = videoSrc || videoUrl;
+    const resolvedPosterSrc = posterSrc || posterUrl;
 
     if (!author || typeof author !== "string" || !author.trim()) {
       return NextResponse.json({ error: "Author name is required." }, { status: 400 });
@@ -67,8 +72,8 @@ export async function POST(request: Request) {
       comment: comment.trim(),
       productName: String(productName || "Haute Joaillerie").trim(),
       productSlug: String(productSlug || "all").trim(),
-      videoSrc: videoSrc ? String(videoSrc).trim() : undefined,
-      posterSrc: posterSrc ? String(posterSrc).trim() : undefined,
+      videoSrc: resolvedVideoSrc ? String(resolvedVideoSrc).trim() : undefined,
+      posterSrc: resolvedPosterSrc ? String(resolvedPosterSrc).trim() : undefined,
       helpfulCount: Math.floor(Math.random() * 20) + 5,
       status: status === "pending" ? "pending" : "approved",
     };

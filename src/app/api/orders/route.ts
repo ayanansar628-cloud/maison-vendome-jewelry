@@ -376,30 +376,39 @@ export async function GET(request: Request) {
     const orderId = searchParams.get("orderId");
     const email = searchParams.get("email");
 
-    // Public lookup by orderId & email (e.g. tracking page for guest)
-    if (orderId && email) {
-      const order = await getOrderById(orderId);
-      if (!order || order.customerEmail.toLowerCase() !== email.trim().toLowerCase()) {
+    // 1. Order lookup by Order ID (used by /track-order, /order-success/[orderId])
+    if (orderId && orderId.trim()) {
+      const order = await getOrderById(orderId.trim());
+      if (!order) {
         return NextResponse.json(
-          { error: "No matching order found for this Order ID and Email address." },
+          { error: "No matching order found for this Order ID." },
           { status: 404 }
         );
       }
+
+      // If email provided, verify it matches
+      if (email && email.trim()) {
+        if (order.customerEmail.toLowerCase() !== email.trim().toLowerCase()) {
+          return NextResponse.json(
+            { error: "Order ID and email address do not match." },
+            { status: 404 }
+          );
+        }
+      }
+
+      // If authenticated as a different customer, prevent cross-tenant access
+      const customer = await getAuthenticatedCustomer();
+      if (customer && customer.role !== "admin" && order.customerId && order.customerId !== customer.id) {
+        return NextResponse.json({ error: "Order not found." }, { status: 404 });
+      }
+
       return NextResponse.json({ order });
     }
 
-    // Authenticated customer lookup
+    // 2. Authenticated customer order history lookup
     const customer = await getAuthenticatedCustomer();
     if (!customer) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-    }
-
-    if (orderId) {
-      const order = await getOrderById(orderId);
-      if (!order || (order.customerId !== customer.id && customer.role !== "admin")) {
-        return NextResponse.json({ error: "Order not found." }, { status: 404 });
-      }
-      return NextResponse.json({ order });
     }
 
     const orders = await getOrdersByCustomerId(customer.id);
