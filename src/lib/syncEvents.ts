@@ -3,7 +3,12 @@
  * Instantly broadcasts updates across tabs, windows, and components without needing browser refresh.
  */
 
-export type SyncEventType = "CATALOG_UPDATED" | "REVIEWS_UPDATED" | "DISCOUNTS_UPDATED" | "ALL";
+export type SyncEventType =
+  | "CATALOG_UPDATED"
+  | "REVIEWS_UPDATED"
+  | "DISCOUNTS_UPDATED"
+  | "ORDERS_UPDATED"
+  | "ALL";
 
 const CHANNEL_NAME = "maison_realtime_sync";
 
@@ -28,6 +33,9 @@ export function notifyRealtimeUpdate(type: SyncEventType = "CATALOG_UPDATED") {
     window.dispatchEvent(new Event("maison_catalog_updated"));
     if (type === "REVIEWS_UPDATED" || type === "ALL") {
       window.dispatchEvent(new Event("maison_reviews_updated"));
+    }
+    if (type === "ORDERS_UPDATED" || type === "ALL") {
+      window.dispatchEvent(new Event("maison_orders_updated"));
     }
   } catch {}
 
@@ -73,10 +81,12 @@ export function subscribeToRealtimeUpdates(
   };
   const handleCatalog = () => callback("CATALOG_UPDATED");
   const handleReviews = () => callback("REVIEWS_UPDATED");
+  const handleOrders = () => callback("ORDERS_UPDATED");
 
   window.addEventListener("maison_sync_event", handleLocal);
   window.addEventListener("maison_catalog_updated", handleCatalog);
   window.addEventListener("maison_reviews_updated", handleReviews);
+  window.addEventListener("maison_orders_updated", handleOrders);
 
   // 3. Listen on storage event (triggered by other tabs)
   const handleStorage = (e: StorageEvent) => {
@@ -109,6 +119,7 @@ export function subscribeToRealtimeUpdates(
     window.removeEventListener("maison_sync_event", handleLocal);
     window.removeEventListener("maison_catalog_updated", handleCatalog);
     window.removeEventListener("maison_reviews_updated", handleReviews);
+    window.removeEventListener("maison_orders_updated", handleOrders);
     window.removeEventListener("storage", handleStorage);
     window.removeEventListener("focus", handleVisibility);
     if (typeof document !== "undefined") {

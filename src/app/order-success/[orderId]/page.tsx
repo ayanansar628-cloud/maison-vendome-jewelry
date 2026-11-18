@@ -15,6 +15,7 @@ import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Order } from "@/lib/db";
+import { subscribeToRealtimeUpdates } from "@/lib/syncEvents";
 
 function OrderSuccessContent() {
   const params = useParams();
@@ -28,23 +29,42 @@ function OrderSuccessContent() {
   useEffect(() => {
     if (!orderId) return;
 
-    const fetchOrder = async () => {
+    const fetchOrder = async (isInitial = false) => {
       try {
-        const res = await fetch(`/api/orders?orderId=${encodeURIComponent(orderId)}`);
+        const res = await fetch(`/api/orders?orderId=${encodeURIComponent(orderId)}`, {
+          cache: "no-store",
+        });
         const data = await res.json();
         if (res.ok && data.order) {
           setOrder(data.order);
-        } else {
+        } else if (isInitial) {
           setError(data.error || "Order details could not be retrieved.");
         }
       } catch {
-        setError("Network connection issue.");
+        if (isInitial) setError("Network connection issue.");
       } finally {
-        setIsLoading(false);
+        if (isInitial) setIsLoading(false);
       }
     };
 
-    fetchOrder();
+    fetchOrder(true);
+
+    const unsubscribe = subscribeToRealtimeUpdates((evt) => {
+      if (evt === "ORDERS_UPDATED" || evt === "ALL") {
+        fetchOrder(false);
+      }
+    });
+
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        fetchOrder(false);
+      }
+    }, 6000);
+
+    return () => {
+      unsubscribe();
+      clearInterval(interval);
+    };
   }, [orderId]);
 
   return (

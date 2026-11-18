@@ -20,6 +20,7 @@ import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Order, OrderStatus } from "@/lib/db";
+import { subscribeToRealtimeUpdates } from "@/lib/syncEvents";
 
 const TIMELINE_STEPS: { status: OrderStatus; label: string; desc: string }[] = [
   {
@@ -97,6 +98,17 @@ function TrackOrderContent() {
     }
   };
 
+  const silentFetchTracking = async (id: string, email: string) => {
+    if (!id.trim()) return;
+    try {
+      const res = await fetch(buildTrackingUrl(id, email), { cache: "no-store" });
+      const data = await res.json();
+      if (res.ok && data?.order) {
+        setOrder(data.order);
+      }
+    } catch {}
+  };
+
   useEffect(() => {
     if (!initialOrderId.trim()) return;
     let active = true;
@@ -115,6 +127,30 @@ function TrackOrderContent() {
       active = false;
     };
   }, [initialOrderId, initialEmail]);
+
+  // Real-time synchronization: instant BroadcastChannel push + 6-second heartbeat polling
+  useEffect(() => {
+    const targetId = order?.id || orderIdInput || initialOrderId;
+    const targetEmail = emailInput || initialEmail;
+    if (!targetId.trim()) return;
+
+    const unsubscribe = subscribeToRealtimeUpdates((evt) => {
+      if (evt === "ORDERS_UPDATED" || evt === "ALL") {
+        silentFetchTracking(targetId, targetEmail);
+      }
+    });
+
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        silentFetchTracking(targetId, targetEmail);
+      }
+    }, 6000);
+
+    return () => {
+      unsubscribe();
+      clearInterval(interval);
+    };
+  }, [order?.id, orderIdInput, emailInput, initialOrderId, initialEmail]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

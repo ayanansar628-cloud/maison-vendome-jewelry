@@ -11,6 +11,7 @@ import {
   PAYMENT_STATUS_BADGES,
 } from "./adminTypes";
 import type { OrderStatus, PaymentStatus } from "@/lib/db";
+import { notifyRealtimeUpdate } from "@/lib/syncEvents";
 
 interface OrderDetailDrawerProps {
   order: AdminOrderRow | null;
@@ -82,6 +83,7 @@ export function OrderDetailDrawer({
         return;
       }
       onUpdated(`Order ${order.id} updated.`);
+      notifyRealtimeUpdate("ORDERS_UPDATED");
       onClose();
     } catch {
       onError("Network error updating order.");

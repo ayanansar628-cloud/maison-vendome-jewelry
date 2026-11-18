@@ -15,6 +15,7 @@ import {
 } from "./adminTypes";
 import type { OrderStatus } from "@/lib/db";
 import { OrderDetailDrawer } from "./OrderDetailDrawer";
+import { notifyRealtimeUpdate } from "@/lib/syncEvents";
 
 interface AdminOrdersTabProps {
   orders: AdminOrderRow[];
@@ -75,6 +76,7 @@ export function AdminOrdersTab({
         `Order ${quickStatusOrder.id} updated to ${ORDER_STATUS_LABELS[quickStatusValue] || quickStatusValue}.`
       );
       setQuickStatusOrder(null);
+      notifyRealtimeUpdate("ORDERS_UPDATED");
       onRefresh();
     } catch {
       onToast("Network error updating order status.", true);

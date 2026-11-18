@@ -35,6 +35,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Customer, CustomerAddress, Order } from "@/lib/db";
+import { subscribeToRealtimeUpdates } from "@/lib/syncEvents";
 
 type AccountTab =
   | "dashboard"
@@ -135,7 +136,7 @@ export default function AccountPage() {
         if (active) setIsLoading(false);
       });
 
-    const handleFocusRefresh = () => {
+    const refreshOrdersSilently = () => {
       fetch("/api/auth/me", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
@@ -145,10 +146,29 @@ export default function AccountPage() {
         })
         .catch(() => null);
     };
+
+    const handleFocusRefresh = () => {
+      refreshOrdersSilently();
+    };
     window.addEventListener("focus", handleFocusRefresh);
+
+    const unsubscribe = subscribeToRealtimeUpdates((evt) => {
+      if (evt === "ORDERS_UPDATED" || evt === "ALL") {
+        refreshOrdersSilently();
+      }
+    });
+
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        refreshOrdersSilently();
+      }
+    }, 8000);
+
     return () => {
       active = false;
       window.removeEventListener("focus", handleFocusRefresh);
+      unsubscribe();
+      clearInterval(interval);
     };
   }, []);
 
