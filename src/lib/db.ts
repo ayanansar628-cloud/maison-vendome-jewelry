@@ -592,7 +592,9 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
   if (!Array.isArray(db.discounts)) db.discounts = getDefaultDiscounts();
   if (!db.productOverrides || typeof db.productOverrides !== "object") db.productOverrides = {};
   if (!Array.isArray(db.customProducts)) db.customProducts = [];
-  if (!Array.isArray(db.categories) || db.categories.length === 0) {
+  const legacyCategories = ["necklaces", "earrings", "bangles", "bridal", "diamonds", "gold", "new-arrivals"];
+  const hasLegacy = (db.categories || []).some((c) => legacyCategories.includes(c.slug));
+  if (!Array.isArray(db.categories) || db.categories.length === 0 || hasLegacy) {
     db.categories = getDefaultCategories();
   }
   if (!Array.isArray(db.communicationLogs)) db.communicationLogs = [];
@@ -1484,7 +1486,7 @@ export async function createCategoryRecord(data: {
     description:
       data.description?.trim() ||
       `Explore exquisite artisanal ${data.name.trim()} sculpted by Maison Vendôme master jewellers.`,
-    image: data.image?.trim() || "/images/categories/necklaces.jpg",
+    image: data.image?.trim() || "/images/collections/cat-rings.jpg",
     itemCount: 0,
     published: data.published !== undefined ? Boolean(data.published) : true,
     sortOrder: 99,
@@ -1967,7 +1969,7 @@ export async function importCatalogProductsFromRows(
         report.failed.push({ row: rowNum, identifier: name, reason: "Price must be greater than 0" });
         return;
       }
-      const category = (validCategories.has(categoryRaw) ? categoryRaw : "necklaces") as Product["category"];
+      const category = (validCategories.has(categoryRaw) ? categoryRaw : "rings") as Product["category"];
       if (sku && seenSkus.has(sku)) {
         report.skippedDuplicates += 1;
         return;

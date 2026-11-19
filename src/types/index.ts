@@ -1,7 +1,16 @@
 export type CategorySlug =
+  | "rings"
+  | "pendents-chains"
+  | "earphones"
+  | "bracelet"
+  | "ear-accessories"
+  | "caps"
+  | "belts"
+  | "keychains"
+  | "exclusive"
+  // Legacy support for demo items
   | "necklaces"
   | "earrings"
-  | "rings"
   | "bracelets"
   | "bangles"
   | "bridal"

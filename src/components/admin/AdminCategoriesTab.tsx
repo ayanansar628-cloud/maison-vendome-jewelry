@@ -26,7 +26,7 @@ export function AdminCategoriesTab({
   const [frenchName, setFrenchName] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [description, setDescription] = useState("");
-  const [image, setImage] = useState("/images/categories/necklaces.jpg");
+  const [image, setImage] = useState("/images/collections/cat-rings.jpg");
   const [published, setPublished] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -40,7 +40,7 @@ export function AdminCategoriesTab({
     setFrenchName("");
     setSubtitle("");
     setDescription("");
-    setImage("/images/categories/necklaces.jpg");
+    setImage("/images/collections/cat-rings.jpg");
     setPublished(true);
     setShowForm(true);
   };

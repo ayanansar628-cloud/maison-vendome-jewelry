@@ -135,7 +135,7 @@ export async function POST(request: Request) {
     const description =
       String(body.description || "").trim() ||
       `${name} — Handcrafted Place Vendôme haute joaillerie creation sculpted in precious metals and certified natural gemstones.`;
-    const category = String(body.category || "necklaces").trim();
+    const category = String(body.category || "rings").trim();
 
     const images =
       Array.isArray(body.images) && body.images.length > 0

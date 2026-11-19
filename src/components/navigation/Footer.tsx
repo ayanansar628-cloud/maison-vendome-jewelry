@@ -191,28 +191,53 @@ export function Footer() {
               {openMobileAccordion === "jewellery" && (
                 <ul className="pt-2 pb-1 space-y-2.5 text-xs text-white/70 pl-2 animate-in fade-in duration-200">
                   <li>
-                    <Link href="/shop?category=necklaces" prefetch={true} className="hover:text-white block py-1">
-                      Necklaces & Sautoirs
-                    </Link>
-                  </li>
-                  <li>
                     <Link href="/shop?category=rings" prefetch={true} className="hover:text-white block py-1">
-                      Solitaire Rings
+                      Rings
                     </Link>
                   </li>
                   <li>
-                    <Link href="/shop?category=earrings" prefetch={true} className="hover:text-white block py-1">
-                      Fine Earrings
+                    <Link href="/shop?category=pendents-chains" prefetch={true} className="hover:text-white block py-1">
+                      Pendents & Chains
                     </Link>
                   </li>
                   <li>
-                    <Link href="/shop?category=bracelets" prefetch={true} className="hover:text-white block py-1">
-                      Bracelets & Rivières
+                    <Link href="/shop?category=earphones" prefetch={true} className="hover:text-white block py-1">
+                      Earphones
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=bracelet" prefetch={true} className="hover:text-white block py-1">
+                      Bracelet
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=ear-accessories" prefetch={true} className="hover:text-white block py-1">
+                      Ear accessories
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=caps" prefetch={true} className="hover:text-white block py-1">
+                      Caps
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=belts" prefetch={true} className="hover:text-white block py-1">
+                      Belts
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=keychains" prefetch={true} className="hover:text-white block py-1">
+                      Keychains
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shop?category=exclusive" prefetch={true} className="hover:text-white block py-1">
+                      Exclusive
                     </Link>
                   </li>
                   <li>
                     <Link href="/shop" prefetch={true} className="hover:text-white block py-1">
-                      The Complete Collection
+                      All Collections
                     </Link>
                   </li>
                 </ul>
@@ -311,32 +336,57 @@ export function Footer() {
           {/* Shop Categories (Desktop >= md) */}
           <div className="hidden md:block">
             <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#BFC3C8] font-semibold mb-4">
-              High Jewellery
+              Categories
             </h4>
             <ul className="space-y-2.5 text-xs text-white/60">
               <li>
-                <Link href="/shop?category=necklaces" prefetch={true} className="hover:text-white transition-colors">
-                  Necklaces & Sautoirs
-                </Link>
-              </li>
-              <li>
                 <Link href="/shop?category=rings" prefetch={true} className="hover:text-white transition-colors">
-                  Solitaire Rings
+                  Rings
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=earrings" prefetch={true} className="hover:text-white transition-colors">
-                  Fine Earrings
+                <Link href="/shop?category=pendents-chains" prefetch={true} className="hover:text-white transition-colors">
+                  Pendents & Chains
                 </Link>
               </li>
               <li>
-                <Link href="/shop?category=bracelets" prefetch={true} className="hover:text-white transition-colors">
-                  Bracelets & Rivières
+                <Link href="/shop?category=earphones" prefetch={true} className="hover:text-white transition-colors">
+                  Earphones
+                </Link>
+              </li>
+              <li>
+                <Link href="/shop?category=bracelet" prefetch={true} className="hover:text-white transition-colors">
+                  Bracelet
+                </Link>
+              </li>
+              <li>
+                <Link href="/shop?category=ear-accessories" prefetch={true} className="hover:text-white transition-colors">
+                  Ear accessories
+                </Link>
+              </li>
+              <li>
+                <Link href="/shop?category=caps" prefetch={true} className="hover:text-white transition-colors">
+                  Caps
+                </Link>
+              </li>
+              <li>
+                <Link href="/shop?category=belts" prefetch={true} className="hover:text-white transition-colors">
+                  Belts
+                </Link>
+              </li>
+              <li>
+                <Link href="/shop?category=keychains" prefetch={true} className="hover:text-white transition-colors">
+                  Keychains
+                </Link>
+              </li>
+              <li>
+                <Link href="/shop?category=exclusive" prefetch={true} className="hover:text-white transition-colors">
+                  Exclusive
                 </Link>
               </li>
               <li>
                 <Link href="/shop" prefetch={true} className="hover:text-white transition-colors">
-                  The Complete Collection
+                  All Collections
                 </Link>
               </li>
             </ul>

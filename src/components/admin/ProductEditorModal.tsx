@@ -458,11 +458,15 @@ export function ProductEditorModal({
                 ))
               ) : (
                 <>
-                  <option value="necklaces">Necklaces</option>
                   <option value="rings">Rings</option>
-                  <option value="earrings">Earrings</option>
-                  <option value="bracelets">Bracelets</option>
-                  <option value="bridal">Bridal & High Jewellery</option>
+                  <option value="pendents-chains">Pendents & Chains</option>
+                  <option value="earphones">Earphones</option>
+                  <option value="bracelet">Bracelet</option>
+                  <option value="ear-accessories">Ear accessories</option>
+                  <option value="caps">Caps</option>
+                  <option value="belts">Belts</option>
+                  <option value="keychains">Keychains</option>
+                  <option value="exclusive">Exclusive</option>
                 </>
               )}
             </select>

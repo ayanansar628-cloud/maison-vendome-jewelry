@@ -11,14 +11,16 @@ interface CategoryPill {
 }
 
 const PILLS: CategoryPill[] = [
-  { id: "new", label: "New arrivals", href: "/shop?sort=newest" },
-  { id: "bestsellers", label: "Best sellers", href: "/shop?sort=bestsellers" },
+  { id: "all", label: "All Collections", href: "/shop" },
   { id: "rings", label: "Rings", href: "/shop?category=rings" },
-  { id: "necklaces", label: "Necklaces", href: "/shop?category=necklaces" },
-  { id: "earrings", label: "Earrings", href: "/shop?category=earrings" },
-  { id: "bracelets", label: "Bracelets", href: "/shop?category=bracelets" },
-  { id: "bridal", label: "Royal Bridal", href: "/shop?category=bridal" },
-  { id: "all", label: "All Creations", href: "/shop" },
+  { id: "pendents-chains", label: "Pendents & Chains", href: "/shop?category=pendents-chains" },
+  { id: "earphones", label: "Earphones", href: "/shop?category=earphones" },
+  { id: "bracelet", label: "Bracelet", href: "/shop?category=bracelet" },
+  { id: "ear-accessories", label: "Ear accessories", href: "/shop?category=ear-accessories" },
+  { id: "caps", label: "Caps", href: "/shop?category=caps" },
+  { id: "belts", label: "Belts", href: "/shop?category=belts" },
+  { id: "keychains", label: "Keychains", href: "/shop?category=keychains" },
+  { id: "exclusive", label: "Exclusive", href: "/shop?category=exclusive" },
 ];
 
 export function CategoryPillBar({

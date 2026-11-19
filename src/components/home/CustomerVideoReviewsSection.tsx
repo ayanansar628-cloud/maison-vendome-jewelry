@@ -150,11 +150,11 @@ export function CustomerVideoReviewsSection() {
               r.category ||
               (matchedProduct.category === "rings"
                 ? "solitaires"
-                : matchedProduct.category === "necklaces"
+                : matchedProduct.category === "necklaces" || matchedProduct.category === "pendents-chains"
                 ? "necklaces"
-                : matchedProduct.category === "earrings"
+                : matchedProduct.category === "earrings" || matchedProduct.category === "ear-accessories"
                 ? "earrings"
-                : matchedProduct.category === "bridal"
+                : matchedProduct.category === "bridal" || matchedProduct.category === "exclusive"
                 ? "bridal"
                 : "solitaires");
 

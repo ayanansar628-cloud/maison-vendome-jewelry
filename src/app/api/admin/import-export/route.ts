@@ -50,7 +50,7 @@ export async function GET(request: Request) {
           {
             Name: "L'Aurore Diamond Drop Pendant",
             SKU: "MV-NEC-901",
-            Category: "necklaces",
+            Category: "pendents-chains",
             PriceUSD: "14500",
             OriginalPriceUSD: "16000",
             DiscountPercent: "10",

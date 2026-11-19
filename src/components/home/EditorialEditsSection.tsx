@@ -36,19 +36,19 @@ const EDITS: EditorialEdit[] = [
     description:
       "Displaying the legendary forest hue known to gemologists as 'Le Jardin'. Flanked by 22 carats of graduated marquise diamonds.",
     image: "/images/products/necklace-emerald-1.jpg",
-    href: "/shop?category=necklaces",
-    buttonLabel: "Shop Necklaces ↗",
+    href: "/shop?category=pendents-chains",
+    buttonLabel: "Shop Pendents & Chains ↗",
   },
   {
     number: "03",
-    tag: "THE RIVIÈRE EDIT",
+    tag: "THE BRACELET EDIT",
     title: "I'm All Ears & Rivières.",
     headline: "38.50ct Graduating Diamond Rivière",
     description:
       "Cascading effortlessly over the collarbone with fluid platinum articulation. Handcrafted at 12 Place Vendôme.",
     image: "/images/products/necklace-002-front.jpg",
-    href: "/shop?category=bracelets",
-    buttonLabel: "Shop Rivières ↗",
+    href: "/shop?category=bracelet",
+    buttonLabel: "Shop Bracelets ↗",
   },
 ];
 

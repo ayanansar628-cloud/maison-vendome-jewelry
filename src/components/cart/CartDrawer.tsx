@@ -148,10 +148,10 @@ export function CartDrawer() {
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     {[
-                      { name: "Solitaire Rings", href: "/shop?category=rings", tag: "Rings" },
-                      { name: "Necklaces & Sautoirs", href: "/shop?category=necklaces", tag: "Necklaces" },
-                      { name: "Fine Earrings", href: "/shop?category=earrings", tag: "Earrings" },
-                      { name: "Bracelets & Rivières", href: "/shop?category=bracelets", tag: "Bracelets" },
+                      { name: "Rings", href: "/shop?category=rings", tag: "Rings" },
+                      { name: "Pendents & Chains", href: "/shop?category=pendents-chains", tag: "Chains" },
+                      { name: "Bracelet", href: "/shop?category=bracelet", tag: "Bracelet" },
+                      { name: "Ear accessories", href: "/shop?category=ear-accessories", tag: "Ears" },
                     ].map((cat) => (
                       <Link
                         key={cat.href}

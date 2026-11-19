@@ -215,12 +215,16 @@ export function Header() {
           {/* Numbered Category Navigation */}
           <nav className="flex flex-col space-y-3.5 my-auto py-6">
             {[
-              { num: "01", label: "Solitaire Rings", href: "/shop?category=rings" },
-              { num: "02", label: "Necklaces & Rivières", href: "/shop?category=necklaces" },
-              { num: "03", label: "Diamond Bracelets", href: "/shop?category=bracelets" },
-              { num: "04", label: "Fine Earrings", href: "/shop?category=earrings" },
-              { num: "05", label: "Royal Bridal Parures", href: "/shop?category=bridal" },
-              { num: "06", label: "All Masterpieces", href: "/shop" },
+              { num: "01", label: "Rings", href: "/shop?category=rings" },
+              { num: "02", label: "Pendents & Chains", href: "/shop?category=pendents-chains" },
+              { num: "03", label: "Earphones", href: "/shop?category=earphones" },
+              { num: "04", label: "Bracelet", href: "/shop?category=bracelet" },
+              { num: "05", label: "Ear accessories", href: "/shop?category=ear-accessories" },
+              { num: "06", label: "Caps", href: "/shop?category=caps" },
+              { num: "07", label: "Belts", href: "/shop?category=belts" },
+              { num: "08", label: "Keychains", href: "/shop?category=keychains" },
+              { num: "09", label: "Exclusive", href: "/shop?category=exclusive" },
+              { num: "10", label: "All Collections", href: "/shop" },
             ].map((item) => (
               <Link
                 key={item.num}

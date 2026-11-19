@@ -41,12 +41,14 @@ function ShopContent() {
     return liveProducts.filter((p) => {
       // Category filter
       if (selectedCategory !== "all") {
-        if (selectedCategory === "diamonds") {
-          if (!p.gemstone.includes("Diamond")) return false;
-        } else if (selectedCategory === "gold") {
-          if (!p.metal.includes("Gold")) return false;
-        } else if (selectedCategory === "new-arrivals") {
-          if (!p.isNew) return false;
+        if (selectedCategory === "pendents-chains") {
+          if (p.category !== "pendents-chains" && p.category !== "necklaces") return false;
+        } else if (selectedCategory === "bracelet") {
+          if (p.category !== "bracelet" && p.category !== "bracelets" && p.category !== "bangles") return false;
+        } else if (selectedCategory === "ear-accessories") {
+          if (p.category !== "ear-accessories" && p.category !== "earrings") return false;
+        } else if (selectedCategory === "exclusive") {
+          if (p.category !== "exclusive" && p.category !== "bridal") return false;
         } else if (p.category !== selectedCategory) {
           return false;
         }
