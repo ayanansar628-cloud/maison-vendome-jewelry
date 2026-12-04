@@ -698,12 +698,17 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* 3. PAYMENT METHOD: EXCLUSIVELY CASH ON DELIVERY */}
+              {/* 3. PAYMENT METHOD: COD & PARTIAL COD */}
               <div className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0e] border border-white/15 shadow-xl space-y-4">
-                <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
-                  <Banknote className="w-5 h-5 text-white" />
-                  <span>3. Payment Method: Cash on Delivery</span>
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
+                    <Banknote className="w-5 h-5 text-white" />
+                    <span>3. Payment Method</span>
+                  </h2>
+                  <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-mono uppercase tracking-wider">
+                    Partially COD Available
+                  </span>
+                </div>
 
                 <div className="p-5 rounded-2xl bg-white/10 border-2 border-white shadow-[0_0_25px_rgba(255,255,255,0.15)] flex items-start gap-4">
                   <div className="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center shrink-0 mt-0.5">
@@ -711,18 +716,17 @@ export default function CheckoutPage() {
                   </div>
                   <div className="space-y-1">
                     <p className="font-serif text-base text-white font-medium">
-                      Cash on Delivery (Armored Courier Handover)
+                      Cash on Delivery / Partial COD Available
                     </p>
                     <p className="text-xs text-white/70 leading-relaxed font-sans">
-                      Inspect your bespoke jewellery upon delivery before handing payment to the armored courier.
-                      Cash or digital UPI/card settlement accepted at doorstep.
+                      Minimum order value <strong className="text-white">₹199</strong>. Partially COD available — confirm your order now and pay cash or UPI at your doorstep upon delivery.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 text-[11px] text-[#BFC3C8] font-mono pt-1">
                   <ShieldCheck className="w-4 h-4 text-white shrink-0" />
-                  <span>Zero advance payment required • GIA Certificate & Seal verified at doorstep</span>
+                  <span>Minimum Order ₹199 • Partially COD Available • Express Pan-India Dispatch</span>
                 </div>
               </div>
             </div>
@@ -870,24 +874,39 @@ export default function CheckoutPage() {
                   </p>
                 </div>
 
-                {/* PLACE ORDER BUTTON */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-bold text-xs uppercase tracking-[0.22em] transition-all flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(255,255,255,0.4)] cursor-pointer disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99]"
-                >
-                  {isSubmitting ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                      <span>Allocating to Vault...</span>
+                {/* PLACE ORDER BUTTON (Min Order ₹199 Guard) */}
+                {Math.round(total * 86.5) < 199 ? (
+                  <div className="space-y-3">
+                    <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs text-center">
+                      Minimum order value is <strong>₹199</strong> (Current: ₹{Math.round(total * 86.5)}). Please add items worth ₹{199 - Math.round(total * 86.5)} more.
                     </div>
-                  ) : (
-                    <>
-                      <span>Place Cash on Delivery Order</span>
+                    <Link
+                      href="/shop"
+                      className="w-full py-3.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-bold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2"
+                    >
+                      <span>Add More Items</span>
                       <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
+                    </Link>
+                  </div>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full py-4 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-bold text-xs uppercase tracking-[0.22em] transition-all flex items-center justify-center gap-2 shadow-[0_0_30px_rgba(255,255,255,0.4)] cursor-pointer disabled:opacity-50 hover:scale-[1.01] active:scale-[0.99]"
+                  >
+                    {isSubmitting ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                        <span>Confirming Order...</span>
+                      </div>
+                    ) : (
+                      <>
+                        <span>Place Order (COD / Partial COD)</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                )}
 
                 <div className="pt-2 flex items-center justify-center gap-2 text-[10px] font-mono text-white/40">
                   <Lock className="w-3.5 h-3.5 text-[#BFC3C8]" />

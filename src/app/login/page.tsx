@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail, ArrowRight, ShieldCheck } from "lucide-react";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 function LoginForm() {
   const router = useRouter();
@@ -135,6 +136,8 @@ function LoginForm() {
           )}
         </button>
       </form>
+
+      <GoogleSignInButton redirectUrl={redirectUrl} label="Continue with Google" />
 
       <div className="mt-8 pt-6 border-t border-white/10 text-center">
         <p className="text-xs text-white/60">

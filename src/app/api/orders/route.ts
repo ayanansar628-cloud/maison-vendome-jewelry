@@ -120,6 +120,17 @@ export async function POST(request: Request) {
       serverSubtotal += itemSubtotal;
     }
 
+    // Enforce Minimum Order Value ₹199
+    const serverSubtotalINR = Math.round(serverSubtotal * 86.5);
+    if (serverSubtotalINR < 199) {
+      return NextResponse.json(
+        {
+          error: `Minimum order value is ₹199 (current bag total: ₹${serverSubtotalINR}). Please add more items to proceed.`,
+        },
+        { status: 400 }
+      );
+    }
+
     let serverDiscount = 0;
     let appliedPromoCode: string | undefined = undefined;
 

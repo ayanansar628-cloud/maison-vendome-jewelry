@@ -408,18 +408,6 @@ export default function AccountPage() {
                 <ChevronRight className="w-4 h-4 text-white/30" />
               </button>
 
-              {customer.role === "admin" && (
-                <Link
-                  href="/admin/orders"
-                  className="w-full p-4 flex items-center justify-between hover:bg-white/5 active:bg-white/10 text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <Crown className="w-4 h-4 text-amber-400" />
-                    <span className="text-sm font-sans text-amber-300">Admin Orders Portal</span>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-white/30" />
-                </Link>
-              )}
             </div>
 
             {/* Logout Button */}
@@ -461,23 +449,15 @@ export default function AccountPage() {
                 <Crown className="w-5 h-5 text-[#BFC3C8]" />
               </div>
               <p className="text-[11px] text-[#BFC3C8] uppercase tracking-[0.22em] font-mono mt-1">
-                Maison Vendôme Private Collector {customer.role === "admin" ? "• [Admin]" : ""}
+                BRUIN Verified Member
               </p>
               <p className="text-xs text-white/50 font-mono mt-0.5">
-                {customer.email} • +91 {customer.mobile}
+                {customer.email} {customer.mobile ? `• +91 ${customer.mobile}` : ""}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            {customer.role === "admin" && (
-              <Link
-                href="/admin/orders"
-                className="px-4 py-2 rounded-full bg-white/10 hover:bg-white text-white hover:text-black border border-white/20 text-xs font-mono uppercase tracking-wider transition-all"
-              >
-                Admin Orders Portal ↗
-              </Link>
-            )}
             <button
               onClick={handleLogout}
               className="px-4 py-2 rounded-full border border-white/20 hover:border-red-500/50 hover:bg-red-950/30 text-white/70 hover:text-red-300 text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer"

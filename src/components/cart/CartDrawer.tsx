@@ -420,17 +420,33 @@ export function CartDrawer() {
                 </div>
               </div>
 
-              <Link
-                href="/checkout"
-                onClick={closeCart}
-                className="w-full py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-sans font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_20px_rgba(191,195,200,0.3)] group cursor-pointer"
-              >
-                <span>Proceed to Private Checkout</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+              {Math.round(total * 86.5) < 199 ? (
+                <div className="space-y-2.5">
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-[11px] text-center font-sans">
+                    Minimum order value is <strong className="font-mono">₹199</strong>. Add{" "}
+                    <strong className="font-mono">₹{199 - Math.round(total * 86.5)}</strong> more to checkout.
+                  </div>
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full py-3.5 px-6 rounded-full bg-white/10 text-white/40 font-sans font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 cursor-not-allowed border border-white/10"
+                  >
+                    <span>Minimum Order ₹199 Required</span>
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/checkout"
+                  onClick={closeCart}
+                  className="w-full py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-sans font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_20px_rgba(191,195,200,0.3)] group cursor-pointer"
+                >
+                  <span>Proceed to Private Checkout</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              )}
 
-              <p className="text-[10px] text-center text-white/40">
-                Encrypted 256-Bit SSL Checkout • Place Vendôme Vault Guarantee
+              <p className="text-[10px] text-center text-white/50">
+                Min. Order ₹199 • Partially COD Available • Encrypted 256-Bit SSL
               </p>
             </div>
           )}

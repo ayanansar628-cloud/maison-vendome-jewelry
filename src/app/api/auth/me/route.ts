@@ -5,7 +5,7 @@ import { getAddressesByCustomerId, getOrdersByCustomerId } from "@/lib/db";
 export async function GET() {
   try {
     const customer = await getAuthenticatedCustomer();
-    if (!customer) {
+    if (!customer || customer.role === "admin") {
       return NextResponse.json({ authenticated: false }, { status: 200 });
     }
 
