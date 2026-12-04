@@ -504,15 +504,15 @@ export default function AccountPage() {
                 <span className="font-serif text-3xl sm:text-4xl text-white font-light">
                   {orders.length}
                 </span>
-                <p className="text-xs text-white/50">Secured in Place Vendôme Vault</p>
+                <p className="text-xs text-white/50">Secured in BRUIN Vault</p>
               </div>
 
               <div className="p-6 rounded-3xl bg-[#0a0a0d] border border-white/10 space-y-2">
                 <span className="text-[10px] uppercase font-mono text-white/40 block">Payment Method</span>
                 <span className="font-serif text-xl sm:text-2xl text-[#E8E8E8] font-medium block">
-                  Cash on Delivery
+                  COD / Partially COD
                 </span>
-                <p className="text-xs text-emerald-400 font-mono">White-Glove Armored Handover</p>
+                <p className="text-xs text-emerald-400 font-mono">Tracked Insured Delivery (₹99)</p>
               </div>
 
               <div className="p-6 rounded-3xl bg-[#0a0a0d] border border-white/10 space-y-2">
@@ -547,7 +547,7 @@ export default function AccountPage() {
                     href="/shop"
                     className="inline-block mt-2 px-6 py-2 rounded-full bg-white text-black font-semibold text-xs uppercase tracking-wider"
                   >
-                    Explore High Jewellery Collection
+                    Explore BRUIN Collection
                   </Link>
                 </div>
               ) : (
@@ -613,7 +613,7 @@ export default function AccountPage() {
           <div className="space-y-6 animate-in fade-in duration-300">
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-2xl text-white">Your Order Archive ({orders.length})</h2>
-              <span className="text-xs font-mono text-white/50">Maison Vendôme Certified</span>
+              <span className="text-xs font-mono text-white/50">BRUIN Certified</span>
             </div>
 
             {orders.length === 0 ? (

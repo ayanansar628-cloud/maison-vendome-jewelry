@@ -83,10 +83,10 @@ export function AdminLoginCard({ onSuccess }: AdminLoginCardProps) {
           </div>
           <div>
             <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#BFC3C8]">
-              12 Place Vendôme • Administration
+              BRUIN • Administration
             </p>
             <h1 className="font-serif text-3xl sm:text-4xl text-white mt-1.5">
-              Maison Vendôme <span className="italic font-light text-[#E8E8E8]">Vault</span>
+              BRUIN <span className="italic font-light text-[#E8E8E8]">Vault</span>
             </h1>
           </div>
           <p className="text-xs text-white/55 max-w-sm mx-auto leading-relaxed">

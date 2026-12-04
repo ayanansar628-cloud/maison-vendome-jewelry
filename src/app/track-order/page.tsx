@@ -31,7 +31,7 @@ const TIMELINE_STEPS: { status: OrderStatus; label: string; desc: string }[] = [
   {
     status: "CONFIRMED",
     label: "Confirmed",
-    desc: "Order confirmed by Maison Vendôme client desk.",
+    desc: "Order confirmed by BRUIN client desk.",
   },
   {
     status: "PROCESSING",

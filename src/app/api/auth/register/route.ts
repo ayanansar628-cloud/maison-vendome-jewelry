@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     sendEmailNotification({
       to: newCustomer.email,
       recipientName: newCustomer.fullName,
-      subject: "Welcome to Maison Vendôme • Private Client Confirmation",
+      subject: "Welcome to BRUIN • Private Client Confirmation",
       template: "WELCOME",
       data: {
         customerId: newCustomer.id,

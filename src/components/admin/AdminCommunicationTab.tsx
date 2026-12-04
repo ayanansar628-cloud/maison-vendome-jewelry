@@ -270,7 +270,7 @@ export function AdminCommunicationTab({
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Exclusive Maison Vendôme Invitation"
+              placeholder="Exclusive BRUIN Invitation"
               className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
             />
           </div>

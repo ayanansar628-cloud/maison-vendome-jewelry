@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             error:
-              "Access denied. This vault is restricted to authorized Maison Vendôme administrators.",
+              "Access denied. This vault is restricted to authorized BRUIN administrators.",
           },
           { status: 403 }
         );
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({
       success: true,
-      message: "Maison Vendôme Executive Vault unlocked.",
+      message: "BRUIN Executive Vault unlocked.",
       admin: {
         id: customer.id,
         fullName: customer.fullName,

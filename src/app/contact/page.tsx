@@ -44,8 +44,8 @@ const SALONS = [
 
 const FAQS = [
   {
-    q: "How does Maison Vendôme guarantee the authenticity and quality of diamonds?",
-    a: "Every diamond exceeding 0.50 carats is accompanied by a full GIA (Gemological Institute of America) grading dossier certifying color, clarity, carat weight, and cut symmetry. In addition, our master gemologist strikes the official French State hallmark and Maison Vendôme maker's mark into the precious metal.",
+    q: "How does BRUIN guarantee the authenticity and quality of diamonds?",
+    a: "Every diamond exceeding 0.50 carats is accompanied by a full GIA (Gemological Institute of America) grading dossier certifying color, clarity, carat weight, and cut symmetry. In addition, our master gemologist strikes the official French State hallmark and BRUIN maker's mark into the precious metal.",
   },
   {
     q: "What security measures are taken during transit for high-value orders?",
@@ -57,7 +57,7 @@ const FAQS = [
   },
   {
     q: "What is your resizing and adjustment policy?",
-    a: "We offer lifetime complimentary ring resizing and chain length adjustments on all Maison Vendôme creations at any of our global private salons.",
+    a: "We offer lifetime complimentary ring resizing and chain length adjustments on all BRUIN creations at any of our global private salons.",
   },
 ];
 

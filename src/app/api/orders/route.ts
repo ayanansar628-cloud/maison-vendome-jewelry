@@ -157,7 +157,8 @@ export async function POST(request: Request) {
       appliedPromoCode = promoCheck.coupon?.code;
     }
 
-    const serverTotal = Math.max(0, serverSubtotal - serverDiscount); // Complimentary armored courier & insurance
+    const DELIVERY_FEE_USD = Number((99 / 86.5).toFixed(4));
+    const serverTotal = Math.max(0, serverSubtotal - serverDiscount) + DELIVERY_FEE_USD; // ₹99 delivery charge
 
     // 3. VALIDATE CUSTOMER DETAILS
     if (!fullName || typeof fullName !== "string" || fullName.trim().length < 2) {
@@ -278,7 +279,7 @@ export async function POST(request: Request) {
         sendEmailNotification({
           to: currentCustomer.email,
           recipientName: currentCustomer.fullName,
-          subject: "Welcome to Maison Vendôme • Private Client Registration",
+          subject: "Welcome to BRUIN • Private Client Registration",
           template: "WELCOME",
           data: { customerId: currentCustomer.id },
         }).catch(console.error);
@@ -307,7 +308,7 @@ export async function POST(request: Request) {
       subtotal: serverSubtotal,
       discount: serverDiscount > 0 ? serverDiscount : undefined,
       promoCode: appliedPromoCode,
-      shipping: 0,
+      shipping: DELIVERY_FEE_USD,
       giftWrap: Boolean(giftWrap),
       giftMessage: giftMessage ? giftMessage.trim() : undefined,
       total: serverTotal,

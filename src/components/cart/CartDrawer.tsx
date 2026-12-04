@@ -90,42 +90,21 @@ export function CartDrawer() {
             </button>
           </div>
 
-          {/* Free Armored Courier Progress Meter (Spoiled Duckie Style) */}
-          {items.length > 0 && (() => {
-            const freeThreshold = currency === "INR" ? 100000 : 1200;
-            const progress = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
-            const remaining = Math.max(0, freeThreshold - subtotal);
-            const isFree = subtotal >= freeThreshold;
-
-            return (
-              <div className="bg-[#121217] px-6 py-3 border-b border-white/10 space-y-2">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-white/80 font-sans">
-                    {isFree ? (
-                      <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                        Complimentary Armored Courier & Insurance Unlocked!
-                      </span>
-                    ) : (
-                      <span>
-                        Add <strong className="text-white font-mono">{formatPrice(remaining)}</strong> for Complimentary Armored Courier
-                      </span>
-                    )}
+          {/* Delivery Charge & Minimum Order Banner */}
+          {items.length > 0 && (
+            <div className="bg-[#121217] px-5 sm:px-6 py-3 border-b border-white/10">
+              <div className="flex items-center justify-between text-[11px] gap-2">
+                <span className="text-white/80 font-sans flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5 text-[#BFC3C8] shrink-0" />
+                  <span>
+                    Delivery: <strong className="text-white font-mono">₹99</strong> • Min. Order{" "}
+                    <strong className="text-white font-mono">₹199</strong>
                   </span>
-                  <span className="font-mono text-[10px] text-white/50">{progress}%</span>
-                </div>
-                {/* Visual Progress Bar */}
-                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className={`h-full transition-all duration-500 rounded-full ${
-                      isFree ? "bg-emerald-400" : "bg-gradient-to-r from-white/70 via-white to-[#BFC3C8]"
-                    }`}
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
+                </span>
+                <span className="font-mono text-[10px] text-emerald-400 shrink-0">Partially COD</span>
               </div>
-            );
-          })()}
+            </div>
+          )}
 
           {/* Cart Content */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -408,15 +387,17 @@ export function CartDrawer() {
                 )}
                 <div className="flex justify-between text-white/60">
                   <span className="flex items-center gap-1">
-                    <Truck className="w-3 h-3 text-[#BFC3C8]" /> White Glove Courier
+                    <Truck className="w-3 h-3 text-[#BFC3C8]" /> Delivery Charge
                   </span>
-                  <span className="text-[#BFC3C8] uppercase text-[10px] tracking-wider font-semibold">
-                    Complimentary
+                  <span className="text-white font-mono text-xs font-semibold">
+                    {formatPrice(Number((99 / 86.5).toFixed(4)))}
                   </span>
                 </div>
                 <div className="flex justify-between text-base font-serif text-white pt-2 border-t border-white/10">
                   <span>Total</span>
-                  <span className="text-[#E8E8E8] font-medium">{formatPrice(total)}</span>
+                  <span className="text-[#E8E8E8] font-medium">
+                    {formatPrice(total + Number((99 / 86.5).toFixed(4)))}
+                  </span>
                 </div>
               </div>
 

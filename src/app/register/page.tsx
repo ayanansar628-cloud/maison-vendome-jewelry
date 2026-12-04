@@ -265,7 +265,7 @@ function RegisterForm() {
 
       <div className="mt-8 pt-6 border-t border-white/10 text-center">
         <p className="text-xs text-white/60">
-          Already registered with Maison Vendôme?{" "}
+          Already registered with BRUIN?{" "}
           <Link
             href={`/login${redirectUrl ? `?redirect=${encodeURIComponent(redirectUrl)}` : ""}`}
             className="text-white hover:text-[#BFC3C8] font-semibold underline ml-1"

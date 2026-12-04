@@ -616,7 +616,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       Each creation arrives enclosed within a bespoke handmade green morocco leather coffret lined with French silk velvet.
                     </p>
                     <p>
-                      Includes the Maison Vendôme Certificate of Authenticity, GIA Master Dossier, and an archival travel pouch.
+                      Includes the BRUIN Certificate of Authenticity, GIA Master Dossier, and an archival travel pouch.
                     </p>
                   </div>
                 )}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Review, getReviewsStats } from "@/data/reviews";
 import { getAllReviews, addReviewToDb } from "@/lib/db";
+import { getAuthenticatedCustomer } from "@/lib/auth";
 
 export async function GET() {
   try {
@@ -18,20 +19,30 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const customer = await getAuthenticatedCustomer();
+    if (!customer || customer.role === "admin") {
+      return NextResponse.json(
+        { error: "Please log in to your customer account to submit a review." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const {
       author,
-      location = "Global Collector",
+      location = "Verified Buyer",
       rating,
       title,
       comment,
-      productName = "Haute Joaillerie Creation",
-      productSlug = "vendome-riviere-diamond-necklace",
+      productName = "BRUIN Creation",
+      productSlug = "bruin-creation",
       image,
     } = body;
 
+    const finalAuthor = (customer.fullName || author || "").trim();
+
     // Validation
-    if (!author || typeof author !== "string" || author.trim().length < 2) {
+    if (!finalAuthor || finalAuthor.length < 2) {
       return NextResponse.json(
         { error: "Please provide a valid client name." },
         { status: 400 }
@@ -61,7 +72,7 @@ export async function POST(request: Request) {
 
     const newReview: Review = {
       id: `rev-${Date.now()}`,
-      author: author.trim(),
+      author: finalAuthor,
       location: location.trim() || "Private Client",
       verified: true,
       rating: Math.round(rating),
@@ -85,7 +96,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       message:
-        "Your appraisal has been received with gratitude and submitted for Maison Vendôme curator review.",
+        "Your appraisal has been received with gratitude and submitted for BRUIN curator review.",
       review: newReview,
     });
   } catch (error) {

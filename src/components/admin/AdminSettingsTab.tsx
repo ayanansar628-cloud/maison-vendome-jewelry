@@ -37,7 +37,7 @@ export function AdminSettingsTab({ onToast, onRefreshParent }: AdminSettingsTabP
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const [storeName, setStoreName] = useState("Maison Vendôme");
+  const [storeName, setStoreName] = useState("BRUIN");
   const [contactEmail, setContactEmail] = useState("concierge@maisonvendome.com");
   const [contactPhone, setContactPhone] = useState("+33 1 42 68 55 00");
   const [storeAddress, setStoreAddress] = useState("12 Place Vendôme, 75001 Paris");
@@ -74,7 +74,7 @@ export function AdminSettingsTab({ onToast, onRefreshParent }: AdminSettingsTabP
           providerStatus: MessagingProviderStatus;
         };
         if (data.settings) {
-          setStoreName(data.settings.storeName || "Maison Vendôme");
+          setStoreName(data.settings.storeName || "BRUIN");
           setContactEmail(data.settings.contactEmail || "");
           setContactPhone(data.settings.contactPhone || "");
           setStoreAddress(data.settings.storeAddress || "");
@@ -127,7 +127,7 @@ export function AdminSettingsTab({ onToast, onRefreshParent }: AdminSettingsTabP
           };
           if (!active) return;
           if (data.settings) {
-            setStoreName(data.settings.storeName || "Maison Vendôme");
+            setStoreName(data.settings.storeName || "BRUIN");
             setContactEmail(data.settings.contactEmail || "");
             setContactPhone(data.settings.contactPhone || "");
             setStoreAddress(data.settings.storeAddress || "");
@@ -372,7 +372,7 @@ export function AdminSettingsTab({ onToast, onRefreshParent }: AdminSettingsTabP
                   <p className="text-[11px] text-white/50 mt-0.5">
                     {updatedAt
                       ? `Last saved ${new Date(updatedAt).toLocaleString()}`
-                      : "Default Maison Vendôme configuration"}
+                      : "Default BRUIN configuration"}
                   </p>
                 </div>
                 <button

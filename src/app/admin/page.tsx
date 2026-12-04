@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 
 export const metadata: Metadata = {
-  title: "Executive Vault Administration | Maison Vendôme",
+  title: "Executive Vault Administration | BRUIN",
   description:
-    "Private Maison Vendôme executive portal for acquisitions, discounts, catalogue pricing, and concierge management.",
+    "Private BRUIN executive portal for acquisitions, discounts, catalogue pricing, and concierge management.",
 };
 
 export default function AdminPage() {

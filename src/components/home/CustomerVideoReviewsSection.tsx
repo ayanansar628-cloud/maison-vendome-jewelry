@@ -264,7 +264,7 @@ export function CustomerVideoReviewsSection() {
               Seen on Clients
             </h2>
             <p className="text-xs sm:text-sm text-white/60 font-sans mt-2 max-w-xl">
-              Authentic video reviews, natural light refractions, and real unboxings recorded by Maison Vendôme patrons.
+              Authentic video reviews, natural light refractions, and real unboxings recorded by BRUIN patrons.
             </p>
           </div>
 

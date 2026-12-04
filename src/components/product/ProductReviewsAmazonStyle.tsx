@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Star,
   CheckCircle2,
@@ -10,6 +11,10 @@ import {
   Filter,
   Clock,
   ChevronDown,
+  ChevronUp,
+  Eye,
+  EyeOff,
+  LogIn,
   ShieldCheck,
 } from "lucide-react";
 import { Review, getReviewsStats, INITIAL_REVIEWS } from "@/data/reviews";
@@ -27,6 +32,8 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
   const [selectedRating, setSelectedRating] = useState<number | "all">("all");
   const [sortBy, setSortBy] = useState<"helpful" | "recent" | "highest">("helpful");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showReviews, setShowReviews] = useState(false);
+  const [loggedInCustomer, setLoggedInCustomer] = useState<{ fullName: string; email: string } | null>(null);
   const [submissionNotice, setSubmissionNotice] = useState<string | null>(null);
 
   const fetchAppraisals = React.useCallback(async () => {
@@ -44,6 +51,16 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
 
   useEffect(() => {
     void fetchAppraisals();
+
+    fetch("/api/auth/me")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated && data?.customer) {
+          setLoggedInCustomer(data.customer);
+          setFormName((prev) => prev || data.customer.fullName || "");
+        }
+      })
+      .catch(() => {});
 
     const unsubscribe = subscribeToRealtimeUpdates((type) => {
       if (type === "REVIEWS_UPDATED" || type === "ALL") {
@@ -174,15 +191,46 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
       className="w-full pt-12 sm:pt-16 pb-16 border-t border-white/10 bg-[#000000] text-white"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        {/* Amazon / Flipkart Style Section Header */}
-        <div className="mb-10">
-          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#BFC3C8] block mb-1">
-            Customer Feedback & Ratings
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-white font-light">
-            Customer Reviews
-          </h2>
+        {/* Toggleable Section Header (Hidden by default, user can unhide/hide) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#BFC3C8] block mb-1">
+              Customer Feedback & Ratings
+            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-white font-light">
+                Customer Reviews
+              </h2>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-white/80">
+                <Star className="w-3.5 h-3.5 fill-white text-white" />
+                {stats.average} ({stats.totalCount})
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowReviews((prev) => !prev)}
+            className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            {showReviews ? (
+              <>
+                <EyeOff className="w-3.5 h-3.5" />
+                <span>Hide Reviews</span>
+                <ChevronUp className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              <>
+                <Eye className="w-3.5 h-3.5" />
+                <span>View Reviews ({activeReviews.length})</span>
+                <ChevronDown className="w-3.5 h-3.5" />
+              </>
+            )}
+          </button>
         </div>
+
+        {showReviews && (
+          <>
 
         {/* Submission Confirmation Notice */}
         {submissionNotice && (
@@ -269,15 +317,27 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
               Review this creation
             </h4>
             <p className="text-xs text-[#E8E8E8]/70 font-sans leading-relaxed mb-4">
-              Share your thoughts and inspection experience with fellow high jewellery collectors worldwide.
+              {loggedInCustomer
+                ? `Signed in as ${loggedInCustomer.fullName}. Share your experience with fellow BRUIN collectors.`
+                : "Please sign in to your BRUIN account to write and publish a verified customer review."}
             </p>
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] transition-colors text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Write a customer review</span>
-            </button>
+            {loggedInCustomer ? (
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] transition-colors text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Write a customer review</span>
+              </button>
+            ) : (
+              <Link
+                href={`/login?redirect=${encodeURIComponent(`/product/${product.slug}#customer-reviews-section`)}`}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] transition-colors text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Login to Write a Review</span>
+              </Link>
+            )}
           </div>
         </div>
 
@@ -416,6 +476,8 @@ export function ProductReviewsAmazonStyle({ product }: ProductReviewsAmazonStyle
               <ChevronDown className="w-4 h-4" />
             </button>
           </div>
+        )}
+          </>
         )}
       </div>
 

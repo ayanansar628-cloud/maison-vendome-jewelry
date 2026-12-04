@@ -21,13 +21,13 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   await syncDbFromBlob().catch(() => {});
   const catalog = getEffectiveCatalogProducts({ includeUnpublished: false, includeArchived: false });
   const product = catalog.find((p) => p.slug === slug);
-  if (!product) return { title: "Haute Joaillerie Creation | Maison Vendôme" };
+  if (!product) return { title: "Haute Joaillerie Creation | BRUIN" };
 
   return {
-    title: `${product.name} | Maison Vendôme Haute Joaillerie Paris`,
+    title: `${product.name} | BRUIN | Ice Out The Ordinary`,
     description: product.shortDescription,
     openGraph: {
-      title: `${product.name} | Maison Vendôme`,
+      title: `${product.name} | BRUIN`,
       description: product.shortDescription,
       images: [{ url: product.primaryImage }],
     },

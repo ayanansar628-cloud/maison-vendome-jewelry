@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     await sendEmailNotification({
       to: customer.email,
       recipientName: customer.fullName,
-      subject: "Password Reset Request • Maison Vendôme",
+      subject: "Password Reset Request • BRUIN",
       template: "PASSWORD_RESET",
       data: {
         resetUrl,

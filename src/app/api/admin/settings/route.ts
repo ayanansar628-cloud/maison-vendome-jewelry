@@ -77,7 +77,7 @@ export async function PATCH(request: Request) {
     await recordAuditLog({
       action: "SETTINGS_UPDATED",
       entityType: "settings",
-      summary: "Updated Maison Vendôme store settings",
+      summary: "Updated BRUIN store settings",
       actor: admin.fullName || admin.email,
       details: Object.keys(patch).join(", "),
     }).catch(console.error);

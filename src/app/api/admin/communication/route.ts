@@ -20,20 +20,20 @@ const MESSAGE_TEMPLATES = [
   {
     id: "vip_discount",
     name: "Private Privilege Offer",
-    subject: "Exclusive Salon Privilege for {{first_name}} · Maison Vendôme",
-    body: "Dear {{name}},\n\nAs an esteemed Maison Vendôme patron, you are invited to enjoy a private privilege on selected Haute Joaillerie creations. Present code {{discount_code}} during checkout before the salon window closes.\n\nWarm regards,\nMaison Vendôme Paris",
+    subject: "Exclusive Salon Privilege for {{first_name}} · BRUIN",
+    body: "Dear {{name}},\n\nAs an esteemed BRUIN patron, you are invited to enjoy a private privilege on selected Haute Joaillerie creations. Present code {{discount_code}} during checkout before the salon window closes.\n\nWarm regards,\nBRUIN",
   },
   {
     id: "new_collection",
     name: "New Haute Joaillerie Unveiling",
     subject: "A Rare Creation Awaits Your Private Inspection",
-    body: "Dear {{name}},\n\nOur atelier has unveiled new numbered pieces sculpted in Platinum 950 and 18K Gold. Explore the collection today with complimentary insured Cash on Delivery nationwide.\n\nWarm regards,\nMaison Vendôme Concierge",
+    body: "Dear {{name}},\n\nOur atelier has unveiled new numbered pieces sculpted in Platinum 950 and 18K Gold. Explore the collection today with complimentary insured Cash on Delivery nationwide.\n\nWarm regards,\nBRUIN Concierge",
   },
   {
     id: "reactivation",
     name: "Collector Reunion Invitation",
-    subject: "We Miss Welcoming You to Maison Vendôme, {{first_name}}",
-    body: "Dear {{name}},\n\nIt has been a while since your last visit to our digital salon. Discover our newly arrived solitaires, rivières, and bridal parures curated exclusively for collectors.\n\nWarm regards,\nMaison Vendôme Paris",
+    subject: "We Miss Welcoming You to BRUIN, {{first_name}}",
+    body: "Dear {{name}},\n\nIt has been a while since your last visit to our digital salon. Discover our newly arrived solitaires, rivières, and bridal parures curated exclusively for collectors.\n\nWarm regards,\nBRUIN",
   },
 ];
 

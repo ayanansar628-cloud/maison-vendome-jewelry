@@ -315,14 +315,14 @@ export function AdminDashboardClient() {
   ).length;
 
   return (
-    <div className="min-h-screen bg-[#040406] text-white flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#040406] text-white flex flex-col lg:flex-row overflow-x-hidden">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-white/10 bg-[#07070a] sticky top-0 h-screen">
         <div className="p-5 border-b border-white/10">
           <p className="text-[10px] tracking-[0.28em] uppercase text-[#BFC3C8]/75">
-            Place Vendôme
+            BRUIN
           </p>
-          <h1 className="font-serif text-xl text-white mt-0.5">Executive Vault</h1>
+          <h1 className="font-serif text-xl text-white mt-0.5">Admin Vault</h1>
           <p className="text-[11px] text-white/45 mt-0.5 truncate">{admin.email}</p>
         </div>
 
@@ -395,8 +395,8 @@ export function AdminDashboardClient() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="lg:hidden">
-                <p className="text-[9px] uppercase tracking-[0.22em] text-white/45">Maison Vendôme</p>
-                <h1 className="font-serif text-lg text-white leading-tight">Executive Vault</h1>
+                <p className="text-[9px] uppercase tracking-[0.22em] text-white/45">BRUIN</p>
+                <h1 className="font-serif text-lg text-white leading-tight">Admin Vault</h1>
               </div>
               <div className="hidden lg:block">
                 <span className="text-[11px] uppercase tracking-widest text-white/45">

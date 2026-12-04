@@ -376,7 +376,7 @@ export default function CheckoutPage() {
             Private Order Acquisition
           </h1>
           <p className="text-xs text-white/50 mt-2 font-sans">
-            Complimentary armored courier delivery with full transit insurance across India.
+            Fast tracked delivery across India • Delivery charge ₹99.
           </p>
         </div>
 
@@ -425,7 +425,7 @@ export default function CheckoutPage() {
                 </div>
               ) : (
                 <div className="p-4 rounded-2xl bg-[#0e0e14] border border-white/10 flex items-center justify-between text-xs text-white/70">
-                  <span>Already have a Maison Vendôme account?</span>
+                  <span>Already have a BRUIN account?</span>
                   <Link
                     href="/login?redirect=/checkout"
                     className="text-white hover:text-[#BFC3C8] font-semibold underline"
@@ -857,20 +857,20 @@ export default function CheckoutPage() {
                     </div>
                   )}
                   <div className="flex justify-between text-white/60">
-                    <span>White-Glove Armored Transit</span>
-                    <span className="font-mono text-emerald-400">Complimentary (₹0)</span>
+                    <span>Delivery Charge</span>
+                    <span className="font-mono text-white">{formatPrice(Number((99 / 86.5).toFixed(4)))}</span>
                   </div>
                   <div className="flex justify-between text-white/60">
-                    <span>Transit Insurance & Hallmarking</span>
+                    <span>Transit Insurance</span>
                     <span className="font-mono text-emerald-400">Included</span>
                   </div>
 
                   <div className="pt-3 border-t border-white/10 flex items-baseline justify-between text-base font-bold text-white">
                     <span>Total Order Value</span>
-                    <span className="font-mono text-lg text-white">{formatPrice(total)}</span>
+                    <span className="font-mono text-lg text-white">{formatPrice(total + Number((99 / 86.5).toFixed(4)))}</span>
                   </div>
                   <p className="text-[10px] text-white/40 font-mono text-right">
-                    Payable via Cash on Delivery
+                    Payable via COD / Partially COD
                   </p>
                 </div>
 

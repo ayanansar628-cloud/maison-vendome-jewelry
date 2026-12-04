@@ -364,7 +364,7 @@ export function VirtualTryOnModal() {
           <div className="flex items-center">
             <div>
               <span className="font-display tracking-[0.2em] text-xs uppercase text-white block">
-                Maison Vendôme AR Studio
+                BRUIN AR Studio
               </span>
               <span className="text-[9px] uppercase tracking-widest text-[#BFC3C8]">
                 Virtual Jewellery Fitting • {jewelType.toUpperCase()}
@@ -448,7 +448,7 @@ export function VirtualTryOnModal() {
                 <Image src={snapshotUrl} alt="Captured preview" fill className="object-contain" />
               </div>
               <p className="text-xs text-white/60 font-serif italic">
-                Captured with Maison Vendôme Virtual Try-On Studio
+                Captured with BRUIN Virtual Try-On Studio
               </p>
               <div className="flex gap-3">
                 <button

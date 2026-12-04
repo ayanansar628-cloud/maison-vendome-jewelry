@@ -80,7 +80,7 @@ export function ProductEditorModal({
   const [weight, setWeight] = useState(editingProduct?.weight || "");
   const [dimensions, setDimensions] = useState(editingProduct?.dimensions || "");
   const [certificate, setCertificate] = useState(
-    editingProduct?.certificate || "GIA / Maison Vendôme Certified"
+    editingProduct?.certificate || "GIA / BRUIN Certified"
   );
   const [description, setDescription] = useState(editingProduct?.description || "");
   const [story, setStory] = useState(editingProduct?.story || "");
