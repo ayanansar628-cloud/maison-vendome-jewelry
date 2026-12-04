@@ -1170,14 +1170,6 @@ export function getEffectiveCatalogProducts(options?: {
     combined.push(merged);
   }
 
-  for (const prod of PRODUCTS) {
-    const merged = mergeProductRecord(prod, overrides[prod.id]);
-    if (!merged) continue;
-    if (!includeUnpublished && !merged.published) continue;
-    if (!includeArchived && merged.archived) continue;
-    combined.push(merged);
-  }
-
   return combined;
 }
 

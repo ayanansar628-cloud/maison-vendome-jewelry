@@ -15,7 +15,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { INITIAL_REVIEWS, Review, getReviewsStats } from "@/data/reviews";
-import { PRODUCTS } from "@/data/products";
+import { useCart } from "@/context/CartContext";
 
 interface CustomerReviewsSectionProps {
   productSlug?: string;
@@ -28,6 +28,7 @@ export function CustomerReviewsSection({
   productName,
   className = "",
 }: CustomerReviewsSectionProps) {
+  const { liveProducts } = useCart();
   const [reviews, setReviews] = useState<Review[]>(INITIAL_REVIEWS);
   const [selectedRatingFilter, setSelectedRatingFilter] = useState<number | "all">("all");
   const [sortBy, setSortBy] = useState<"recent" | "rating">("recent");
@@ -480,7 +481,7 @@ export function CustomerReviewsSection({
                 <select
                   value={formData.productSlug}
                   onChange={(e) => {
-                    const found = PRODUCTS.find((p) => p.slug === e.target.value);
+                    const found = liveProducts.find((p) => p.slug === e.target.value);
                     setFormData({
                       ...formData,
                       productSlug: e.target.value,
@@ -489,7 +490,7 @@ export function CustomerReviewsSection({
                   }}
                   className="w-full px-4 py-2.5 rounded-xl bg-[#080808] border border-white/15 text-white text-xs focus:outline-none focus:border-[#BFC3C8]"
                 >
-                  {PRODUCTS.map((p) => (
+                  {liveProducts.map((p) => (
                     <option key={p.id} value={p.slug}>
                       {p.name}
                     </option>

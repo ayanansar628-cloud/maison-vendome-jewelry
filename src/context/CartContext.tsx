@@ -66,7 +66,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
-  const [liveProducts, setLiveProducts] = useState<Product[]>(PRODUCTS);
+  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
   const [liveCategories, setLiveCategories] = useState<Category[]>(CATEGORIES);
   const [publicPromos, setPublicPromos] = useState<PublicPromoBanner[]>([]);
   const [storeBanner, setStoreBanner] = useState("");
@@ -78,10 +78,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (!data) return;
 
       let mergedList: Product[] = [];
-      if (Array.isArray(data.products) && data.products.length > 0) {
+      if (Array.isArray(data.products)) {
         mergedList = data.products;
-      } else {
-        mergedList = PRODUCTS;
       }
 
       // Blend any client-side saved products from localStorage
@@ -159,9 +157,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (localRaw) {
           const localCustom = JSON.parse(localRaw) as Product[];
           if (Array.isArray(localCustom) && localCustom.length > 0) {
-            const seen = new Set(PRODUCTS.map((p) => p.id));
-            const fresh = localCustom.filter((lp) => !seen.has(lp.id));
-            setLiveProducts([...fresh, ...PRODUCTS]);
+            setLiveProducts(localCustom);
           }
         }
       } catch {

@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
-import { PRODUCTS } from "@/data/products";
 
 export function CartDrawer() {
   const {
@@ -38,6 +37,7 @@ export function CartDrawer() {
     setIsGiftWrapped,
     giftMessage,
     setGiftMessage,
+    liveProducts,
   } = useCart();
 
   const { formatPrice, currency } = useCurrency();
@@ -50,7 +50,7 @@ export function CartDrawer() {
 
   // Recommendations: products not in cart
   const cartProductIds = new Set(items.map((i) => i.product.id));
-  const recommendedProducts = PRODUCTS.filter((p) => !cartProductIds.has(p.id)).slice(0, 3);
+  const recommendedProducts = liveProducts.filter((p) => !cartProductIds.has(p.id)).slice(0, 3);
 
   const handleApplyPromo = async (e: React.FormEvent) => {
     e.preventDefault();
