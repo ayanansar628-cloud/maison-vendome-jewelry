@@ -132,7 +132,7 @@ export function SpoiledFooter() {
         {/* Copyright & Certified Note */}
         <div className="pt-6 sm:pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-white/40 gap-3 text-center sm:text-left">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
-            <span>© 2026 Maison Vendôme Paris. All Rights Reserved.</span>
+            <span>© 2026 BRUIN. All Rights Reserved.</span>
             <span className="text-white/20">•</span>
             <span>
               Created by{" "}
@@ -147,7 +147,7 @@ export function SpoiledFooter() {
             </span>
           </div>
           <span className="font-mono text-[10px] text-white/30">
-            Certified Haute Joaillerie • Platinum 950 • D-Flawless Natural Diamonds
+            BRUIN • Ice Out The Ordinary • Pan-India Express Delivery
           </span>
         </div>
       </div>

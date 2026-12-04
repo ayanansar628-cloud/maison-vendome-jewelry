@@ -4,7 +4,10 @@ import { getEffectiveCatalogProducts, getEffectiveCategories, syncDbFromBlob } f
 const BASE_URL = "https://bruin.co.in";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  await syncDbFromBlob().catch(() => {});
+  await Promise.race([
+    syncDbFromBlob().catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, 2500)),
+  ]);
 
   const now = new Date();
   const staticRoutes: MetadataRoute.Sitemap = [

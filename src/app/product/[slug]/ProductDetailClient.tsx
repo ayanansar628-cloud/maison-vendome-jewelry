@@ -714,55 +714,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         )}
       </div>
 
-      {/* Floating Pill Add to Bag Bar (Exact 1:1 Match of Image 2) */}
-      <div className="fixed bottom-4 inset-x-3 sm:inset-x-6 z-40 max-w-md mx-auto rounded-full bg-[#121214]/95 backdrop-blur-2xl border border-white/20 p-2 pl-3.5 pr-2 flex items-center justify-between gap-3 shadow-[0_12px_45px_rgba(0,0,0,0.9)] select-none">
-        {/* Left: Circular Product Thumbnail + Name & Price */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="relative w-8 h-8 rounded-full overflow-hidden bg-black shrink-0 border border-white/20">
-            <Image
-              src={product.primaryImage}
-              alt={product.name}
-              fill
-              className="object-cover"
-              sizes="32px"
-            />
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-xs font-sans text-white font-medium truncate leading-tight">
-              {product.name}
-            </span>
-            <span className="text-[11px] font-mono text-[#D8DCE2] font-semibold mt-0.5">
-              {formatPrice(effectivePrice)}{" "}
-              <span className="text-[10px] text-white/50 font-normal">({formatUSD(effectivePrice)})</span>
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Ivory / Off-White Pill "Add to bag" Button (Matches Image 2) */}
-        <button
-          onClick={handleAddToCart}
-          disabled={isAdded || !isAvailable}
-          className={`px-5 py-2.5 rounded-full font-semibold text-xs tracking-wider transition-all duration-200 shrink-0 shadow-md cursor-pointer active:scale-95 flex items-center gap-1.5 ${
-            !isAvailable
-              ? "bg-white/10 text-white/40 cursor-not-allowed border border-white/10"
-              : isAdded
-              ? "bg-emerald-400 text-black font-bold"
-              : "bg-[#f4f4f0] hover:bg-white text-black"
-          }`}
-        >
-          {!isAvailable ? (
-            <span>Sold</span>
-          ) : isAdded ? (
-            <>
-              <Check className="w-3.5 h-3.5 text-black" />
-              <span>Added</span>
-            </>
-          ) : (
-            <span>Add to bag</span>
-          )}
-        </button>
-      </div>
-
       {/* Full-Screen High-Resolution Lightbox Modal */}
       {isLightboxOpen && (
         <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex flex-col justify-between p-4 sm:p-8 animate-in fade-in duration-200">
