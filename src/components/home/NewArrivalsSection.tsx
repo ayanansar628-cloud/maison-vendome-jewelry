@@ -13,7 +13,7 @@ export function NewArrivalsSection() {
   const newProducts = useMemo(() => {
     const explicitlyNew = liveProducts.filter((p) => Boolean(p.isNew));
     const others = liveProducts.filter((p) => !p.isNew);
-    return [...explicitlyNew, ...others].slice(0, 8);
+    return [...explicitlyNew, ...others].slice(0, 12);
   }, [liveProducts]);
 
   const scrollLeft = () => {

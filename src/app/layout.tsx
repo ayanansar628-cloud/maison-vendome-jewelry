@@ -30,22 +30,30 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "MAISON VENDÔME | Haute Joaillerie Paris",
+  metadataBase: new URL("https://bruin.co.in"),
+  title: "BRUIN | Ice Out The Ordinary — Streetwear & Luxury Jewellery",
   description:
-    "Explore Maison Vendôme's high jewellery creations. Exceptional diamonds, rare emeralds, sapphires, and bespoke heirloom masterworks crafted at the pinnacle of French Haute Joaillerie.",
+    "Discover BRUIN — Ice Out The Ordinary. Shop gothic rings, iced-out pendants & chains, bracelets, ear accessories, caps, belts, and exclusive drops across India.",
   keywords: [
-    "High Jewellery",
-    "Haute Joaillerie",
-    "Diamond Necklaces",
-    "Luxury Rings",
-    "Place Vendôme Paris",
-    "Bespoke Fine Jewellery",
+    "BRUIN",
+    "Ice Out The Ordinary",
+    "Gothic Rings India",
+    "Silver Pendant Chains",
+    "Streetwear Jewellery",
+    "Bracelets",
+    "Ear Accessories",
+    "Bruin Jewellery",
   ],
+  verification: {
+    google: "ZVbd_K4K1u9DABy2n9uQ4P6vIV-EKDvtd-PVl_JXvFY",
+  },
   openGraph: {
-    title: "MAISON VENDÔME | Haute Joaillerie Paris",
-    description: "TIMELESS BEAUTY. ETERNAL ELEGANCE. High jewellery masterworks.",
+    title: "BRUIN | Ice Out The Ordinary",
+    description: "Ice Out The Ordinary. Bold rings, pendants, chains, and luxury streetwear accessories.",
+    url: "https://bruin.co.in",
+    siteName: "BRUIN",
     type: "website",
-    locale: "en_US",
+    locale: "en_IN",
   },
 };
 

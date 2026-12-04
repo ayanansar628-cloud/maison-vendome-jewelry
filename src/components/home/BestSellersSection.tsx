@@ -10,7 +10,8 @@ export function BestSellersSection() {
   const { liveProducts } = useCart();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const bestSellers = liveProducts.filter((p) => p.isBestseller || p.isHauteJoaillerie).slice(0, 8);
+  const bestSellers = liveProducts.filter((p) => p.isBestseller || p.isHauteJoaillerie).slice(0, 12);
+  const displayProducts = bestSellers.length > 0 ? bestSellers : liveProducts.slice(0, 12);
 
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
@@ -63,18 +64,22 @@ export function BestSellersSection() {
           </div>
         </div>
 
-        {/* 2-Column Mobile, 4-Column Responsive Grid */}
+        {/* Responsive Horizontal Carousel with Snap Scrolling */}
         <div
           ref={scrollContainerRef}
-          className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6"
+          className="flex items-stretch gap-3.5 sm:gap-6 overflow-x-auto scrollbar-none pb-4 snap-x snap-mandatory scroll-smooth"
         >
-          {bestSellers.map((product, idx) => (
-            <ProductCard
+          {displayProducts.map((product, idx) => (
+            <div
               key={product.id}
-              product={product}
-              aspectRatio="tall"
-              priority={idx < 4}
-            />
+              className="w-[200px] sm:w-[250px] md:w-[280px] shrink-0 snap-start flex flex-col"
+            >
+              <ProductCard
+                product={product}
+                aspectRatio="tall"
+                priority={idx < 4}
+              />
+            </div>
           ))}
         </div>
       </div>

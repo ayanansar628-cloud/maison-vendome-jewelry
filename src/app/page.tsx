@@ -5,7 +5,7 @@ import { BestSellersSection } from "@/components/home/BestSellersSection";
 import { CustomerVideoReviewsSection } from "@/components/home/CustomerVideoReviewsSection";
 import { NewArrivalsSection } from "@/components/home/NewArrivalsSection";
 import { ShopTheLookReels } from "@/components/home/ShopTheLookReels";
-import { EditorialEditsSection } from "@/components/home/EditorialEditsSection";
+import { CuratedDropsSection } from "@/components/home/CuratedDropsSection";
 import { AtelierCollectionBanner } from "@/components/home/AtelierCollectionBanner";
 import { SpoiledFooter } from "@/components/navigation/SpoiledFooter";
 
@@ -33,8 +33,8 @@ export default function HomePage() {
       {/* 7. Shop The Look: Visual Lookbook Cards with Quick View */}
       <ShopTheLookReels />
 
-      {/* 8. Explore The Edits: Narrative-driven Lookbook Stories */}
-      <EditorialEditsSection />
+      {/* 8. Curated Drops: Pendents & Chains + Signature Rings Showcases */}
+      <CuratedDropsSection />
 
       {/* 9. Single High-Impact Atelier Showcase Banner directly linking to /shop */}
       <AtelierCollectionBanner />

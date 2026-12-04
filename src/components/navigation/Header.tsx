@@ -78,25 +78,17 @@ export function Header() {
           </Link>
         </div>
 
-        {/* CENTER: In Phone view, BS LOGO ("MAISON VENDÔME" with emblem only) */}
-        <Link href="/" className="flex flex-col items-center group cursor-pointer text-center px-1">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="font-display tracking-[0.20em] sm:tracking-[0.30em] text-xs sm:text-base md:text-lg font-semibold text-white group-hover:text-[#BFC3C8] transition-colors whitespace-nowrap">
-              MAISON VENDÔME
-            </span>
-            <span
-              className="w-1.5 h-1.5 rounded-full inline-block"
-              style={{
-                background:
-                  "radial-gradient(circle at 30% 30%, #ffffff 0%, #D8DCE2 35%, #BFC3C8 65%, #1a1a1e 100%)",
-                boxShadow: "0 0 6px rgba(191,195,200,0.85)",
-              }}
-            />
-          </div>
-          {/* Subtitle hidden on phone view so only the clean logo is visible */}
-          <span className="hidden sm:block text-[7px] sm:text-[8px] uppercase tracking-[0.35em] text-[#BFC3C8] font-sans">
-            Haute Joaillerie Paris
-          </span>
+        {/* CENTER: BRUIN Official Emblem Logo (Responsive for Phone & Laptop) */}
+        <Link
+          href="/"
+          aria-label="BRUIN — Ice Out The Ordinary"
+          className="flex items-center justify-center group cursor-pointer px-1 shrink-0"
+        >
+          <img
+            src="/images/bruin-logo.png"
+            alt="BRUIN — Ice Out The Ordinary"
+            className="h-10 sm:h-12 md:h-14 w-auto object-contain rounded-lg mix-blend-lighten transition-transform duration-200 group-hover:scale-105"
+          />
         </Link>
 
         {/* RIGHT: Glassy Circular Action Buttons: Account + Saved + Bag (+ Currency on desktop) */}
