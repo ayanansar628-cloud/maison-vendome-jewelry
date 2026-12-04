@@ -60,17 +60,16 @@ export function SpoiledFooter() {
   return (
     <footer className="w-full bg-[#000000] px-3 sm:px-6 md:px-8 pb-6 sm:pb-8 pt-8 select-none">
       <div className="max-w-7xl mx-auto rounded-3xl sm:rounded-[36px] bg-[#0e0e12] border border-white/10 p-6 sm:p-12">
-        {/* Centered Brand Emblem Logo (Spoiled Duckie Footer Emblem) */}
+        {/* Centered Brand Emblem Logo */}
         <div className="flex flex-col items-center justify-center pb-8 border-b border-white/10 text-center">
           <Link href="/" className="flex flex-col items-center group">
-            <div className="w-12 h-12 rounded-full bg-white/5 border border-white/15 flex items-center justify-center mb-2 shadow-[0_0_20px_rgba(255,255,255,0.15)] group-hover:scale-105 transition-transform">
-              <span className="font-display text-sm tracking-widest font-bold text-white">M·V</span>
-            </div>
-            <span className="font-display tracking-[0.3em] text-base sm:text-lg font-medium text-white">
-              MAISON VENDÔME
-            </span>
+            <img
+              src="/images/bruin-logo.png"
+              alt="BRUIN — Ice Out The Ordinary"
+              className="h-16 sm:h-20 w-auto object-contain rounded-xl mix-blend-lighten mb-2 group-hover:scale-105 transition-transform"
+            />
             <span className="text-[9px] uppercase tracking-[0.3em] text-[#BFC3C8] mt-0.5">
-              Place Vendôme Paris • Haute Joaillerie
+              Ice Out The Ordinary • bruin.co.in
             </span>
           </Link>
         </div>
