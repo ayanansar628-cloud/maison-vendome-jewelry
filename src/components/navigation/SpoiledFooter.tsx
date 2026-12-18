@@ -13,8 +13,8 @@ const SECTIONS: FooterSection[] = [
   {
     title: "Connect with us",
     links: [
-      { label: "Instagram", href: "https://instagram.com" },
-      { label: "WhatsApp Concierge", href: "https://wa.me" },
+      { label: "Help & Support: +91 8829015069", href: "tel:+918829015069" },
+      { label: "WhatsApp Support (8829015069)", href: "https://wa.me/918829015069" },
       { label: "Public Contact Details", href: "/contact" },
       { label: "support@bruin.co.in", href: "/contact" },
     ],

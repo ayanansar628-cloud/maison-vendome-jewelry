@@ -569,12 +569,12 @@ function getDefaultCategories(): CategoryRecord[] {
 
 function getDefaultStoreSettings(): StoreSettings {
   return {
-    storeName: "Maison Vendôme Paris",
-    contactEmail: "concierge@maisonvendome.com",
-    contactPhone: "+33 1 42 68 55 00",
-    storeAddress: "12 Place Vendôme, 75001 Paris · New Delhi Private Salon",
+    storeName: "BRUIN",
+    contactEmail: "support@bruin.co.in",
+    contactPhone: "+91 8829015069",
+    storeAddress: "BRUIN India • https://bruin.co.in",
     announcementBanner:
-      "Complimentary armored insured Cash on Delivery nationwide across India.",
+      "Minimum Order Value ₹199 • Delivery ₹99 • Partially COD Available across India.",
     defaultCurrency: "INR",
     codEnabled: true,
     lowStockThreshold: 2,

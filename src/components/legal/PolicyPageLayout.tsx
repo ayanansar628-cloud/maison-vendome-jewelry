@@ -71,7 +71,7 @@ export function PolicyPageLayout({
             <div>
               <p className="text-white font-medium">Need assistance with an order or policy?</p>
               <p className="font-mono text-white/50 mt-0.5">
-                Email: support@bruin.co.in • Website: https://bruin.co.in/contact
+                Help &amp; Support: +91 8829015069 • Email: support@bruin.co.in
               </p>
             </div>
             <Link

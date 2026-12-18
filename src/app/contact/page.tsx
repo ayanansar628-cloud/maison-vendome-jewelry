@@ -19,12 +19,14 @@ const SALONS = [
   {
     city: "BRUIN Customer Care (India)",
     address: "BRUIN Official Storefront — https://bruin.co.in (Pan-India Dispatch)",
+    phone: "+91 8829015069",
     email: "support@bruin.co.in",
     hours: "Monday – Saturday: 10:00 AM – 7:00 PM IST",
   },
   {
-    city: "Orders & Tracking Desk",
+    city: "Help & Order Support Desk",
     address: "Order inquiries, Partially COD support & shipping updates",
+    phone: "+91 8829015069",
     email: "orders@bruin.co.in",
     hours: "Monday – Saturday: 10:00 AM – 7:00 PM IST",
   },
@@ -98,8 +100,8 @@ export default function ContactPage() {
           </p>
         </div>
 
-        {/* Global Salons Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+        {/* Public Contact Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6 mb-16">
           {SALONS.map((salon, idx) => (
             <div
               key={idx}
@@ -107,13 +109,18 @@ export default function ContactPage() {
             >
               <div>
                 <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-semibold block">
-                  International Salon
+                  Help &amp; Support
                 </span>
                 <h3 className="font-serif text-xl text-white mt-1">{salon.city}</h3>
                 <p className="text-xs text-white/60 mt-2">{salon.address}</p>
               </div>
 
               <div className="pt-4 border-t border-white/10 space-y-1.5 text-xs text-white/70">
+                <p>
+                  <a href="tel:+918829015069" className="text-white font-mono hover:underline">
+                    {salon.phone}
+                  </a>
+                </p>
                 <p className="text-[#E8E8E8]">{salon.email}</p>
                 <p className="text-white/40">{salon.hours}</p>
               </div>
@@ -137,16 +144,18 @@ export default function ContactPage() {
 
             <div className="space-y-3 pt-4 border-t border-white/10 text-xs">
               <div className="flex items-center gap-3 text-white/80">
-                <MapPin className="w-4 h-4 text-[#BFC3C8]" />
-                <span>Salons Privés: Paris • London • Geneva • New York</span>
+                <Phone className="w-4 h-4 text-[#BFC3C8]" />
+                <a href="tel:+918829015069" className="hover:text-white font-mono">
+                  Help &amp; Support: +91 8829015069
+                </a>
               </div>
               <div className="flex items-center gap-3 text-white/80">
                 <Mail className="w-4 h-4 text-[#BFC3C8]" />
-                <span>Private Desk: concierge@maisonvendome.com</span>
+                <span>Support Email: support@bruin.co.in</span>
               </div>
               <div className="flex items-center gap-3 text-white/80">
-                <ShieldCheck className="w-4 h-4 text-[#BFC3C8]" />
-                <span>Strict Confidentiality & Client Discretion Guaranteed</span>
+                <MapPin className="w-4 h-4 text-[#BFC3C8]" />
+                <span>BRUIN India • Pan-India Tracked Delivery</span>
               </div>
             </div>
           </div>
