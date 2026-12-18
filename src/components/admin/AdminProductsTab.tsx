@@ -239,14 +239,15 @@ export function AdminProductsTab({
             </thead>
             <tbody className="divide-y divide-white/8">
               {visible.map((prod) => {
-                const availBadge = AVAILABILITY_BADGES[prod.availabilityStatus];
+                const availBadge =
+                  AVAILABILITY_BADGES[prod.availabilityStatus] || AVAILABILITY_BADGES.available;
                 return (
                   <tr key={prod.id} className="hover:bg-white/[0.02]">
                     <td className="p-3.5">
                       <div className="flex items-center gap-3 min-w-[200px]">
                         <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-white/12 bg-black shrink-0">
                           <Image
-                            src={prod.primaryImage}
+                            src={prod.primaryImage || "/images/bruin-products/ring-01.jpg"}
                             alt={prod.name}
                             fill
                             className="object-cover"
@@ -288,7 +289,7 @@ export function AdminProductsTab({
                     <td className="p-3.5">
                       <div className="flex flex-col gap-1.5 items-start">
                         <select
-                          value={prod.availabilityStatus}
+                          value={AVAILABILITY_BADGES[prod.availabilityStatus] ? prod.availabilityStatus : "available"}
                           onChange={(e) =>
                             quickPatch(
                               prod.id,
