@@ -30,7 +30,6 @@ import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Jewellery3DCanvas } from "@/components/3d/Jewellery3DCanvas";
-import { ProductReviewsAmazonStyle } from "@/components/product/ProductReviewsAmazonStyle";
 import { Product } from "@/types";
 import { PRODUCTS } from "@/data/products";
 import { useCart } from "@/context/CartContext";
@@ -774,9 +773,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           </div>
         </div>
       )}
-
-      {/* Verified Patron Appraisals for this Creation */}
-      <ProductReviewsAmazonStyle product={product} />
 
       <Footer />
     </main>

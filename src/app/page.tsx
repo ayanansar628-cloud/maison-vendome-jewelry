@@ -2,7 +2,6 @@ import { Header } from "@/components/navigation/Header";
 import { SpoiledHeroBanner } from "@/components/home/SpoiledHeroBanner";
 import { CategoryPillBar } from "@/components/home/CategoryPillBar";
 import { BestSellersSection } from "@/components/home/BestSellersSection";
-import { CustomerVideoReviewsSection } from "@/components/home/CustomerVideoReviewsSection";
 import { NewArrivalsSection } from "@/components/home/NewArrivalsSection";
 import { ShopTheLookReels } from "@/components/home/ShopTheLookReels";
 import { CuratedDropsSection } from "@/components/home/CuratedDropsSection";
@@ -24,10 +23,7 @@ export default function HomePage() {
       {/* 4. Best Sellers: Immediate 2-col Mobile / 4-col Desktop Product Grid */}
       <BestSellersSection />
 
-      {/* 5. Customer Stories & Video Reviews (Shorts 9:16 Reels Format with Verified Appraisals) */}
-      <CustomerVideoReviewsSection />
-
-      {/* 6. New Arrivals (Placed Right Below All Reviews as Requested) */}
+      {/* 5. New Arrivals */}
       <NewArrivalsSection />
 
       {/* 7. Shop The Look: Visual Lookbook Cards with Quick View */}
