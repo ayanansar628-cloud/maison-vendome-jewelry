@@ -3,7 +3,6 @@ import { SpoiledHeroBanner } from "@/components/home/SpoiledHeroBanner";
 import { CategoryPillBar } from "@/components/home/CategoryPillBar";
 import { BestSellersSection } from "@/components/home/BestSellersSection";
 import { NewArrivalsSection } from "@/components/home/NewArrivalsSection";
-import { ShopTheLookReels } from "@/components/home/ShopTheLookReels";
 import { CuratedDropsSection } from "@/components/home/CuratedDropsSection";
 import { AtelierCollectionBanner } from "@/components/home/AtelierCollectionBanner";
 import { SpoiledFooter } from "@/components/navigation/SpoiledFooter";
@@ -26,16 +25,13 @@ export default function HomePage() {
       {/* 5. New Arrivals */}
       <NewArrivalsSection />
 
-      {/* 7. Shop The Look: Visual Lookbook Cards with Quick View */}
-      <ShopTheLookReels />
-
-      {/* 8. Curated Drops: Pendents & Chains + Signature Rings Showcases */}
+      {/* 6. Curated Drops: Pendents & Chains + Signature Rings Showcases */}
       <CuratedDropsSection />
 
-      {/* 9. Single High-Impact Atelier Showcase Banner directly linking to /shop */}
+      {/* 7. Single High-Impact Atelier Showcase Banner directly linking to /shop */}
       <AtelierCollectionBanner />
 
-      {/* 10. Rounded Container Footer with Mobile Accordions */}
+      {/* 8. Rounded Container Footer with Mobile Accordions */}
       <SpoiledFooter />
     </main>
   );
