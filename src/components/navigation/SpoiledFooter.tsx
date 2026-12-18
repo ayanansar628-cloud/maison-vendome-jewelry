@@ -15,34 +15,34 @@ const SECTIONS: FooterSection[] = [
     links: [
       { label: "Instagram", href: "https://instagram.com" },
       { label: "WhatsApp Concierge", href: "https://wa.me" },
-      { label: "Book a Salon Viewing", href: "/contact" },
-      { label: "12 Place Vendôme, Paris", href: "/contact" },
+      { label: "Public Contact Details", href: "/contact" },
+      { label: "support@bruin.co.in", href: "/contact" },
     ],
   },
   {
     title: "Order support",
     links: [
-      { label: "Track Armored Delivery", href: "/track-order" },
+      { label: "Track Order", href: "/track-order" },
       { label: "Client Account", href: "/account" },
-      { label: "Complimentary Resizing", href: "/contact" },
-      { label: "Insured Shipping & Returns", href: "/contact" },
+      { label: "Shipping & Delivery Policy", href: "/shipping-and-delivery-policy" },
+      { label: "Refund & Cancellation", href: "/refund-and-cancellation-policy" },
     ],
   },
   {
     title: "About us",
     links: [
-      { label: "Maison Heritage 1894", href: "/story" },
-      { label: "Atelier Savoir-Faire", href: "/story#craftsmanship" },
-      { label: "Ethical Gemstone Sourcing", href: "/story#ethical" },
+      { label: "Our Story", href: "/story" },
+      { label: "Shop All Drops", href: "/shop" },
+      { label: "Contact Support", href: "/contact" },
     ],
   },
   {
     title: "Policies",
     links: [
-      { label: "Terms of Service", href: "/contact" },
-      { label: "Privacy Policy", href: "/contact" },
-      { label: "Lifetime Guarantee", href: "/story" },
-      { label: "Armored Courier Insurance", href: "/contact" },
+      { label: "Terms and Conditions", href: "/terms-and-conditions" },
+      { label: "Refund & Cancellation Policy", href: "/refund-and-cancellation-policy" },
+      { label: "Shipping & Delivery Policy", href: "/shipping-and-delivery-policy" },
+      { label: "Privacy Policy", href: "/privacy-policy" },
     ],
   },
 ];

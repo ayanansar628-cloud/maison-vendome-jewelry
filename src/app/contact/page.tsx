@@ -17,28 +17,16 @@ import { Footer } from "@/components/navigation/Footer";
 
 const SALONS = [
   {
-    city: "Paris Flagship",
-    address: "12 Place Vendôme, 75001 Paris, France",
-    email: "vendome@maisonvendome.com",
-    hours: "Monday – Saturday: 10:30 – 19:00 (Private viewing by appointment)",
+    city: "BRUIN Customer Care (India)",
+    address: "BRUIN Official Storefront — https://bruin.co.in (Pan-India Dispatch)",
+    email: "support@bruin.co.in",
+    hours: "Monday – Saturday: 10:00 AM – 7:00 PM IST",
   },
   {
-    city: "London Salon",
-    address: "164 New Bond Street, Mayfair, London W1S 2UU",
-    email: "london@maisonvendome.com",
-    hours: "Monday – Saturday: 10:00 – 18:30",
-  },
-  {
-    city: "Geneva Salon",
-    address: "38 Rue du Rhône, 1204 Genève, Switzerland",
-    email: "geneve@maisonvendome.com",
-    hours: "Tuesday – Saturday: 10:00 – 18:30",
-  },
-  {
-    city: "New York Fifth Avenue",
-    address: "712 Fifth Avenue, New York, NY 10019",
-    email: "newyork@maisonvendome.com",
-    hours: "Monday – Saturday: 10:00 – 18:00",
+    city: "Orders & Tracking Desk",
+    address: "Order inquiries, Partially COD support & shipping updates",
+    email: "orders@bruin.co.in",
+    hours: "Monday – Saturday: 10:00 AM – 7:00 PM IST",
   },
 ];
 
