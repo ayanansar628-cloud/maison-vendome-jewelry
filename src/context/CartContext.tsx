@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Product, CartItem, Category } from "@/types";
 import { PRODUCTS } from "@/data/products";
 import { CATEGORIES } from "@/data/categories";
+import bruinCatalog from "@/data/bruinCatalog.json";
 import { subscribeToRealtimeUpdates } from "@/lib/syncEvents";
 
 export interface PublicPromoBanner {
@@ -66,7 +67,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
-  const [liveProducts, setLiveProducts] = useState<Product[]>([]);
+  const [liveProducts, setLiveProducts] = useState<Product[]>(bruinCatalog as unknown as Product[]);
   const [liveCategories, setLiveCategories] = useState<Category[]>(CATEGORIES);
   const [publicPromos, setPublicPromos] = useState<PublicPromoBanner[]>([]);
   const [storeBanner, setStoreBanner] = useState("");

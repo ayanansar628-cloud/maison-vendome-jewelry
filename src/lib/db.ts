@@ -610,13 +610,18 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
 const BLOB_DB_PATH = "db/maison-vendome-db.json";
 
 let lastKnownEtag = "";
+let blobDisabledUntil = 0;
 
 export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | null> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return cachedDb;
+  if (!force && Date.now() < blobDisabledUntil) return cachedDb;
 
   try {
     const details = await headBlob(BLOB_DB_PATH).catch(() => null);
-    if (!details?.url) return cachedDb;
+    if (!details?.url) {
+      blobDisabledUntil = Date.now() + 10 * 60 * 1000;
+      return cachedDb;
+    }
 
     // If cached in memory and ETag is identical, data is already fresh!
     if (!force && cachedDb && details.etag && details.etag === lastKnownEtag) {
@@ -626,12 +631,16 @@ export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | nu
     const fetchTarget = details.downloadUrl || `${details.url}?download=1&_t=${Date.now()}`;
     const res = await fetch(fetchTarget, {
       cache: "no-store",
+      signal: AbortSignal.timeout(900),
       headers: {
         "Cache-Control": "no-cache, no-store, must-revalidate",
         Pragma: "no-cache",
       },
     });
-    if (!res.ok) return cachedDb;
+    if (!res.ok) {
+      blobDisabledUntil = Date.now() + 10 * 60 * 1000;
+      return cachedDb;
+    }
 
     const remoteDb = (await res.json()) as DatabaseSchema;
     if (remoteDb && typeof remoteDb === "object") {
