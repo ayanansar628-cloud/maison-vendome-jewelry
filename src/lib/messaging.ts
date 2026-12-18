@@ -91,7 +91,7 @@ function escapeHtml(text: string): string {
 async function sendRealEmail(to: string, subject: string, body: string): Promise<{ ok: boolean; id?: string; error?: string; unconfigured?: boolean }> {
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const webhookUrl = process.env.EMAIL_WEBHOOK_URL?.trim();
-  const fromEmail = process.env.EMAIL_FROM?.trim() || "Maison Vendôme <concierge@maisonvendome.com>";
+  const fromEmail = process.env.EMAIL_FROM?.trim() || "BRUIN <support@bruin.co.in>";
 
   if (resendKey) {
     try {
@@ -105,7 +105,7 @@ async function sendRealEmail(to: string, subject: string, body: string): Promise
           from: fromEmail,
           to: [to],
           subject,
-          html: `<div style="font-family:Georgia,serif;color:#111;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e5e5e5;"><p style="letter-spacing:0.2em;text-transform:uppercase;font-size:11px;color:#666;">MAISON VENDÔME PARIS</p><h2 style="font-weight:400;">${escapeHtml(subject)}</h2><p style="line-height:1.7;color:#222;">${escapeHtml(body)}</p><hr style="border:none;border-top:1px solid #eee;margin:24px 0;"/><p style="font-size:11px;color:#777;">You received this message because you opted into Maison Vendôme client privileges.</p></div>`,
+          html: `<div style="font-family:Georgia,serif;color:#111;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e5e5e5;"><p style="letter-spacing:0.2em;text-transform:uppercase;font-size:11px;color:#666;">BRUIN</p><h2 style="font-weight:400;">${escapeHtml(subject)}</h2><p style="line-height:1.7;color:#222;">${escapeHtml(body)}</p><hr style="border:none;border-top:1px solid #eee;margin:24px 0;"/><p style="font-size:11px;color:#777;">You received this message because you opted into BRUIN client privileges.</p></div>`,
           text: body,
         }),
       });

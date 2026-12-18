@@ -98,31 +98,74 @@ export function ProductEditorModal({
 
   if (!open) return null;
 
+const compressImageToJpeg = (file: File): Promise<File> =>
+  new Promise((resolve) => {
+    if (!file.type.startsWith("image/")) {
+      resolve(file);
+      return;
+    }
+    const img = new window.Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 1000;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            const cleanName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+            resolve(new File([blob], cleanName, { type: "image/jpeg" }));
+          } else {
+            resolve(file);
+          }
+        },
+        "image/jpeg",
+        0.84
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+
   const handleFilesUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setIsUploading(true);
     try {
       const uploadedUrls: string[] = [];
 
-      for (const file of Array.from(files)) {
+      for (const rawFile of Array.from(files)) {
         try {
-          const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
-          const blob = await upload(`uploads/products/prod-${Date.now()}-${cleanName}`, file, {
-            access: "public",
-            handleUploadUrl: "/api/admin/blob-upload",
-          });
-          if (blob?.url) {
-            uploadedUrls.push(blob.url);
+          const file = await compressImageToJpeg(rawFile);
+          const formData = new FormData();
+          formData.append("files", file);
+          const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
+          const data = await res.json();
+          if (res.ok && data.urls?.[0]) {
+            uploadedUrls.push(data.urls[0]);
           }
         } catch {
-          // Fallback to /api/admin/upload for small files
-          if (file.size <= 4.5 * 1024 * 1024) {
-            const formData = new FormData();
-            formData.append("files", file);
-            const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
-            const data = await res.json();
-            if (data.urls?.[0]) uploadedUrls.push(data.urls[0]);
-          }
+          // Continue with remaining files
         }
       }
 
@@ -167,18 +210,18 @@ export function ProductEditorModal({
       return;
     }
 
-    // Convert to standard USD base price if entered in INR
+    // Convert to standard USD base price if entered in INR (preserving exact INR conversion)
     const basePriceUSD =
-      priceCurrency === "INR" ? Math.max(1, Math.round(rawNum / 86.5)) : Math.round(rawNum);
+      priceCurrency === "INR" ? Number((rawNum / 86.5).toFixed(4)) : Math.round(rawNum);
     const originalPriceUSD = originalPrice
       ? priceCurrency === "INR"
-        ? Math.max(1, Math.round(Number(originalPrice) / 86.5))
+        ? Number((Number(originalPrice) / 86.5).toFixed(4))
         : Math.round(Number(originalPrice))
       : undefined;
 
     const safeDesc =
       description.trim() ||
-      `${name.trim()} — Handcrafted Place Vendôme haute joaillerie creation sculpted in precious metals and certified natural gemstones.`;
+      `${name.trim()} — Crafted by BRUIN for bold everyday wear and lasting shine.`;
     const finalImages =
       galleryImages.length > 0 ? galleryImages : ["/images/products/ring-001-front.jpg"];
 

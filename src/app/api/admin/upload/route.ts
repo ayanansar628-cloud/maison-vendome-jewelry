@@ -110,19 +110,6 @@ export async function POST(request: Request) {
       const prefix = isVideo ? "review-vid" : "prod";
       const uniqueName = `${prefix}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
 
-      let publicUrl = "";
-      if (process.env.BLOB_READ_WRITE_TOKEN) {
-        try {
-          const blob = await putBlob(`uploads/${uniqueName}`, buffer, {
-            access: "public",
-            contentType: mime || (isVideo ? "video/mp4" : "image/jpeg"),
-          });
-          publicUrl = blob.url;
-        } catch (blobErr) {
-          console.warn("Vercel Blob upload warning, falling back to local storage:", blobErr);
-        }
-      }
-
       if (isVideo) {
         await fs.promises.writeFile(path.join(videoDir, uniqueName), buffer).catch(() => {});
         await fs.promises.writeFile(path.join(bundledVideoDir, uniqueName), buffer).catch(() => {});
@@ -134,7 +121,7 @@ export async function POST(request: Request) {
         }
 
         uploaded.push({
-          url: publicUrl || `/api/uploads/videos/${uniqueName}`,
+          url: `/api/uploads/videos/${uniqueName}`,
           fileName: uniqueName,
           size: file.size,
           isVideo: true,
@@ -143,8 +130,14 @@ export async function POST(request: Request) {
         await fs.promises.writeFile(path.join(imageDir, uniqueName), buffer).catch(() => {});
         await fs.promises.writeFile(path.join(bundledImageDir, uniqueName), buffer).catch(() => {});
 
+        // For compressed images <= 600KB, embed as data URL so it persists reliably in DB even without external blob storage
+        const dataUrl =
+          buffer.length <= 600 * 1024
+            ? `data:${mime || "image/jpeg"};base64,${buffer.toString("base64")}`
+            : `/api/uploads/products/${uniqueName}`;
+
         uploaded.push({
-          url: publicUrl || `/api/uploads/products/${uniqueName}`,
+          url: dataUrl,
           fileName: uniqueName,
           size: file.size,
           isVideo: false,

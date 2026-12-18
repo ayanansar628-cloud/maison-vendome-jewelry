@@ -119,7 +119,7 @@ function ShopContent() {
         <div className="relative z-10 max-w-2xl">
           <div className="flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-1.5 sm:mb-2">
             <span>
-              {activeCategoryObj ? activeCategoryObj.frenchName : "Haute Joaillerie Archive"}
+              {activeCategoryObj ? activeCategoryObj.frenchName : "BRUIN Archive"}
             </span>
           </div>
 
@@ -483,7 +483,7 @@ export default function ShopPage() {
   return (
     <main className="min-h-screen bg-[#000000] text-white animate-page-enter">
       <Header />
-      <Suspense fallback={<div className="min-h-screen pt-32 text-center text-white/50 font-serif">Loading Haute Joaillerie Catalogue...</div>}>
+      <Suspense fallback={<div className="min-h-screen pt-32 text-center text-white/50 font-serif">Loading BRUIN Catalogue...</div>}>
         <ShopContent />
       </Suspense>
       <Footer />

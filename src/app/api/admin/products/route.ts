@@ -121,7 +121,7 @@ export async function POST(request: Request) {
     if (body.priceCurrency === "INR" || (body.inrPrice && !body.price)) {
       const inrAmount = Number(body.inrPrice || body.price);
       if (Number.isFinite(inrAmount) && inrAmount > 0) {
-        price = Math.max(1, Math.round(inrAmount / 86.5));
+        price = Number((inrAmount / 86.5).toFixed(4));
       }
     }
 
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
 
     const description =
       String(body.description || "").trim() ||
-      `${name} — Handcrafted Place Vendôme haute joaillerie creation sculpted in precious metals and certified natural gemstones.`;
+      `${name} — Crafted by BRUIN for bold everyday wear and lasting shine.`;
     const category = String(body.category || "rings").trim();
 
     const images =

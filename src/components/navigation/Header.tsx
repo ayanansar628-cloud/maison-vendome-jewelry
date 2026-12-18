@@ -159,10 +159,10 @@ export function Header() {
               className="flex flex-col"
             >
               <span className="font-display tracking-[0.25em] text-lg font-medium text-white">
-                MAISON VENDÔME
+                BRUIN
               </span>
               <span className="text-[9px] uppercase tracking-[0.3em] text-[#BFC3C8]">
-                Haute Joaillerie Paris
+                Ice Out The Ordinary
               </span>
             </Link>
             <button

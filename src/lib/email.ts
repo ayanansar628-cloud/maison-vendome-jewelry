@@ -1,5 +1,5 @@
 /**
- * Maison Vendôme Luxury Email Dispatch Service
+ * BRUIN Luxury Email Dispatch Service
  * 
  * Supports SMTP (NodeMailer / SendGrid / Postmark / Amazon SES / Resend)
  * Documented Environment Variables:
@@ -7,7 +7,7 @@
  * - SMTP_PORT: e.g. "587"
  * - SMTP_USER: e.g. "apikey"
  * - SMTP_PASS: e.g. "re_123456789"
- * - EMAIL_FROM: e.g. "Maison Vendôme <concierge@maisonvendome.com>"
+ * - EMAIL_FROM: e.g. "BRUIN <support@bruin.co.in>"
  */
 
 export interface EmailNotificationPayload {
@@ -28,7 +28,7 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
   const smtpPort = process.env.SMTP_PORT;
   const smtpUser = process.env.SMTP_USER;
   const smtpPass = process.env.SMTP_PASS;
-  const emailFrom = process.env.EMAIL_FROM || "Maison Vendôme Concierge <concierge@maisonvendome.com>";
+  const emailFrom = process.env.EMAIL_FROM || "BRUIN Support <support@bruin.co.in>";
 
   const isConfigured = Boolean(smtpHost && smtpUser && smtpPass);
   const messageId = `mv_msg_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
@@ -39,12 +39,12 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
     htmlContent = `
       <div style="background:#000000;color:#FFFFFF;font-family:Georgia,serif;padding:40px;max-width:600px;margin:auto;border:1px solid rgba(255,255,255,0.15);border-radius:16px;">
         <div style="text-align:center;margin-bottom:30px;">
-          <h1 style="letter-spacing:0.25em;font-size:22px;margin:0;color:#FFFFFF;">MAISON VENDÔME</h1>
+          <h1 style="letter-spacing:0.25em;font-size:22px;margin:0;color:#FFFFFF;">BRUIN</h1>
           <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;color:#BFC3C8;margin:5px 0 0;">Place Vendôme • Paris</p>
         </div>
         <h2 style="font-size:24px;color:#FFFFFF;margin-bottom:16px;">Bienvenue, ${recipientName}</h2>
         <p style="color:#CCCCCC;font-size:14px;line-height:1.6;">
-          Your private client account has been granted entry into the Maison Vendôme Atelier.
+          Your private client account has been granted entry into the BRUIN.
           You may now acquire bespoke high jewellery, track your armored courier shipments, and consult our master gemologists.
         </p>
         <div style="margin:30px 0;text-align:center;">
@@ -56,7 +56,7 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
     htmlContent = `
       <div style="background:#000000;color:#FFFFFF;font-family:Georgia,serif;padding:40px;max-width:600px;margin:auto;border:1px solid rgba(255,255,255,0.15);border-radius:16px;">
         <div style="text-align:center;margin-bottom:30px;">
-          <h1 style="letter-spacing:0.25em;font-size:22px;margin:0;color:#FFFFFF;">MAISON VENDÔME</h1>
+          <h1 style="letter-spacing:0.25em;font-size:22px;margin:0;color:#FFFFFF;">BRUIN</h1>
           <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;color:#BFC3C8;margin:5px 0 0;">Place Vendôme • Paris</p>
         </div>
         <h2 style="font-size:22px;color:#FFFFFF;margin-bottom:12px;">Acquisition Confirmed: ${data.orderId}</h2>
@@ -77,7 +77,7 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
     htmlContent = `
       <div style="background:#000000;color:#FFFFFF;font-family:Georgia,serif;padding:40px;max-width:600px;margin:auto;border:1px solid rgba(255,255,255,0.15);border-radius:16px;">
         <div style="text-align:center;margin-bottom:30px;">
-          <h1 style="letter-spacing:0.25em;font-size:22px;margin:0;color:#FFFFFF;">MAISON VENDÔME</h1>
+          <h1 style="letter-spacing:0.25em;font-size:22px;margin:0;color:#FFFFFF;">BRUIN</h1>
         </div>
         <h2 style="font-size:20px;color:#FFFFFF;margin-bottom:12px;">Order Status Update: ${data.orderId}</h2>
         <p style="color:#FFFFFF;font-size:16px;font-weight:bold;">Status: ${data.status}</p>
@@ -87,7 +87,7 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
   } else if (template === "PASSWORD_RESET") {
     htmlContent = `
       <div style="background:#000000;color:#FFFFFF;font-family:Georgia,serif;padding:40px;max-width:600px;margin:auto;border:1px solid rgba(255,255,255,0.15);border-radius:16px;">
-        <h1 style="letter-spacing:0.25em;font-size:22px;text-align:center;margin:0;color:#FFFFFF;">MAISON VENDÔME</h1>
+        <h1 style="letter-spacing:0.25em;font-size:22px;text-align:center;margin:0;color:#FFFFFF;">BRUIN</h1>
         <h2 style="font-size:20px;margin-top:20px;">Password Recovery Request</h2>
         <p style="color:#CCCCCC;font-size:14px;line-height:1.6;">
           A password reset request was initiated for ${recipientName} (${to}).
@@ -112,7 +112,7 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
   } else {
     // Elegant fallback simulation with complete traceability
     console.log(`\n======================================================`);
-    console.log(`[MAISON VENDÔME NOTIFICATION - LOGGED TO AUDIT LOG]`);
+    console.log(`[BRUIN NOTIFICATION - LOGGED TO AUDIT LOG]`);
     console.log(`TO: ${recipientName} <${to}>`);
     console.log(`SUBJECT: ${subject}`);
     console.log(`TEMPLATE: ${template}`);

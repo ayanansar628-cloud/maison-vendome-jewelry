@@ -84,7 +84,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       <div className="flex items-center justify-between px-6 md:px-16 py-6 border-b border-white/10">
         <div className="flex items-center">
           <span className="font-display tracking-[0.25em] text-xs uppercase text-[#BFC3C8]">
-            Maison Vendôme Search Archive
+            BRUIN Search Archive
           </span>
         </div>
         <button

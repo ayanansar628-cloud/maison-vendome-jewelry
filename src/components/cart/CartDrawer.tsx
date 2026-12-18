@@ -240,7 +240,7 @@ export function CartDrawer() {
                     <div className="flex items-center gap-2.5">
                       <Gift className="w-4 h-4 text-[#BFC3C8]" />
                       <div>
-                        <p className="text-xs font-medium text-white">Maison Gift Packaging</p>
+                        <p className="text-xs font-medium text-white">BRUIN Gift Packaging</p>
                         <p className="text-[10px] text-white/50">
                           Handmade velvet box, seal & calligraphy card
                         </p>

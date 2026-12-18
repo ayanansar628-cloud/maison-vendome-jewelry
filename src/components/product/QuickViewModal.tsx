@@ -128,10 +128,10 @@ export function QuickViewModal() {
               </button>
             )}
 
-            {/* Haute Joaillerie Badge */}
+            {/* BRUIN Exclusive Badge */}
             {selectedProduct.isHauteJoaillerie && (
               <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#BFC3C8]/90 text-black text-[9px] uppercase tracking-widest font-bold">
-                Haute Joaillerie
+                BRUIN Exclusive
               </div>
             )}
           </div>

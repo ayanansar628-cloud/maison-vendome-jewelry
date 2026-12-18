@@ -1214,7 +1214,7 @@ export async function createCatalogProduct(data: {
   const id = `mv-custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
   const images = (data.images || []).map((u) => u.trim()).filter(Boolean);
   const safeImages = images.length > 0 ? images : ["/images/products/ring-001-front.jpg"];
-  const basePrice = Math.max(1, Math.round(Number(data.price) || 1000));
+  const basePrice = Math.max(0.1, Number((Number(data.price) || 10).toFixed(4)));
   const discountPercent = Math.max(0, Math.min(90, Math.round(Number(data.discountPercent) || 0)));
   const availabilityStatus: ProductAvailabilityStatus =
     data.availabilityStatus ||
@@ -1237,8 +1237,8 @@ export async function createCatalogProduct(data: {
       id,
       slug: slugCandidate,
       name: data.name.trim(),
-      frenchTitle: data.frenchTitle?.trim() || "Haute Joaillerie Paris",
-      collection: data.collection?.trim() || "Maison Vendôme Bespoke",
+      frenchTitle: data.frenchTitle?.trim() || "BRUIN Exclusive",
+      collection: data.collection?.trim() || "BRUIN Collection",
       category: data.category,
       price: basePrice,
       basePrice,
@@ -1267,7 +1267,7 @@ export async function createCatalogProduct(data: {
       colorGrade: data.colorGrade?.trim() || "D Color",
       cut: data.cut?.trim() || "Signature Atelier Cut",
       dimensions: data.dimensions?.trim() || "Bespoke Proportions",
-      certificate: data.certificate?.trim() || "GIA / Maison Vendôme Certified",
+      certificate: data.certificate?.trim() || "BRUIN Authenticity Guarantee",
       inStock,
       stockCount:
         data.stockCount !== undefined && !Number.isNaN(Number(data.stockCount))
