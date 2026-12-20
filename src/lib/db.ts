@@ -3,6 +3,7 @@ import os from "os";
 import path from "path";
 import crypto from "crypto";
 import { put as putBlob, head as headBlob } from "@vercel/blob";
+import { isS3DbConfigured, headDbInS3, readDbFromS3, writeDbToS3 } from "./s3-db";
 import { PRODUCTS } from "@/data/products";
 import { CATEGORIES } from "@/data/categories";
 import { INITIAL_REVIEWS, Review } from "@/data/reviews";
@@ -614,9 +615,42 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
 const BLOB_DB_PATH = "db/maison-vendome-db.json";
 
 let lastKnownEtag = "";
+let lastKnownS3Etag = "";
 let blobDisabledUntil = 0;
 
 export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | null> {
+  // 1. PRIMARY: Permanent AWS S3 database in eu-north-1
+  if (isS3DbConfigured()) {
+    try {
+      const remoteEtag = await headDbInS3();
+      if (!remoteEtag) {
+        // Bucket exists but db/bruin-db.json not initialized yet — keep bundled DB
+        return cachedDb;
+      }
+      if (!force && cachedDb && lastKnownS3Etag && remoteEtag === lastKnownS3Etag) {
+        return cachedDb;
+      }
+      const fetched = await readDbFromS3();
+      if (fetched?.data && typeof fetched.data === "object") {
+        const remoteDb = fetched.data as DatabaseSchema;
+        ensureSchemaDefaults(remoteDb);
+        cachedDb = remoteDb;
+        if (fetched.etag) lastKnownS3Etag = fetched.etag;
+        try {
+          ensureDbFile();
+          await fs.promises.writeFile(DB_FILE, JSON.stringify(remoteDb, null, 2), "utf-8");
+        } catch {}
+        return cachedDb;
+      }
+    } catch (s3Err: any) {
+      if (s3Err?.digest !== "HANGING_PROMISE_REJECTION") {
+        console.warn("syncDbFromS3 non-fatal warning:", s3Err?.message || s3Err);
+      }
+    }
+    return cachedDb;
+  }
+
+  // 2. FALLBACK: Vercel Blob (only if S3 is not configured)
   if (!process.env.BLOB_READ_WRITE_TOKEN) return cachedDb;
   if (!force && Date.now() < blobDisabledUntil) return cachedDb;
 
@@ -686,8 +720,10 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
   return new Promise((resolve, reject) => {
     writeQueue = writeQueue.then(async () => {
       try {
-        // If not loaded yet, sync from Blob once
-        if (!cachedDb) {
+        // Always pull latest DB before mutating when S3 is active so concurrent writes never drop orders
+        if (isS3DbConfigured()) {
+          await syncDbFromBlob(true).catch(() => {});
+        } else if (!cachedDb) {
           await syncDbFromBlob(true).catch(() => {});
         }
         const current = readDb();
@@ -698,8 +734,17 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
         await fs.promises.rename(tmpFile, DB_FILE);
         cachedDb = current;
 
-        // Persist to Vercel Blob if token is available
-        if (process.env.BLOB_READ_WRITE_TOKEN) {
+        // 1. PRIMARY: Persist permanently to AWS S3
+        if (isS3DbConfigured()) {
+          try {
+            const etag = await writeDbToS3(current);
+            if (etag) lastKnownS3Etag = etag;
+          } catch (s3Err) {
+            console.error("AWS S3 DB persist error:", s3Err);
+            throw s3Err;
+          }
+        } else if (process.env.BLOB_READ_WRITE_TOKEN && Date.now() >= blobDisabledUntil) {
+          // 2. FALLBACK: Persist to Vercel Blob if token is available & not blocked
           try {
             const blobResult = await putBlob(BLOB_DB_PATH, JSON.stringify(current, null, 2), {
               access: "public",
@@ -712,6 +757,7 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
               lastKnownEtag = blobResult.etag;
             }
           } catch (blobErr) {
+            blobDisabledUntil = Date.now() + 10 * 60 * 1000;
             console.warn("Vercel Blob DB persist error:", blobErr);
           }
         }

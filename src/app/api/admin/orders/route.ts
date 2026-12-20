@@ -5,10 +5,110 @@ import {
   getOrderById,
   updateOrderStatus,
   recordAuditLog,
+  writeDb,
   OrderStatus,
   PaymentStatus,
+  Order,
 } from "@/lib/db";
 import { resolveDateBounds, isWithinResolvedRange } from "@/lib/dateRange";
+import {
+  isRazorpayConfigured,
+  fetchRecentRazorpayOrders,
+  USD_TO_INR,
+  DELIVERY_FEE_USD,
+} from "@/lib/razorpay-server";
+
+async function reconcilePaidRazorpayOrders(existingOrders: Order[]): Promise<Order[]> {
+  if (!isRazorpayConfigured()) return existingOrders;
+  try {
+    const rzpOrders = await fetchRecentRazorpayOrders(50);
+    const knownIds = new Set(
+      existingOrders.map((o) => o.razorpayOrderId).filter((id): id is string => Boolean(id))
+    );
+
+    const missingPaid: Order[] = [];
+    for (const ro of rzpOrders) {
+      if (knownIds.has(ro.id)) continue;
+      if (ro.status !== "paid" && !(ro.amount_paid && ro.amount_paid > 0)) continue;
+
+      const notes = ro.notes || {};
+      const captured = (ro.payments?.items || []).find(
+        (p) => p.status === "captured" || p.status === "authorized"
+      );
+      const paidINR = Math.round((ro.amount_paid || captured?.amount || ro.amount || 0) / 100);
+      const totalINR = Number(notes.total_inr) || paidINR;
+      const isPartial = notes.payment_mode === "PARTIAL_COD_ADVANCE";
+      const balanceDueINR = isPartial ? Math.max(0, totalINR - paidINR) : 0;
+      const createdAt = new Date((ro.created_at || Math.floor(Date.now() / 1000)) * 1000).toISOString();
+      const itemLabel = notes.items || "BRUIN Razorpay Order";
+
+      missingPaid.push({
+        id: ro.receipt || `RZP-${ro.id.slice(-8).toUpperCase()}`,
+        customerId: `rzp_cust_${ro.id}`,
+        customerName: notes.customer_name || "Razorpay Customer",
+        customerEmail: notes.customer_email || captured?.email || "customer@bruin.co.in",
+        customerMobile: notes.customer_mobile || String(captured?.contact || "").replace(/\D/g, "").slice(-10),
+        items: [
+          {
+            productId: `rzp-${ro.id}`,
+            slug: "",
+            name: itemLabel,
+            image: "/images/bruin-logo.png",
+            price: Number(((totalINR - 99) / USD_TO_INR).toFixed(4)),
+            quantity: 1,
+            subtotal: Number(((totalINR - 99) / USD_TO_INR).toFixed(4)),
+          },
+        ],
+        subtotal: Number((Math.max(0, totalINR - 99) / USD_TO_INR).toFixed(4)),
+        shipping: DELIVERY_FEE_USD,
+        giftWrap: false,
+        total: Number((totalINR / USD_TO_INR).toFixed(4)),
+        deliveryAddress: {
+          fullName: notes.customer_name || "Razorpay Customer",
+          mobile: notes.customer_mobile || "",
+          fullAddress: "Check Razorpay Dashboard / Contact Customer to confirm street address",
+          district: "Recovered from Razorpay",
+          state: "India",
+          pinCode: notes.pincode || "",
+        },
+        paymentMethod: isPartial ? "PARTIAL_COD" : "RAZORPAY",
+        paymentStatus: isPartial ? "PARTIAL" : "PAID",
+        razorpayOrderId: ro.id,
+        razorpayPaymentId: captured?.id,
+        amountPaidINR: paidINR,
+        balanceDueINR,
+        orderStatus: "CONFIRMED",
+        adminNotes: "Auto-synced directly from Razorpay API so no paid order is ever missed.",
+        statusTimeline: [
+          {
+            status: "CONFIRMED",
+            timestamp: createdAt,
+            note: `Auto-recovered from Razorpay (${captured?.id || ro.id}). Paid ₹${paidINR}.`,
+          },
+        ],
+        createdAt,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
+    if (missingPaid.length > 0) {
+      await writeDb((db) => {
+        const dbKnown = new Set(db.orders.map((o) => o.razorpayOrderId).filter(Boolean));
+        for (const m of missingPaid) {
+          if (!dbKnown.has(m.razorpayOrderId)) {
+            db.orders.unshift(m);
+          }
+        }
+      }).catch(() => {});
+      return [...missingPaid, ...existingOrders].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
+    return existingOrders;
+  } catch {
+    return existingOrders;
+  }
+}
 
 const VALID_STATUSES: OrderStatus[] = [
   "ORDER PLACED",
@@ -22,7 +122,7 @@ const VALID_STATUSES: OrderStatus[] = [
   "RETURNED",
 ];
 
-const VALID_PAYMENT_STATUSES: PaymentStatus[] = ["PENDING", "PAID", "REFUNDED"];
+const VALID_PAYMENT_STATUSES: PaymentStatus[] = ["PENDING", "PARTIAL", "PAID", "REFUNDED"];
 
 export async function GET(request: Request) {
   try {
@@ -45,7 +145,8 @@ export async function GET(request: Request) {
       searchParams.get("to")
     );
 
-    const allOrders = await getAllOrders();
+    const rawOrders = await getAllOrders();
+    const allOrders = await reconcilePaidRazorpayOrders(rawOrders);
     let orders = allOrders;
 
     if (customerId) {
@@ -91,6 +192,10 @@ export async function GET(request: Request) {
         outForDelivery: allOrders.filter((o) => o.orderStatus === "OUT FOR DELIVERY").length,
         delivered: allOrders.filter((o) => o.orderStatus === "DELIVERED").length,
         cancelled: allOrders.filter((o) => o.orderStatus === "CANCELLED").length,
+      },
+    }, {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
       },
     });
   } catch (error) {

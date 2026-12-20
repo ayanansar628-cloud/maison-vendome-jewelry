@@ -120,6 +120,45 @@ export interface RazorpayPaymentDetails {
   contact?: string;
 }
 
+export interface RazorpayOrderWithPayments {
+  id: string;
+  amount: number;
+  amount_paid: number;
+  amount_due: number;
+  currency: string;
+  receipt?: string;
+  status: string;
+  notes?: Record<string, string>;
+  created_at: number;
+  payments?: {
+    items?: RazorpayPaymentDetails[];
+  };
+}
+
+export async function fetchRecentRazorpayOrders(
+  count = 50
+): Promise<RazorpayOrderWithPayments[]> {
+  const { keyId, keySecret } = getRazorpayConfig();
+  if (!keyId || !keySecret) return [];
+
+  try {
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+    const res = await fetch(
+      `https://api.razorpay.com/v1/orders?count=${Math.min(100, count)}&expand[]=payments`,
+      {
+        headers: { Authorization: `Basic ${authHeader}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.items) ? (data.items as RazorpayOrderWithPayments[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchRazorpayPayment(
   paymentId: string
 ): Promise<RazorpayPaymentDetails | null> {

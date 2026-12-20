@@ -352,7 +352,9 @@ export function AdminOrdersTab({
 
                   <td className="p-3.5">
                     <span
-                      className={`px-2 py-0.5 rounded border text-[10px] font-mono whitespace-nowrap ${PAYMENT_STATUS_BADGES[o.paymentStatus]}`}
+                      className={`px-2 py-0.5 rounded border text-[10px] font-mono whitespace-nowrap ${
+                        PAYMENT_STATUS_BADGES[o.paymentStatus] || PAYMENT_STATUS_BADGES.PENDING
+                      }`}
                     >
                       {o.paymentStatus}
                     </span>
