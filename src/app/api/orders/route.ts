@@ -46,18 +46,23 @@ export async function POST(request: Request) {
       giftWrap = true,
       giftMessage = "",
       promoCode = "",
-      paymentMethod = "COD",
+      paymentMethod = "",
       razorpayOrderId = "",
       razorpayPaymentId = "",
       razorpaySignature = "",
     } = body;
 
-    const normalizedPaymentMethod: "COD" | "RAZORPAY" | "PARTIAL_COD" =
-      paymentMethod === "RAZORPAY"
-        ? "RAZORPAY"
-        : paymentMethod === "PARTIAL_COD"
-        ? "PARTIAL_COD"
-        : "COD";
+    if (paymentMethod !== "RAZORPAY" && paymentMethod !== "PARTIAL_COD") {
+      return NextResponse.json(
+        {
+          error:
+            "Full Cash on Delivery is disabled. Please pay online via Razorpay or choose Partially COD (₹99 advance).",
+        },
+        { status: 400 }
+      );
+    }
+
+    const normalizedPaymentMethod: "RAZORPAY" | "PARTIAL_COD" = paymentMethod;
 
     // 1. Validate Items & Cart Presence
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -68,12 +73,7 @@ export async function POST(request: Request) {
     }
 
     const settings = getStoreSettings();
-    if (normalizedPaymentMethod === "COD" && !settings.codEnabled) {
-      return NextResponse.json(
-        { error: "Cash on Delivery checkout is currently disabled in store settings." },
-        { status: 400 }
-      );
-    }
+    void settings;
 
     // 2. SERVER-SIDE PRICE CALCULATION & INTEGRITY CHECK
     // Never trust client prices! Fetch canonical records from PRODUCTS data.
@@ -425,10 +425,10 @@ export async function POST(request: Request) {
       razorpayPaymentId: razorpayPaymentId ? String(razorpayPaymentId) : undefined,
       amountPaidINR,
       balanceDueINR,
-      orderStatus: normalizedPaymentMethod === "COD" ? "ORDER PLACED" : "CONFIRMED",
+      orderStatus: "CONFIRMED",
       statusTimeline: [
         {
-          status: normalizedPaymentMethod === "COD" ? "ORDER PLACED" : "CONFIRMED",
+          status: "CONFIRMED",
           timestamp: now,
           note: timelineNote,
         },

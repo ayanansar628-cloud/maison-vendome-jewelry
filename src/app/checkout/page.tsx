@@ -11,7 +11,6 @@ import {
   Lock,
   ArrowRight,
   ChevronLeft,
-  Banknote,
   CreditCard,
   MapPin,
   Phone,
@@ -84,7 +83,7 @@ export default function CheckoutPage() {
   const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentStepLabel, setPaymentStepLabel] = useState("");
-  const [paymentOption, setPaymentOption] = useState<"RAZORPAY" | "PARTIAL_COD" | "COD">("RAZORPAY");
+  const [paymentOption, setPaymentOption] = useState<"RAZORPAY" | "PARTIAL_COD">("RAZORPAY");
 
   // Exact INR calculations (matches server /api/razorpay/create-order & /api/orders)
   const DELIVERY_FEE_INR = 99;
@@ -264,7 +263,7 @@ export default function CheckoutPage() {
     return Object.keys(errors).length === 0;
   };
 
-  // Handle Order Placement (Instant Razorpay / Partial COD / Full COD)
+  // Handle Order Placement (Instant Razorpay / Partial COD)
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError("");
@@ -306,34 +305,6 @@ export default function CheckoutPage() {
     };
 
     try {
-      // FULL COD FLOW
-      if (paymentOption === "COD") {
-        setPaymentStepLabel("Confirming Order...");
-        const res = await fetch("/api/orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...basePayload, paymentMethod: "COD" }),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          setIsSubmitting(false);
-          setPaymentStepLabel("");
-          if (data.code === "EXISTING_ACCOUNT_REQUIRES_LOGIN" || data.code === "INVALID_PASSWORD") {
-            setIsExistingAccountModalOpen(true);
-            setExistingAccountError(data.error);
-          } else {
-            setServerError(data.error || "Failed to place order. Please review your information.");
-          }
-          return;
-        }
-
-        clearCart();
-        router.push(`/order-success/${encodeURIComponent(data.order.id)}`);
-        return;
-      }
-
       // RAZORPAY / PARTIAL COD FLOW (Run SDK check + Create Order IN PARALLEL for instant speed!)
       setPaymentStepLabel("Opening Razorpay...");
       const [sdkReady, orderRes] = await Promise.all([
@@ -841,7 +812,7 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* 3. PAYMENT METHOD: RAZORPAY / PARTIAL COD / FULL COD */}
+              {/* 3. PAYMENT METHOD: RAZORPAY / PARTIAL COD */}
               <div className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0e] border border-white/15 shadow-xl space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-serif text-xl sm:text-2xl text-white flex items-center gap-2">
@@ -920,38 +891,6 @@ export default function CheckoutPage() {
                       <p className="text-xs text-white/70 leading-relaxed font-sans">
                         Pay <strong className="text-white font-mono">₹99</strong> delivery advance now via Razorpay to confirm dispatch. Remaining{" "}
                         <strong className="text-white font-mono">₹{partialBalanceINR.toLocaleString("en-IN")}</strong> payable at delivery (Cash / UPI).
-                      </p>
-                    </div>
-                  </button>
-
-                  {/* Option 3: Full Cash on Delivery */}
-                  <button
-                    type="button"
-                    onClick={() => setPaymentOption("COD")}
-                    className={`w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-start gap-3.5 cursor-pointer ${
-                      paymentOption === "COD"
-                        ? "bg-white/10 border-white shadow-[0_0_25px_rgba(255,255,255,0.12)]"
-                        : "bg-white/[0.03] border-white/15 hover:border-white/35"
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
-                        paymentOption === "COD" ? "border-white" : "border-white/40"
-                      }`}
-                    >
-                      {paymentOption === "COD" && (
-                        <div className="w-2.5 h-2.5 rounded-full bg-white" />
-                      )}
-                    </div>
-                    <div className="flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-serif text-base text-white font-medium flex items-center gap-2">
-                          <Banknote className="w-4 h-4 text-white/80" />
-                          <span>Cash on Delivery (Full COD)</span>
-                        </p>
-                      </div>
-                      <p className="text-xs text-white/70 leading-relaxed font-sans">
-                        Pay full <strong className="text-white font-mono">₹{totalINR.toLocaleString("en-IN")}</strong> in cash or UPI at your doorstep upon delivery.
                       </p>
                     </div>
                   </button>
@@ -1120,13 +1059,9 @@ export default function CheckoutPage() {
                         <span>₹{partialBalanceINR.toLocaleString("en-IN")}</span>
                       </div>
                     </div>
-                  ) : paymentOption === "RAZORPAY" ? (
+                  ) : (
                     <p className="text-[10px] text-emerald-400 font-mono text-right">
                       Instant online payment via Razorpay (UPI / Card / Netbanking)
-                    </p>
-                  ) : (
-                    <p className="text-[10px] text-white/40 font-mono text-right">
-                      Payable in cash or UPI upon delivery
                     </p>
                   )}
                 </div>
@@ -1161,14 +1096,9 @@ export default function CheckoutPage() {
                         <span>Pay ₹{totalINR.toLocaleString("en-IN")} via Razorpay</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
-                    ) : paymentOption === "PARTIAL_COD" ? (
-                      <>
-                        <span>Pay ₹99 Advance via Razorpay</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
                     ) : (
                       <>
-                        <span>Place Order (₹{totalINR.toLocaleString("en-IN")} COD)</span>
+                        <span>Pay ₹99 Advance via Razorpay</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
