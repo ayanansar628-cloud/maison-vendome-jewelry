@@ -285,8 +285,23 @@ export interface DatabaseSchema {
   reviews?: Review[];
 }
 
-const IS_EPHEMERAL_SERVERLESS = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 const BUNDLED_DATA_DIR = path.join(process.cwd(), "data");
+function isDirWritable(dir: string): boolean {
+  try {
+    fs.accessSync(dir, fs.constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const IS_EPHEMERAL_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+    process.env.VERCEL_ENV ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.AWS_EXECUTION_ENV ||
+    !isDirWritable(BUNDLED_DATA_DIR)
+);
 const RUNTIME_DATA_DIR = IS_EPHEMERAL_SERVERLESS
   ? path.join(os.tmpdir(), "maison-vendome-data")
   : BUNDLED_DATA_DIR;
@@ -729,10 +744,16 @@ export async function writeDb(updater: (data: DatabaseSchema) => void): Promise<
         const current = readDb();
         updater(current);
 
-        const tmpFile = `${DB_FILE}.tmp.${Date.now()}.${Math.random().toString(36).substring(7)}`;
-        await fs.promises.writeFile(tmpFile, JSON.stringify(current, null, 2), "utf-8");
-        await fs.promises.rename(tmpFile, DB_FILE);
         cachedDb = current;
+
+        try {
+          const tmpFile = `${DB_FILE}.tmp.${Date.now()}.${Math.random().toString(36).substring(7)}`;
+          await fs.promises.writeFile(tmpFile, JSON.stringify(current, null, 2), "utf-8");
+          await fs.promises.rename(tmpFile, DB_FILE);
+        } catch (diskErr) {
+          if (!isS3DbConfigured()) throw diskErr;
+          console.warn("Local disk mirror warning (non-fatal with S3):", diskErr);
+        }
 
         // 1. PRIMARY: Persist permanently to AWS S3
         if (isS3DbConfigured()) {
