@@ -17,8 +17,6 @@ import {
   Mail,
   User,
   ShoppingBag,
-  Eye,
-  EyeOff,
   AlertCircle,
   Zap,
 } from "lucide-react";
@@ -28,6 +26,7 @@ import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Customer, CustomerAddress } from "@/lib/db";
 import { loadRazorpayScript } from "@/lib/razorpay-client";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -70,15 +69,12 @@ export default function CheckoutPage() {
     fullName: "",
     mobile: "",
     email: "",
-    password: "",
-    confirmPassword: "",
     pinCode: "",
     fullAddress: "",
     district: "",
     state: "",
   });
 
-  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -170,17 +166,11 @@ export default function CheckoutPage() {
     }
   };
 
-  // Existing account password prompt modal state
-  const [isExistingAccountModalOpen, setIsExistingAccountModalOpen] = useState(false);
-  const [existingAccountPassword, setExistingAccountPassword] = useState("");
-  const [existingAccountError, setExistingAccountError] = useState("");
-  const [isAuthenticatingExisting, setIsAuthenticatingExisting] = useState(false);
-
   // Fetch Session to auto-populate if customer is already logged in
   useEffect(() => {
     const checkSession = async () => {
       try {
-        const res = await fetch("/api/auth/me");
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
         const data = await res.json();
         if (res.ok && data.authenticated && data.customer) {
           setCurrentUser(data.customer);
@@ -228,17 +218,7 @@ export default function CheckoutPage() {
       errors.email = "Please enter a valid email address.";
     }
 
-    // 4 & 5. Password & Confirm Password (only mandatory if customer not logged in)
-    if (!currentUser) {
-      if (!formData.password || formData.password.length < 6) {
-        errors.password = "Password must be at least 6 characters in length.";
-      }
-      if (formData.password !== formData.confirmPassword) {
-        errors.confirmPassword = "Passwords do not match. Please verify your passphrase.";
-      }
-    }
-
-    // 6. PIN Code (6-digit Indian PIN)
+    // 4. PIN Code (6-digit Indian PIN)
     const cleanPin = formData.pinCode.replace(/\D/g, "");
     if (!cleanPin || cleanPin.length !== 6 || !/^[1-9]\d{5}$/.test(cleanPin)) {
       errors.pinCode = "Please enter a valid 6-digit Indian PIN code.";
@@ -293,8 +273,6 @@ export default function CheckoutPage() {
       fullName: formData.fullName.trim(),
       email: formData.email.trim().toLowerCase(),
       mobile: formData.mobile.replace(/\D/g, ""),
-      password: formData.password,
-      confirmPassword: formData.confirmPassword,
       fullAddress: formData.fullAddress.trim(),
       district: formData.district.trim(),
       state: formData.state.trim(),
@@ -321,17 +299,9 @@ export default function CheckoutPage() {
       if (!orderRes.ok) {
         setIsSubmitting(false);
         setPaymentStepLabel("");
-        if (
-          orderData.code === "EXISTING_ACCOUNT_REQUIRES_LOGIN" ||
-          orderData.code === "INVALID_PASSWORD"
-        ) {
-          setIsExistingAccountModalOpen(true);
-          setExistingAccountError(orderData.error);
-        } else {
-          setServerError(
-            orderData.error || "Unable to open Razorpay right now. Please try again or use COD."
-          );
-        }
+        setServerError(
+          orderData.error || "Unable to open Razorpay right now. Please try again."
+        );
         return;
       }
 
@@ -432,50 +402,6 @@ export default function CheckoutPage() {
     }
   };
 
-  // Handle Existing Account Quick Sign-in during checkout
-  const handleExistingAccountLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsAuthenticatingExisting(true);
-    setExistingAccountError("");
-
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: formData.email.trim(),
-          password: existingAccountPassword,
-        }),
-      });
-
-      const data = await res.json();
-      setIsAuthenticatingExisting(false);
-
-      if (!res.ok) {
-        setExistingAccountError(data.error || "Password incorrect.");
-        return;
-      }
-
-      // Customer authenticated: close modal and update state
-      setCurrentUser(data.customer);
-      setIsExistingAccountModalOpen(false);
-      setFormData((prev) => ({
-        ...prev,
-        fullName: data.customer.fullName || prev.fullName,
-        mobile: data.customer.mobile || prev.mobile,
-      }));
-
-      // Re-trigger place order now that customer is authenticated
-      setTimeout(() => {
-        const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
-        handlePlaceOrder(fakeEvent);
-      }, 100);
-    } catch {
-      setIsAuthenticatingExisting(false);
-      setExistingAccountError("Network error during login.");
-    }
-  };
-
   return (
     <main className="min-h-screen bg-[#000000] text-white">
       <Header />
@@ -538,14 +464,18 @@ export default function CheckoutPage() {
                   </span>
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-[#0e0e14] border border-white/10 flex items-center justify-between text-xs text-white/70">
-                  <span>Already have a BRUIN account?</span>
-                  <Link
-                    href="/login?redirect=/checkout"
-                    className="text-white hover:text-[#BFC3C8] font-semibold underline"
-                  >
-                    Sign In
-                  </Link>
+                <div className="p-5 sm:p-6 rounded-2xl bg-[#0e0e14] border border-white/15 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs sm:text-sm font-medium text-white">
+                        Sign In / Sign Up with Google
+                      </p>
+                      <p className="text-[11px] text-white/55 font-sans">
+                        Continue with Google to save your order &amp; stay signed in, or fill your shipping details below.
+                      </p>
+                    </div>
+                  </div>
+                  <GoogleSignInButton redirectUrl="/checkout" label="Continue with Google" variant="outline" />
                 </div>
               )}
 
@@ -621,67 +551,6 @@ export default function CheckoutPage() {
                     )}
                   </div>
                 </div>
-
-                {/* Password Fields for New Customer Account Creation */}
-                {!currentUser && (
-                  <div className="pt-2 border-t border-white/10 space-y-4">
-                    <p className="text-xs text-white/60 font-sans">
-                      Establish a passphrase to register your client account and track your order:
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
-                          Password *
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showPassword ? "text" : "password"}
-                            value={formData.password}
-                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                            placeholder="Minimum 6 characters"
-                            className={`w-full bg-[#121217] border rounded-xl pl-4 pr-10 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
-                              fieldErrors.password
-                                ? "border-red-500"
-                                : "border-white/15 focus:border-white"
-                            }`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
-                          >
-                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
-                        {fieldErrors.password && (
-                          <p className="text-[11px] text-red-400 mt-1">{fieldErrors.password}</p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
-                          Confirm Password *
-                        </label>
-                        <input
-                          type={showPassword ? "text" : "password"}
-                          value={formData.confirmPassword}
-                          onChange={(e) =>
-                            setFormData({ ...formData, confirmPassword: e.target.value })
-                          }
-                          placeholder="Repeat password"
-                          className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
-                            fieldErrors.confirmPassword
-                              ? "border-red-500"
-                              : "border-white/15 focus:border-white"
-                          }`}
-                        />
-                        {fieldErrors.confirmPassword && (
-                          <p className="text-[11px] text-red-400 mt-1">{fieldErrors.confirmPassword}</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* 2. DELIVERY ADDRESS */}
@@ -1114,67 +983,6 @@ export default function CheckoutPage() {
           </form>
         )}
       </div>
-
-      {/* Existing Account Password Prompt Modal */}
-      {isExistingAccountModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="w-full max-w-md bg-[#0c0c10] border border-white/20 rounded-3xl p-6 sm:p-8 shadow-[0_30px_90px_rgba(0,0,0,0.95)] space-y-5 animate-in fade-in duration-200">
-            <div className="text-center">
-              <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mx-auto text-white mb-3">
-                <Lock className="w-6 h-6 text-[#BFC3C8]" />
-              </div>
-              <h3 className="font-serif text-xl text-white">Client Account Detected</h3>
-              <p className="text-xs text-white/60 mt-1 font-sans">
-                An account already exists for <span className="text-white font-mono">{formData.email}</span>.
-                Please enter your passphrase to confirm your identity and link this order.
-              </p>
-            </div>
-
-            {existingAccountError && (
-              <div className="p-3 rounded-xl bg-red-950/40 border border-red-500/40 text-red-200 text-xs">
-                {existingAccountError}
-              </div>
-            )}
-
-            <form onSubmit={handleExistingAccountLogin} className="space-y-4">
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1 font-mono">
-                  Your Account Password *
-                </label>
-                <input
-                  type="password"
-                  value={existingAccountPassword}
-                  onChange={(e) => setExistingAccountPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  required
-                  className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isAuthenticatingExisting}
-                className="w-full py-3 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-bold text-xs uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)] disabled:opacity-50"
-              >
-                {isAuthenticatingExisting ? "Verifying..." : "Sign In & Complete Order"}
-              </button>
-
-              <div className="flex justify-between items-center text-[11px] text-white/50 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsExistingAccountModalOpen(false)}
-                  className="hover:text-white"
-                >
-                  Cancel
-                </button>
-                <Link href="/forgot-password" className="hover:text-white underline">
-                  Forgot Password?
-                </Link>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       <Footer />
     </main>

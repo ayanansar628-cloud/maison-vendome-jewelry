@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
 import {
   getEffectiveCatalogProducts,
   validateDiscountCode,
@@ -7,7 +8,6 @@ import {
   getStoreSettings,
   findCustomerByEmail,
   createCustomer,
-  verifyPassword,
   createOrder,
   saveOrUpdateAddress,
   getOrdersByCustomerId,
@@ -29,7 +29,7 @@ import {
   PARTIAL_COD_ADVANCE_INR,
 } from "@/lib/razorpay-server";
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const {
@@ -37,8 +37,6 @@ export async function POST(request: Request) {
       fullName,
       email,
       mobile,
-      password,
-      confirmPassword,
       fullAddress,
       district,
       state,
@@ -296,82 +294,37 @@ export async function POST(request: Request) {
       );
     }
 
-    // 5. AUTHENTICATION & ACCOUNT REGISTRATION
+    // 5. CUSTOMER ACCOUNT RESOLUTION (Google Session or Passwordless Checkout Customer)
     let currentCustomer: Customer | null = await getAuthenticatedCustomer();
+    if (currentCustomer?.role === "admin") {
+      currentCustomer = null;
+    }
     let sessionTokenToAttach: string | null = null;
 
     if (!currentCustomer) {
-      // Customer is not logged in: check if account exists
       const existingCustomer = await findCustomerByEmail(email);
 
-      if (existingCustomer) {
-        // Account exists with this email. Check if password was provided to authenticate
-        if (!password) {
-          return NextResponse.json(
-            {
-              error: "An account already exists with this email. Please enter your password to authenticate.",
-              code: "EXISTING_ACCOUNT_REQUIRES_LOGIN",
-            },
-            { status: 409 }
-          );
-        }
-
-        const isMatch = verifyPassword(
-          password,
-          existingCustomer.passwordHash,
-          existingCustomer.passwordSalt
-        );
-
-        if (!isMatch) {
-          return NextResponse.json(
-            {
-              error: "An account exists with this email, but the password entered was incorrect.",
-              code: "INVALID_PASSWORD",
-            },
-            { status: 401 }
-          );
-        }
-
+      if (existingCustomer && existingCustomer.role !== "admin") {
         currentCustomer = existingCustomer;
-        sessionTokenToAttach = signSessionToken({
-          customerId: existingCustomer.id,
-          email: existingCustomer.email,
-          role: existingCustomer.role,
-        });
       } else {
-        // Create new account
-        if (!password || password.length < 6) {
-          return NextResponse.json(
-            { error: "Please enter a password with at least 6 characters to create your account." },
-            { status: 400 }
-          );
-        }
-
-        if (password !== confirmPassword) {
-          return NextResponse.json(
-            { error: "Password and Confirm Password do not match." },
-            { status: 400 }
-          );
-        }
-
         currentCustomer = await createCustomer({
           fullName: fullName.trim(),
           email: email.trim().toLowerCase(),
           mobile: mobileDigits,
-          password,
+          password: crypto.randomBytes(24).toString("hex"),
         });
 
         sessionTokenToAttach = signSessionToken({
           customerId: currentCustomer.id,
           email: currentCustomer.email,
+          fullName: currentCustomer.fullName,
           role: currentCustomer.role,
         });
 
-        // Send Welcome Email
         sendEmailNotification({
           to: currentCustomer.email,
           recipientName: currentCustomer.fullName,
-          subject: "Welcome to BRUIN • Private Client Registration",
+          subject: "Welcome to BRUIN • Order Confirmation",
           template: "WELCOME",
           data: { customerId: currentCustomer.id },
         }).catch(console.error);
@@ -488,7 +441,7 @@ export async function POST(request: Request) {
     });
 
     if (sessionTokenToAttach) {
-      attachSessionCookie(response, sessionTokenToAttach);
+      attachSessionCookie(response, sessionTokenToAttach, request);
     }
 
     return response;

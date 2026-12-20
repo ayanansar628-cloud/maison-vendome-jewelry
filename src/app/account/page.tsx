@@ -36,14 +36,14 @@ import { useCart } from "@/context/CartContext";
 import { useCurrency } from "@/context/CurrencyContext";
 import { Customer, CustomerAddress, Order } from "@/lib/db";
 import { subscribeToRealtimeUpdates } from "@/lib/syncEvents";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 type AccountTab =
   | "dashboard"
   | "orders"
   | "tracking"
   | "addresses"
-  | "details"
-  | "password";
+  | "details";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -71,13 +71,6 @@ export default function AccountPage() {
   const [editPinCode, setEditPinCode] = useState("");
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
-
-  // Change Password State
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmNewPassword, setConfirmNewPassword] = useState("");
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [passwordMessage, setPasswordMessage] = useState("");
 
   const hydrateSession = (
     ok: boolean,
@@ -221,39 +214,6 @@ export default function AccountPage() {
     }
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsChangingPassword(true);
-    setPasswordMessage("");
-
-    try {
-      const res = await fetch("/api/auth/change-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          currentPassword,
-          newPassword,
-          confirmNewPassword,
-        }),
-      });
-
-      const data = await res.json();
-      setIsChangingPassword(false);
-
-      if (res.ok) {
-        setPasswordMessage("Passphrase updated successfully.");
-        setCurrentPassword("");
-        setNewPassword("");
-        setConfirmNewPassword("");
-      } else {
-        setPasswordMessage(data.error || "Failed to update passphrase.");
-      }
-    } catch {
-      setIsChangingPassword(false);
-      setPasswordMessage("Network error updating passphrase.");
-    }
-  };
-
   if (isLoading) {
     return (
       <main className="min-h-screen bg-[#000000] text-white">
@@ -278,25 +238,13 @@ export default function AccountPage() {
           <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
             <span>Client Account</span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl text-white">Sign In to Your Account</h1>
+          <h1 className="font-serif text-3xl sm:text-4xl text-white">Sign In with Google</h1>
           <p className="text-xs sm:text-sm text-white/60 font-sans leading-relaxed">
-            Please sign in to access your order history, live armored courier tracking, saved addresses,
-            and personal joaillier consultations.
+            Continue with Google to sign in or create your BRUIN account in one click and view your orders, saved addresses, and tracking updates.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-            <Link
-              href="/login?redirect=/account"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-semibold text-xs uppercase tracking-[0.2em] transition-all shadow-[0_0_20px_rgba(255,255,255,0.35)]"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/register?redirect=/account"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-full border border-white/20 hover:border-white text-white font-semibold text-xs uppercase tracking-[0.2em] transition-all bg-white/5 hover:bg-white/10"
-            >
-              Sign Up / Create Account
-            </Link>
+          <div className="max-w-sm mx-auto pt-3">
+            <GoogleSignInButton redirectUrl="/account" label="Continue with Google" />
           </div>
         </div>
         <Footer />
@@ -341,7 +289,7 @@ export default function AccountPage() {
               </div>
               <div className="p-3.5 rounded-xl bg-white/5 border border-white/10">
                 <span className="text-[10px] font-mono uppercase text-white/40 block">Payment</span>
-                <span className="text-xs font-medium text-emerald-400 truncate block mt-1">Cash on Delivery</span>
+                <span className="text-xs font-medium text-emerald-400 truncate block mt-1">Razorpay / Partial COD</span>
               </div>
             </div>
 
@@ -393,17 +341,6 @@ export default function AccountPage() {
                 <div className="flex items-center gap-3">
                   <User className="w-4 h-4 text-[#BFC3C8]" />
                   <span className="text-sm font-sans text-white">Account Details</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-white/30" />
-              </button>
-
-              <button
-                onClick={() => { setMobileView("password"); setActiveTab("password"); }}
-                className="w-full p-4 flex items-center justify-between hover:bg-white/5 active:bg-white/10 text-left cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <Lock className="w-4 h-4 text-[#BFC3C8]" />
-                  <span className="text-sm font-sans text-white">Change Password</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-white/30" />
               </button>
@@ -476,7 +413,6 @@ export default function AccountPage() {
             { id: "tracking", label: "Track Orders" },
             { id: "addresses", label: "My Addresses" },
             { id: "details", label: "Account Details" },
-            { id: "password", label: "Change Password" },
           ].map((t) => (
             <button
               key={t.id}
@@ -997,74 +933,6 @@ export default function AccountPage() {
           </div>
         )}
 
-        {/* TAB 6: CHANGE PASSWORD */}
-        {activeTab === "password" && (
-          <div className="max-w-md space-y-6 animate-in fade-in duration-300">
-            <h2 className="font-serif text-2xl text-white">Change Client Passphrase</h2>
-
-            <form onSubmit={handleChangePassword} className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0d] border border-white/15 space-y-4">
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1 font-mono">
-                  Current Password *
-                </label>
-                <input
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  required
-                  className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1 font-mono">
-                  New Passphrase *
-                </label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
-                  required
-                  className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1 font-mono">
-                  Confirm New Passphrase *
-                </label>
-                <input
-                  type="password"
-                  value={confirmNewPassword}
-                  onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  required
-                  className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
-                />
-              </div>
-
-              {passwordMessage && (
-                <div
-                  className={`p-3 rounded-xl text-xs ${
-                    passwordMessage.includes("successfully")
-                      ? "bg-emerald-950/60 text-emerald-200 border border-emerald-500/40"
-                      : "bg-red-950/60 text-red-200 border border-red-500/40"
-                  }`}
-                >
-                  {passwordMessage}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isChangingPassword}
-                className="w-full py-3 rounded-full bg-white text-black hover:bg-[#BFC3C8] font-semibold text-xs uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)] disabled:opacity-50"
-              >
-                {isChangingPassword ? "Hashing Passphrase..." : "Update Password"}
-              </button>
-            </form>
-          </div>
-        )}
         </div>
       </div>
 

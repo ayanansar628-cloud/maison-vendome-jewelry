@@ -805,8 +805,45 @@ export async function findCustomerByEmail(email: string): Promise<Customer | nul
 }
 
 export async function findCustomerById(id: string): Promise<Customer | null> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   return db.customers.find((c) => c.id === id) || null;
+}
+
+export async function ensureGoogleCustomerFromSession(params: {
+  id: string;
+  email: string;
+  fullName?: string;
+}): Promise<Customer> {
+  await syncDbFromBlob().catch(() => {});
+  const db = readDb();
+  const normalizedEmail = params.email.trim().toLowerCase();
+  const existing =
+    db.customers.find((c) => c.id === params.id) ||
+    db.customers.find((c) => c.email.toLowerCase() === normalizedEmail);
+  if (existing) return existing;
+
+  const { hash, salt } = hashPassword(crypto.randomBytes(24).toString("hex"));
+  const now = new Date().toISOString();
+  const restored: Customer = {
+    id: params.id,
+    fullName: (params.fullName || normalizedEmail.split("@")[0] || "BRUIN Member").trim(),
+    email: normalizedEmail,
+    mobile: "",
+    passwordHash: hash,
+    passwordSalt: salt,
+    role: "customer",
+    status: "active",
+    marketingOptIn: true,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await writeDb((data) => {
+    if (!data.customers.some((c) => c.id === restored.id || c.email.toLowerCase() === normalizedEmail)) {
+      data.customers.push(restored);
+    }
+  });
+  return restored;
 }
 
 export async function createCustomer(data: {
@@ -859,6 +896,7 @@ export async function updateCustomerProfile(
 // ADDRESS REPOSITORY
 // ==========================================
 export async function getAddressesByCustomerId(customerId: string): Promise<CustomerAddress[]> {
+  await syncDbFromBlob().catch(() => {});
   const db = readDb();
   return db.addresses.filter((a) => a.customerId === customerId);
 }

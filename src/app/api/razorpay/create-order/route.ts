@@ -2,11 +2,8 @@ import { NextResponse } from "next/server";
 import {
   getEffectiveCatalogProducts,
   validateDiscountCode,
-  findCustomerByEmail,
-  verifyPassword,
   syncDbFromBlob,
 } from "@/lib/db";
-import { getAuthenticatedCustomer } from "@/lib/auth";
 import {
   createRazorpayOrderApi,
   getRazorpayConfig,
@@ -96,49 +93,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Pre-check account authentication BEFORE charging customer!
-    const authCustomer = await getAuthenticatedCustomer();
-    if (!authCustomer || authCustomer.role === "admin") {
-      const existingCustomer = await findCustomerByEmail(emailClean);
-      if (existingCustomer) {
-        if (!password) {
-          return NextResponse.json(
-            {
-              error: "An account already exists with this email. Please enter your password to continue.",
-              code: "EXISTING_ACCOUNT_REQUIRES_LOGIN",
-            },
-            { status: 409 }
-          );
-        }
-        const ok = verifyPassword(
-          String(password),
-          existingCustomer.passwordHash,
-          existingCustomer.passwordSalt
-        );
-        if (!ok) {
-          return NextResponse.json(
-            {
-              error: "An account exists with this email, but the password entered was incorrect.",
-              code: "INVALID_PASSWORD",
-            },
-            { status: 401 }
-          );
-        }
-      } else {
-        if (!password || String(password).length < 6) {
-          return NextResponse.json(
-            { error: "Please enter a password with at least 6 characters to create your account." },
-            { status: 400 }
-          );
-        }
-        if (String(password) !== String(confirmPassword)) {
-          return NextResponse.json(
-            { error: "Password and Confirm Password do not match." },
-            { status: 400 }
-          );
-        }
-      }
-    }
+    // Customer details are validated cleanly — no password required (Google Sign-In is optional/instant).
 
     // Strict server-side canonical catalog pricing
     const effectiveCatalog = getEffectiveCatalogProducts();

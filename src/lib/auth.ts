@@ -1,19 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import crypto from "crypto";
-import { findCustomerById, Customer } from "./db";
+import { findCustomerById, ensureGoogleCustomerFromSession, Customer } from "./db";
 
 export const SESSION_COOKIE_NAME = "mv_session_token";
 const SESSION_SECRET = process.env.SESSION_SECRET || "maison-vendome-luxury-secret-key-2026-secure-session";
+const PERSISTENT_COOKIE_DAYS = 400; // Maximum browser persistent cookie lifetime until explicit logout
 
 export interface SessionPayload {
   customerId: string;
   email: string;
+  fullName?: string;
   role: "customer" | "admin";
   exp: number; // unix timestamp in seconds
 }
 
-export function signSessionToken(payload: Omit<SessionPayload, "exp">, expiresInDays: number = 30): string {
+export function signSessionToken(
+  payload: Omit<SessionPayload, "exp">,
+  expiresInDays: number = PERSISTENT_COOKIE_DAYS
+): string {
   const exp = Math.floor(Date.now() / 1000) + expiresInDays * 24 * 60 * 60;
   const fullPayload: SessionPayload = { ...payload, exp };
 
@@ -69,7 +74,14 @@ export async function getAuthenticatedCustomer(): Promise<Customer | null> {
     const payload = verifySessionToken(token);
     if (!payload) return null;
 
-    const customer = await findCustomerById(payload.customerId);
+    let customer = await findCustomerById(payload.customerId);
+    if (!customer && payload.role === "customer" && payload.email) {
+      customer = await ensureGoogleCustomerFromSession({
+        id: payload.customerId,
+        email: payload.email,
+        fullName: payload.fullName,
+      }).catch(() => null);
+    }
     if (!customer || customer.status !== "active") return null;
 
     return customer;
@@ -84,12 +96,21 @@ export async function getAuthenticatedAdmin(): Promise<Customer | null> {
   return customer;
 }
 
-function shouldUseSecureCookies(): boolean {
-  return process.env.COOKIE_SECURE === "true" || Boolean(process.env.VERCEL);
+function shouldUseSecureCookies(request?: NextRequest): boolean {
+  if (process.env.COOKIE_SECURE === "true" || Boolean(process.env.VERCEL)) return true;
+  if (request) {
+    const proto = request.headers.get("x-forwarded-proto") || request.nextUrl?.protocol;
+    if (proto?.startsWith("https")) return true;
+  }
+  return false;
 }
 
-export function attachSessionCookie(response: NextResponse, token: string): void {
-  const isSecure = shouldUseSecureCookies();
+export function attachSessionCookie(
+  response: NextResponse,
+  token: string,
+  request?: NextRequest
+): void {
+  const isSecure = shouldUseSecureCookies(request);
   response.cookies.set({
     name: SESSION_COOKIE_NAME,
     value: token,
@@ -97,12 +118,12 @@ export function attachSessionCookie(response: NextResponse, token: string): void
     path: "/",
     sameSite: "lax",
     secure: isSecure,
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    maxAge: PERSISTENT_COOKIE_DAYS * 24 * 60 * 60, // Persistent until explicit Sign Out
   });
 }
 
-export function clearSessionCookie(response: NextResponse): void {
-  const isSecure = shouldUseSecureCookies();
+export function clearSessionCookie(response: NextResponse, request?: NextRequest): void {
+  const isSecure = shouldUseSecureCookies(request);
   response.cookies.set({
     name: SESSION_COOKIE_NAME,
     value: "",

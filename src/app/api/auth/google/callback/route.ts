@@ -103,11 +103,12 @@ export async function GET(request: NextRequest) {
     const sessionToken = signSessionToken({
       customerId: customer.id,
       email: customer.email,
+      fullName: customer.fullName,
       role: customer.role,
     });
 
     const response = NextResponse.redirect(new URL(redirectPath, origin));
-    attachSessionCookie(response, sessionToken);
+    attachSessionCookie(response, sessionToken, request);
     return response;
   } catch (err) {
     console.error("Google OAuth callback error:", err);

@@ -99,6 +99,7 @@ export async function POST(request: NextRequest) {
     const token = signSessionToken({
       customerId: customer.id,
       email: customer.email,
+      fullName: customer.fullName,
       role: customer.role,
     });
 
@@ -113,7 +114,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    attachSessionCookie(response, token);
+    attachSessionCookie(response, token, request);
     return response;
   } catch (err) {
     console.error("Google POST auth error:", err);
