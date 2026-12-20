@@ -12,12 +12,22 @@ import {
   saveOrUpdateAddress,
   getOrdersByCustomerId,
   getOrderById,
+  readDb,
   syncDbFromBlob,
   OrderItem,
   Customer,
 } from "@/lib/db";
 import { getAuthenticatedCustomer, signSessionToken, attachSessionCookie } from "@/lib/auth";
 import { sendEmailNotification } from "@/lib/email";
+import {
+  verifyRazorpaySignature,
+  fetchRazorpayPayment,
+  usdToINR,
+  DELIVERY_FEE_INR,
+  DELIVERY_FEE_USD,
+  MIN_ORDER_VALUE_INR,
+  PARTIAL_COD_ADVANCE_INR,
+} from "@/lib/razorpay-server";
 
 export async function POST(request: Request) {
   try {
@@ -36,7 +46,18 @@ export async function POST(request: Request) {
       giftWrap = true,
       giftMessage = "",
       promoCode = "",
+      paymentMethod = "COD",
+      razorpayOrderId = "",
+      razorpayPaymentId = "",
+      razorpaySignature = "",
     } = body;
+
+    const normalizedPaymentMethod: "COD" | "RAZORPAY" | "PARTIAL_COD" =
+      paymentMethod === "RAZORPAY"
+        ? "RAZORPAY"
+        : paymentMethod === "PARTIAL_COD"
+        ? "PARTIAL_COD"
+        : "COD";
 
     // 1. Validate Items & Cart Presence
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -47,7 +68,7 @@ export async function POST(request: Request) {
     }
 
     const settings = getStoreSettings();
-    if (!settings.codEnabled) {
+    if (normalizedPaymentMethod === "COD" && !settings.codEnabled) {
       return NextResponse.json(
         { error: "Cash on Delivery checkout is currently disabled in store settings." },
         { status: 400 }
@@ -121,11 +142,11 @@ export async function POST(request: Request) {
     }
 
     // Enforce Minimum Order Value ₹199
-    const serverSubtotalINR = Math.round(serverSubtotal * 86.5);
-    if (serverSubtotalINR < 199) {
+    const serverSubtotalINR = usdToINR(serverSubtotal);
+    if (serverSubtotalINR < MIN_ORDER_VALUE_INR) {
       return NextResponse.json(
         {
-          error: `Minimum order value is ₹199 (current bag total: ₹${serverSubtotalINR}). Please add more items to proceed.`,
+          error: `Minimum order value is ₹${MIN_ORDER_VALUE_INR} (current bag total: ₹${serverSubtotalINR}). Please add more items to proceed.`,
         },
         { status: 400 }
       );
@@ -157,8 +178,79 @@ export async function POST(request: Request) {
       appliedPromoCode = promoCheck.coupon?.code;
     }
 
-    const DELIVERY_FEE_USD = Number((99 / 86.5).toFixed(4));
+    const serverDiscountINR = usdToINR(serverDiscount);
+    const serverTotalINR = Math.max(0, serverSubtotalINR - serverDiscountINR) + DELIVERY_FEE_INR;
     const serverTotal = Math.max(0, serverSubtotal - serverDiscount) + DELIVERY_FEE_USD; // ₹99 delivery charge
+
+    // 2B. VERIFY RAZORPAY PAYMENT SIGNATURE & AMOUNT FOR ONLINE / PARTIAL COD
+    let resolvedPaymentStatus: "PENDING" | "PARTIAL" | "PAID" = "PENDING";
+    let amountPaidINR = 0;
+    let balanceDueINR = serverTotalINR;
+
+    if (normalizedPaymentMethod === "RAZORPAY" || normalizedPaymentMethod === "PARTIAL_COD") {
+      if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
+        return NextResponse.json(
+          { error: "Missing Razorpay payment verification details." },
+          { status: 400 }
+        );
+      }
+
+      const validSig = verifyRazorpaySignature({
+        orderId: String(razorpayOrderId),
+        paymentId: String(razorpayPaymentId),
+        signature: String(razorpaySignature),
+      });
+
+      if (!validSig) {
+        return NextResponse.json(
+          { error: "Payment signature verification failed. Please contact support with your payment ID." },
+          { status: 400 }
+        );
+      }
+
+      // Idempotency guard: if this Razorpay order was already saved, return it directly
+      const existingOrder = (readDb().orders || []).find(
+        (o) => o.razorpayOrderId && o.razorpayOrderId === String(razorpayOrderId)
+      );
+      if (existingOrder) {
+        return NextResponse.json({
+          success: true,
+          message: "Order already confirmed.",
+          order: existingOrder,
+        });
+      }
+
+      const expectedChargeINR =
+        normalizedPaymentMethod === "PARTIAL_COD" ? PARTIAL_COD_ADVANCE_INR : serverTotalINR;
+      const expectedPaise = Math.round(expectedChargeINR * 100);
+
+      // Cross-verify paid amount & order ID directly with Razorpay
+      const rzpPayment = await fetchRazorpayPayment(String(razorpayPaymentId));
+      if (rzpPayment) {
+        if (rzpPayment.order_id !== String(razorpayOrderId)) {
+          return NextResponse.json(
+            { error: "Razorpay payment does not match this order." },
+            { status: 400 }
+          );
+        }
+        if (rzpPayment.currency !== "INR" || rzpPayment.amount < expectedPaise) {
+          return NextResponse.json(
+            { error: "Razorpay payment amount does not match the order total." },
+            { status: 400 }
+          );
+        }
+      }
+
+      if (normalizedPaymentMethod === "RAZORPAY") {
+        resolvedPaymentStatus = "PAID";
+        amountPaidINR = expectedChargeINR;
+        balanceDueINR = 0;
+      } else {
+        resolvedPaymentStatus = "PARTIAL";
+        amountPaidINR = expectedChargeINR;
+        balanceDueINR = Math.max(0, serverTotalINR - expectedChargeINR);
+      }
+    }
 
     // 3. VALIDATE CUSTOMER DETAILS
     if (!fullName || typeof fullName !== "string" || fullName.trim().length < 2) {
@@ -297,8 +389,15 @@ export async function POST(request: Request) {
       isDefault: true,
     });
 
-    // 7. CREATE CASH ON DELIVERY ORDER
+    // 7. CREATE ORDER (RAZORPAY / PARTIAL COD / COD)
     const now = new Date().toISOString();
+    const timelineNote =
+      normalizedPaymentMethod === "RAZORPAY"
+        ? `Order confirmed — Paid ₹${amountPaidINR.toLocaleString("en-IN")} online via Razorpay (Payment ID: ${razorpayPaymentId}).`
+        : normalizedPaymentMethod === "PARTIAL_COD"
+        ? `Order confirmed — Partial COD advance ₹${amountPaidINR.toLocaleString("en-IN")} paid via Razorpay (Payment ID: ${razorpayPaymentId}). Balance ₹${balanceDueINR.toLocaleString("en-IN")} due on delivery.`
+        : "Order placed successfully via Cash on Delivery.";
+
     const createdOrder = await createOrder({
       customerId: currentCustomer.id,
       customerName: fullName.trim(),
@@ -320,14 +419,18 @@ export async function POST(request: Request) {
         state: state.trim(),
         pinCode: pinDigits,
       },
-      paymentMethod: "COD",
-      paymentStatus: "PENDING",
-      orderStatus: "ORDER PLACED",
+      paymentMethod: normalizedPaymentMethod,
+      paymentStatus: resolvedPaymentStatus,
+      razorpayOrderId: razorpayOrderId ? String(razorpayOrderId) : undefined,
+      razorpayPaymentId: razorpayPaymentId ? String(razorpayPaymentId) : undefined,
+      amountPaidINR,
+      balanceDueINR,
+      orderStatus: normalizedPaymentMethod === "COD" ? "ORDER PLACED" : "CONFIRMED",
       statusTimeline: [
         {
-          status: "ORDER PLACED",
+          status: normalizedPaymentMethod === "COD" ? "ORDER PLACED" : "CONFIRMED",
           timestamp: now,
-          note: "Order placed successfully via Cash on Delivery. Dedicated armored courier allocated.",
+          note: timelineNote,
         },
       ],
     });
@@ -344,10 +447,17 @@ export async function POST(request: Request) {
     }
 
     // 8. DISPATCH ORDER CONFIRMATION EMAIL
+    const paymentLabel =
+      normalizedPaymentMethod === "RAZORPAY"
+        ? "Paid Online (Razorpay)"
+        : normalizedPaymentMethod === "PARTIAL_COD"
+        ? `Partial COD (₹${amountPaidINR} Paid)`
+        : "Cash on Delivery";
+
     sendEmailNotification({
       to: currentCustomer.email,
       recipientName: fullName.trim(),
-      subject: `Order Confirmed: ${createdOrder.id} • Cash on Delivery`,
+      subject: `Order Confirmed: ${createdOrder.id} • ${paymentLabel}`,
       template: "ORDER_CONFIRMED",
       data: {
         orderId: createdOrder.id,
@@ -362,7 +472,12 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({
       success: true,
-      message: "Your Cash on Delivery acquisition has been secured.",
+      message:
+        normalizedPaymentMethod === "RAZORPAY"
+          ? "Payment verified and order confirmed."
+          : normalizedPaymentMethod === "PARTIAL_COD"
+          ? "Advance payment verified and Partial COD order confirmed."
+          : "Your Cash on Delivery order has been placed.",
       order: createdOrder,
       customer: {
         id: currentCustomer.id,

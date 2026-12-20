@@ -53,12 +53,20 @@ export async function GET(request: Request) {
     const totalSales = nonCancelled.reduce((s, o) => s + o.total, 0);
     const grossSubtotal = nonCancelled.reduce((s, o) => s + o.subtotal, 0);
     const totalDiscounts = nonCancelled.reduce((s, o) => s + (o.discount || 0), 0);
-    const paidSales = nonCancelled
-      .filter((o) => o.paymentStatus === "PAID")
-      .reduce((s, o) => s + o.total, 0);
-    const pendingCodSales = nonCancelled
-      .filter((o) => o.paymentStatus === "PENDING")
-      .reduce((s, o) => s + o.total, 0);
+    const paidSales = nonCancelled.reduce((s, o) => {
+      if (o.paymentStatus === "PAID") return s + o.total;
+      if (o.paymentStatus === "PARTIAL" && typeof o.amountPaidINR === "number") {
+        return s + o.amountPaidINR / 86.5;
+      }
+      return s;
+    }, 0);
+    const pendingCodSales = nonCancelled.reduce((s, o) => {
+      if (o.paymentStatus === "PENDING") return s + o.total;
+      if (o.paymentStatus === "PARTIAL" && typeof o.balanceDueINR === "number") {
+        return s + o.balanceDueINR / 86.5;
+      }
+      return s;
+    }, 0);
 
     // Daily trend breakdown
     const dailyMap = new Map<string, { date: string; orders: number; sales: number }>();

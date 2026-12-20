@@ -164,13 +164,33 @@ export function OrderDetailDrawer({
               </div>
             ) : null}
             <div className="flex justify-between text-white/65">
-              <span>Insured Delivery</span>
-              <span>Complimentary</span>
+              <span>Delivery Charge</span>
+              <span className="font-mono">{formatPrice(order.shipping || 0)}</span>
             </div>
             <div className="flex justify-between text-white font-semibold pt-1.5 border-t border-white/10 text-sm">
-              <span>Total Payable ({order.paymentMethod})</span>
+              <span>Total Order Value ({order.paymentMethod})</span>
               <span className="font-mono">{formatPrice(order.total)}</span>
             </div>
+            {order.razorpayPaymentId && (
+              <div className="pt-1.5 border-t border-white/5 space-y-1 text-[11px] font-mono">
+                <div className="flex justify-between text-emerald-300">
+                  <span>Razorpay Payment ID</span>
+                  <span className="truncate ml-2">{order.razorpayPaymentId}</span>
+                </div>
+                {typeof order.amountPaidINR === "number" && (
+                  <div className="flex justify-between text-white/75">
+                    <span>Paid Online</span>
+                    <span>₹{order.amountPaidINR.toLocaleString("en-IN")}</span>
+                  </div>
+                )}
+                {typeof order.balanceDueINR === "number" && order.balanceDueINR > 0 && (
+                  <div className="flex justify-between text-amber-300">
+                    <span>Balance Due (COD)</span>
+                    <span>₹{order.balanceDueINR.toLocaleString("en-IN")}</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Cormorant_Garamond, Cinzel, Montserrat } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
@@ -67,7 +68,16 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${cinzel.variable} ${montserrat.variable} dark`}
     >
+      <head>
+        <link rel="preconnect" href="https://checkout.razorpay.com" />
+        <link rel="preconnect" href="https://api.razorpay.com" />
+        <link rel="dns-prefetch" href="https://checkout.razorpay.com" />
+      </head>
       <body className="min-h-screen bg-[#000000] text-white font-sans antialiased selection:bg-[#BFC3C8] selection:text-black">
+        <Script
+          src="https://checkout.razorpay.com/v1/checkout.js"
+          strategy="afterInteractive"
+        />
         <Providers>
           <CustomCursor />
           <Suspense fallback={null}>

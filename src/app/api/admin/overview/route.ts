@@ -75,12 +75,20 @@ export async function GET(request: Request) {
       (sum, o) => sum + (o.discount || 0),
       0
     );
-    const paidRevenue = activeOrders
-      .filter((o) => o.paymentStatus === "PAID")
-      .reduce((sum, o) => sum + o.total, 0);
-    const codPendingAmount = activeOrders
-      .filter((o) => o.paymentStatus === "PENDING")
-      .reduce((sum, o) => sum + o.total, 0);
+    const paidRevenue = activeOrders.reduce((sum, o) => {
+      if (o.paymentStatus === "PAID") return sum + o.total;
+      if (o.paymentStatus === "PARTIAL" && typeof o.amountPaidINR === "number") {
+        return sum + o.amountPaidINR / 86.5;
+      }
+      return sum;
+    }, 0);
+    const codPendingAmount = activeOrders.reduce((sum, o) => {
+      if (o.paymentStatus === "PENDING") return sum + o.total;
+      if (o.paymentStatus === "PARTIAL" && typeof o.balanceDueINR === "number") {
+        return sum + o.balanceDueINR / 86.5;
+      }
+      return sum;
+    }, 0);
     const averageOrderValue =
       activeOrders.length > 0 ? Math.round(rangeSales / activeOrders.length) : 0;
 

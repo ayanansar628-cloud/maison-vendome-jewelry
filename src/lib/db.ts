@@ -63,7 +63,7 @@ export type OrderStatus =
   | "DELIVERY FAILED"
   | "RETURNED";
 
-export type PaymentStatus = "PENDING" | "PAID" | "REFUNDED";
+export type PaymentStatus = "PENDING" | "PARTIAL" | "PAID" | "REFUNDED";
 
 export interface StatusTimelineEvent {
   status: OrderStatus;
@@ -94,8 +94,12 @@ export interface Order {
     state: string;
     pinCode: string;
   };
-  paymentMethod: "COD";
+  paymentMethod: "COD" | "RAZORPAY" | "PARTIAL_COD";
   paymentStatus: PaymentStatus;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  amountPaidINR?: number;
+  balanceDueINR?: number;
   orderStatus: OrderStatus;
   courierPartner?: string;
   trackingNumber?: string;

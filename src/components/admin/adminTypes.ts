@@ -249,6 +249,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 
 export const PAYMENT_STATUS_OPTIONS: PaymentStatus[] = [
   "PENDING",
+  "PARTIAL",
   "PAID",
   "REFUNDED",
 ];
@@ -275,6 +276,7 @@ export const ORDER_STATUS_BADGES: Record<OrderStatus, string> = {
 
 export const PAYMENT_STATUS_BADGES: Record<PaymentStatus, string> = {
   PENDING: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  PARTIAL: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   PAID: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
   REFUNDED: "bg-rose-500/15 text-rose-300 border-rose-500/30",
 };

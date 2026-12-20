@@ -427,7 +427,7 @@ export function CartDrawer() {
               )}
 
               <p className="text-[10px] text-center text-white/50">
-                Min. Order ₹199 • Partially COD Available • Encrypted 256-Bit SSL
+                Razorpay Online • Partially COD • Min. Order ₹199
               </p>
             </div>
           )}

@@ -71,7 +71,7 @@ function OrderSuccessContent() {
     <div className="pt-28 pb-24 max-w-4xl mx-auto px-6 md:px-12">
       {isLoading ? (
         <div className="py-32 text-center font-serif text-white/50 text-lg">
-          Securing Place Vendôme Order Record...
+          Loading BRUIN Order Record...
         </div>
       ) : error || !order ? (
         <div className="py-24 text-center space-y-4">
@@ -138,7 +138,11 @@ function OrderSuccessContent() {
                 <span className="text-[10px] uppercase font-mono text-white/40 block">Payment Method</span>
                 <span className="text-xs sm:text-sm font-sans font-semibold text-[#BFC3C8] flex items-center gap-1.5">
                   <Banknote className="w-3.5 h-3.5" />
-                  Cash on Delivery
+                  {order.paymentMethod === "RAZORPAY"
+                    ? "Razorpay Online (Paid)"
+                    : order.paymentMethod === "PARTIAL_COD"
+                    ? "Partial COD (₹99 Paid)"
+                    : "Cash on Delivery"}
                 </span>
               </div>
               <div>
@@ -218,13 +222,39 @@ function OrderSuccessContent() {
                 </div>
               ) : null}
               <div className="flex justify-between text-white/60">
-                <span>Armored White-Glove Courier & Full Insurance</span>
-                <span className="font-mono text-emerald-400">Complimentary (₹0)</span>
+                <span>Delivery Charge</span>
+                <span className="font-mono text-white">{formatPrice(order.shipping || 0)}</span>
               </div>
+              {order.razorpayPaymentId && (
+                <div className="flex justify-between text-emerald-300 font-mono">
+                  <span>Razorpay Payment ID</span>
+                  <span>{order.razorpayPaymentId}</span>
+                </div>
+              )}
               <div className="flex justify-between text-base font-bold pt-2 border-t border-white/10 text-white">
-                <span>Total Amount (Cash on Delivery)</span>
+                <span>
+                  Total Amount (
+                  {order.paymentMethod === "RAZORPAY"
+                    ? "Paid Online"
+                    : order.paymentMethod === "PARTIAL_COD"
+                    ? "Partial COD"
+                    : "Cash on Delivery"}
+                  )
+                </span>
                 <span className="font-mono">{formatPrice(order.total)}</span>
               </div>
+              {typeof order.amountPaidINR === "number" && order.amountPaidINR > 0 && (
+                <div className="flex justify-between text-emerald-400 font-mono">
+                  <span>Amount Paid Online</span>
+                  <span>₹{order.amountPaidINR.toLocaleString("en-IN")}</span>
+                </div>
+              )}
+              {typeof order.balanceDueINR === "number" && order.balanceDueINR > 0 && (
+                <div className="flex justify-between text-amber-300 font-mono">
+                  <span>Balance Due on Delivery</span>
+                  <span>₹{order.balanceDueINR.toLocaleString("en-IN")}</span>
+                </div>
+              )}
             </div>
           </div>
 
