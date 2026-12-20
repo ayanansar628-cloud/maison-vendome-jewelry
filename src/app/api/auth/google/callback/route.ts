@@ -8,8 +8,16 @@ function getSafeRedirect(raw: string | undefined): string {
   return raw;
 }
 
+function getCanonicalOrigin(rawOrigin: string): string {
+  if (rawOrigin === "https://www.bruin.co.in" || rawOrigin === "http://www.bruin.co.in") {
+    return "https://bruin.co.in";
+  }
+  return rawOrigin;
+}
+
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = getCanonicalOrigin(request.nextUrl.origin);
   const code = searchParams.get("code");
   const rawState = searchParams.get("state");
   const oauthError = searchParams.get("error");
