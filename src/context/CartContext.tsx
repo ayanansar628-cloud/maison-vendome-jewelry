@@ -109,8 +109,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           if (!live) return it;
           return {
             ...it,
+            selectedMetal:
+              it.selectedMetal && /18K|Platinum/i.test(it.selectedMetal)
+                ? live.metal
+                : it.selectedMetal,
             product: {
               ...it.product,
+              name: live.name,
+              metal: live.metal,
+              gemstone: live.gemstone,
               price: live.price,
               originalPrice: live.originalPrice,
               discountPercent: live.discountPercent,

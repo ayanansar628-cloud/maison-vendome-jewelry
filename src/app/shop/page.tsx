@@ -189,7 +189,7 @@ function ShopContent() {
                   : "bg-white/5 hover:bg-white/10 text-white/70 border border-white/10"
               }`}
             >
-              All Creations ({liveProducts.length})
+              All ({liveProducts.filter((p) => gender === "all" || (p.gender || "unisex") === gender || (p.gender || "unisex") === "unisex").length})
             </button>
             {liveCategories.map((cat) => (
               <button
@@ -265,7 +265,7 @@ function ShopContent() {
                   : "bg-white/5 text-white/70 border border-white/10"
               }`}
             >
-              All ({liveProducts.length})
+              All ({liveProducts.filter((p) => gender === "all" || (p.gender || "unisex") === gender || (p.gender || "unisex") === "unisex").length})
             </button>
             {liveCategories.map((cat) => (
               <button
@@ -353,7 +353,7 @@ function ShopContent() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter by name, carat, cut..."
+                  placeholder="Search by name, finish, or style..."
                   className="w-full bg-[#121217] border border-white/15 rounded px-3 py-1.5 text-xs text-white placeholder-white/30 focus:border-[#BFC3C8] focus:outline-none"
                 />
                 {searchQuery && (

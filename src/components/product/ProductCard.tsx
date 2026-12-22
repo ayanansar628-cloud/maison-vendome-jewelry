@@ -89,13 +89,13 @@ export function ProductCard({
         className={`relative w-full ${aspectClass} overflow-hidden bg-[#07070a] rounded-2xl block active:scale-[0.985] transition-transform duration-150 cursor-pointer border border-white/10 hover:border-white/20`}
       >
         {/* Luxury Badge Top Left */}
-        <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
+        <div className="absolute top-2.5 left-2.5 right-14 z-20 pointer-events-none flex items-center">
           {liveProduct.isBestseller ? (
-            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[9px] font-mono uppercase tracking-wider text-white">
+            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[9px] font-mono uppercase tracking-wider text-white truncate">
               Bestseller
             </span>
           ) : liveProduct.caratWeight ? (
-            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[9px] font-mono uppercase tracking-wider text-[#BFC3C8]">
+            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[9px] font-mono uppercase tracking-wider text-[#BFC3C8] truncate">
               {liveProduct.caratWeight}
             </span>
           ) : null}
@@ -103,7 +103,7 @@ export function ProductCard({
 
         {/* Photo Switcher Micro Dashes with Touch Friendly Glass Pill */}
         {liveProduct.secondaryImage && (
-          <div className="absolute top-2.5 inset-x-0 z-20 flex justify-center items-center pointer-events-auto">
+          <div className="absolute top-2.5 right-2.5 z-20 flex items-center pointer-events-auto">
             <div className="px-2 py-1 rounded-full bg-black/50 backdrop-blur-md flex items-center gap-1.5 border border-white/15 shadow-sm">
               <button
                 onClick={(e) => {
@@ -165,7 +165,7 @@ export function ProductCard({
       <div className="pt-3 pb-1 flex flex-col justify-between flex-1">
         {/* Category Label */}
         <span className="text-[10px] uppercase tracking-[0.2em] text-[#9E9E9E] font-mono block truncate">
-          {liveProduct.category || "FINE JEWELLERY"}
+          {liveProduct.category || "BRUIN"}
         </span>
 
         {/* Title + Action Buttons Row */}

@@ -17,7 +17,7 @@ export function AtelierCollectionBanner() {
           {/* Background Image with Ambient Zoom on Hover */}
           <div className="relative w-full h-[320px] sm:h-[420px] md:h-[480px] overflow-hidden">
             <Image
-              src="/images/products/ring-etoile-3.jpg"
+              src="/images/collections/cat-rings.jpg"
               alt="BRUIN Complete Jewellery Collection"
               fill
               priority

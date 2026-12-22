@@ -407,7 +407,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
             {/* Highlighted Optional Gifting Add-On near Add to Bag */}
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-300/35 space-y-2.5">
-              <div className="flex items-center justify-between gap-3">
+              <div
+                onClick={() => setIsGiftWrapped(!isGiftWrapped)}
+                className="flex items-center justify-between gap-3 cursor-pointer select-none"
+              >
                 <div className="flex items-center gap-2.5">
                   <Gift className="w-4 h-4 text-amber-300 shrink-0" />
                   <div>
@@ -417,7 +420,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     </p>
                   </div>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <label
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative inline-flex items-center cursor-pointer shrink-0"
+                >
                   <input
                     type="checkbox"
                     checked={isGiftWrapped}
