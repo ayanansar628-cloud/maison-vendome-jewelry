@@ -113,7 +113,7 @@ export function CustomerReviewsSection({
       }
 
       setSubmissionNotice(
-        "Your appraisal has been received with gratitude and submitted for Maison Vendôme curator review."
+        "Your review has been received and submitted for BRUIN verification."
       );
       setIsModalOpen(false);
       setFormData({
@@ -122,8 +122,8 @@ export function CustomerReviewsSection({
         rating: 5,
         title: "",
         comment: "",
-        productName: productName || "Vendôme Rivière Diamond Necklace",
-        productSlug: productSlug || "vendome-riviere-diamond-necklace",
+        productName: productName || "BRUIN Signature Chain",
+        productSlug: productSlug || "all",
       });
     } catch (err: any) {
       setFormError(err.message || "Failed to submit review.");
@@ -201,10 +201,10 @@ export function CustomerReviewsSection({
             </div>
 
             <p className="text-xs font-mono uppercase tracking-widest text-[#E8E8E8] mb-1">
-              Place Vendôme Registry
+              BRUIN Customer Reviews
             </p>
             <p className="text-xs text-white/50 font-sans">
-              Based on {stats.totalCount} certified private acquisitions across 18 countries.
+              Based on {stats.totalCount} verified orders across India.
             </p>
           </div>
 
@@ -235,7 +235,7 @@ export function CustomerReviewsSection({
               <span>Certified Integrity</span>
             </div>
             <p className="text-xs text-white/60 font-sans leading-relaxed">
-              Every appraisal is authenticated against GIA certificate registers and confirmed courier deliveries.
+              Verified against confirmed BRUIN customer orders and dispatches.
             </p>
           </div>
         </div>
@@ -399,13 +399,13 @@ export function CustomerReviewsSection({
 
             <div className="mb-6">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] font-mono">
-                Place Vendôme Register
+                BRUIN Reviews
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl text-white mt-1">
-                Submit Patron Appraisal
+                Write a Product Review
               </h3>
               <p className="text-xs text-white/60 font-sans mt-1">
-                Share your acquisition experience with fellow international collectors.
+                Share your feedback on finish, fit, and everyday wear.
               </p>
             </div>
 
@@ -530,7 +530,7 @@ export function CustomerReviewsSection({
 
               {/* Moderation Note */}
               <p className="text-[10px] text-white/40 font-mono leading-relaxed">
-                Notice: All submitted appraisals undergo verification by Maison Vendôme curatorial staff before public inclusion in the permanent registry.
+                Notice: Submitted reviews are verified by BRUIN before appearing on product pages.
               </p>
 
               {/* Submit CTA */}

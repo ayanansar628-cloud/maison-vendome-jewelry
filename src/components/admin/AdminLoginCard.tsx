@@ -90,7 +90,7 @@ export function AdminLoginCard({ onSuccess }: AdminLoginCardProps) {
             </h1>
           </div>
           <p className="text-xs text-white/55 max-w-sm mx-auto leading-relaxed">
-            Executive command center for high jewellery acquisitions, video reviews, inventory control, and catalog management.
+            BRUIN command center for order management, product inventory, pricing, and category control.
           </p>
         </div>
 

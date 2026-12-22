@@ -4,17 +4,20 @@ import React, { useRef, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useGender } from "@/context/GenderContext";
 import { ProductCard } from "@/components/product/ProductCard";
 
 export function NewArrivalsSection() {
   const { liveProducts } = useCart();
+  const { matchesGender } = useGender();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const newProducts = useMemo(() => {
-    const explicitlyNew = liveProducts.filter((p) => Boolean(p.isNew));
-    const others = liveProducts.filter((p) => !p.isNew);
+    const scoped = liveProducts.filter((p) => matchesGender(p.gender));
+    const explicitlyNew = scoped.filter((p) => Boolean(p.isNew));
+    const others = scoped.filter((p) => !p.isNew);
     return [...explicitlyNew, ...others].slice(0, 12);
-  }, [liveProducts]);
+  }, [liveProducts, matchesGender]);
 
   const scrollLeft = () => {
     if (scrollRef.current) {

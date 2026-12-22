@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     const newReview: Review = {
       id: `rev-${Date.now()}`,
       author: author.trim(),
-      location: String(location).trim() || "Place Vendôme Client",
+      location: String(location).trim() || "BRUIN Customer",
       verified: Boolean(verified),
       rating: Math.max(1, Math.min(5, Number(rating) || 5)),
       date: new Date().toLocaleDateString("en-US", {
@@ -68,9 +68,9 @@ export async function POST(request: Request) {
         day: "numeric",
         year: "numeric",
       }),
-      title: String(title || "Exceptional Haute Joaillerie Creation").trim(),
+      title: String(title || "BRUIN Verified Review").trim(),
       comment: comment.trim(),
-      productName: String(productName || "Haute Joaillerie").trim(),
+      productName: String(productName || "BRUIN Jewellery").trim(),
       productSlug: String(productSlug || "all").trim(),
       videoSrc: resolvedVideoSrc ? String(resolvedVideoSrc).trim() : undefined,
       posterSrc: resolvedPosterSrc ? String(resolvedPosterSrc).trim() : undefined,

@@ -34,20 +34,20 @@ const SALONS = [
 
 const FAQS = [
   {
-    q: "How does BRUIN guarantee the authenticity and quality of diamonds?",
-    a: "Every diamond exceeding 0.50 carats is accompanied by a full GIA (Gemological Institute of America) grading dossier certifying color, clarity, carat weight, and cut symmetry. In addition, our master gemologist strikes the official French State hallmark and BRUIN maker's mark into the precious metal.",
+    q: "What materials are BRUIN rings, chains, and pendants made from?",
+    a: "We craft our pieces using 316L stainless steel, oxidized zinc alloy, mirror-chrome finishes, champagne-plated steel, and faceted cubic zirconia / crystal accents for lasting everyday shine.",
   },
   {
-    q: "What security measures are taken during transit for high-value orders?",
-    a: "All online and private desk acquisitions are transported by specialized armored courier services (Brinks / Malca-Amit) with armed escorts and 100% full-value insurance coverage. Deliveries require direct photo identification upon handover.",
+    q: "How are orders packed and shipped across India?",
+    a: "All orders ship pan-India in a protective BRUIN box with a drawstring storage pouch. Flat shipping is ₹99 with both Razorpay online checkout and Partial COD (₹99 advance) available.",
   },
   {
-    q: "Can I commission a bespoke one-of-one high jewellery creation?",
-    a: "Yes. Our Master Joaillier accepts a limited number of bespoke commissions each year. The process begins with private gouache design sketches and custom gemstone sourcing, taking between 8 and 16 weeks to complete.",
+    q: "What is the minimum order value?",
+    a: "Our minimum order value is ₹199 across all collections.",
   },
   {
-    q: "What is your resizing and adjustment policy?",
-    a: "We offer lifetime complimentary ring resizing and chain length adjustments on all BRUIN creations at any of our global private salons.",
+    q: "How should I care for my BRUIN pieces?",
+    a: "Wipe with a soft dry cloth after wear and store inside your BRUIN pouch away from direct perfume spray or harsh chemicals to keep the finish fresh.",
   },
 ];
 
@@ -56,7 +56,7 @@ export default function ContactPage() {
     name: "",
     email: "",
     phone: "",
-    salon: "Paris Flagship (Place Vendôme)",
+    salon: "Order & Shipping Support",
     message: "",
   });
   const [isSent, setIsSent] = useState(false);
@@ -71,7 +71,7 @@ export default function ContactPage() {
         name: "",
         email: "",
         phone: "",
-        salon: "Paris Flagship (Place Vendôme)",
+        salon: "Order & Shipping Support",
         message: "",
       });
     }, 4000);
@@ -85,13 +85,13 @@ export default function ContactPage() {
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="inline-flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-3">
-            <span>Salons Privés & Concierge</span>
+            <span>BRUIN Customer Care &amp; Help</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white">
-            Connect with Our
+            Connect with
             <br />
             <span className="italic font-light silver-gradient-text">
-              Master Joailliers.
+              BRUIN Support.
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-white/70 mt-4 font-sans leading-relaxed">
@@ -135,11 +135,11 @@ export default function ContactPage() {
               Direct Inquiries
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-white">
-              Request a Confidential Salon Appointment
+              Reach Our Support Team
             </h2>
             <p className="text-xs sm:text-sm text-white/70 leading-relaxed font-sans">
-              Our Private Client Concierge is at your service to prepare an exclusive viewing of our
-              high jewellery collections or coordinate bespoke commissions with our design atelier.
+              Have a question about sizing, shipping timelines, or your BRUIN order?
+              Write to us or call +91 8829015069 during business hours.
             </p>
 
             <div className="space-y-3 pt-4 border-t border-white/10 text-xs">
@@ -214,31 +214,30 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                      Salon Preference
+                      Inquiry Topic
                     </label>
                     <select
                       value={formData.salon}
                       onChange={(e) => setFormData({ ...formData, salon: e.target.value })}
                       className="w-full bg-[#121217] border border-white/15 rounded-lg px-3.5 py-2.5 text-white focus:border-[#BFC3C8] focus:outline-none"
                     >
-                      <option value="Paris Flagship (Place Vendôme)">Paris Flagship (Place Vendôme)</option>
-                      <option value="London Salon (New Bond St)">London Salon (New Bond St)</option>
-                      <option value="Geneva Salon (Rue du Rhône)">Geneva Salon (Rue du Rhône)</option>
-                      <option value="New York Fifth Avenue">New York Fifth Avenue</option>
-                      <option value="Virtual Concierge Consultation">Virtual Concierge Consultation</option>
+                      <option value="Order & Shipping Support">Order &amp; Shipping Support</option>
+                      <option value="Partial COD / Payment Help">Partial COD / Payment Help</option>
+                      <option value="Product Sizing Question">Product Sizing Question</option>
+                      <option value="Bulk / Gift Orders">Bulk / Gift Orders</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-white/60 mb-1 text-[11px] uppercase tracking-wider">
-                    Inquiry Details or Specific Creation
+                    Your Message
                   </label>
                   <textarea
                     rows={4}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Specify diamond carat preferences, preferred appointment dates, or questions regarding our collection..."
+                    placeholder="Share your order ID, sizing question, or feedback..."
                     className="w-full bg-[#121217] border border-white/15 rounded-lg p-3 text-white placeholder-white/30 focus:border-[#BFC3C8] focus:outline-none"
                   />
                 </div>
@@ -247,7 +246,7 @@ export default function ContactPage() {
                   type="submit"
                   className="w-full py-4 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer shadow-lg"
                 >
-                  Submit Confidential Inquiry
+                  Send Message
                 </button>
               </form>
             )}
@@ -258,10 +257,10 @@ export default function ContactPage() {
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
             <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-              Frequently Inquired
+              Frequently Asked
             </span>
             <h3 className="font-serif text-2xl sm:text-3xl text-white mt-1">
-              Place Vendôme Standards & Guarantees
+              BRUIN Quality &amp; Shipping Standards
             </h3>
           </div>
 

@@ -40,15 +40,15 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
       <div style="background:#000000;color:#FFFFFF;font-family:Georgia,serif;padding:40px;max-width:600px;margin:auto;border:1px solid rgba(255,255,255,0.15);border-radius:16px;">
         <div style="text-align:center;margin-bottom:30px;">
           <h1 style="letter-spacing:0.25em;font-size:22px;margin:0;color:#FFFFFF;">BRUIN</h1>
-          <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;color:#BFC3C8;margin:5px 0 0;">Place Vendôme • Paris</p>
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;color:#BFC3C8;margin:5px 0 0;">BRUIN India • Everyday Statement Hardware</p>
         </div>
-        <h2 style="font-size:24px;color:#FFFFFF;margin-bottom:16px;">Bienvenue, ${recipientName}</h2>
+        <h2 style="font-size:24px;color:#FFFFFF;margin-bottom:16px;">Welcome, ${recipientName}</h2>
         <p style="color:#CCCCCC;font-size:14px;line-height:1.6;">
-          Your private client account has been granted entry into the BRUIN.
-          You may now acquire bespoke high jewellery, track your armored courier shipments, and consult our master gemologists.
+          Your BRUIN account is ready.
+          Shop anti-tarnish rings, chains, and pendants, track your orders, and save your favourite pieces.
         </p>
         <div style="margin:30px 0;text-align:center;">
-          <a href="${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/account" style="background:#FFFFFF;color:#000000;padding:12px 28px;border-radius:9999px;text-decoration:none;font-weight:bold;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;">Access Your Salon</a>
+          <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://bruin.co.in"}/account" style="background:#FFFFFF;color:#000000;padding:12px 28px;border-radius:9999px;text-decoration:none;font-weight:bold;font-size:12px;letter-spacing:0.15em;text-transform:uppercase;">View Your Account</a>
         </div>
       </div>
     `;
@@ -57,19 +57,18 @@ export async function sendEmailNotification(payload: EmailNotificationPayload): 
       <div style="background:#000000;color:#FFFFFF;font-family:Georgia,serif;padding:40px;max-width:600px;margin:auto;border:1px solid rgba(255,255,255,0.15);border-radius:16px;">
         <div style="text-align:center;margin-bottom:30px;">
           <h1 style="letter-spacing:0.25em;font-size:22px;margin:0;color:#FFFFFF;">BRUIN</h1>
-          <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;color:#BFC3C8;margin:5px 0 0;">Place Vendôme • Paris</p>
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.3em;color:#BFC3C8;margin:5px 0 0;">BRUIN India • https://bruin.co.in</p>
         </div>
-        <h2 style="font-size:22px;color:#FFFFFF;margin-bottom:12px;">Acquisition Confirmed: ${data.orderId}</h2>
+        <h2 style="font-size:22px;color:#FFFFFF;margin-bottom:12px;">Order Confirmed: ${data.orderId}</h2>
         <p style="color:#CCCCCC;font-size:14px;line-height:1.6;">
-          Thank you, ${recipientName}. Your high jewellery order has been allocated to our master setters.
+          Thank you, ${recipientName}. Your BRUIN order is being quality checked and packed in a protective BRUIN box &amp; pouch.
         </p>
         <div style="background:#0a0a0d;border:1px solid rgba(255,255,255,0.1);padding:20px;border-radius:12px;margin:20px 0;">
-          <p style="margin:4px 0;font-size:12px;color:#BFC3C8;"><strong>Payment Method:</strong> Cash on Delivery (COD)</p>
           <p style="margin:4px 0;font-size:12px;color:#BFC3C8;"><strong>Order Total:</strong> ₹${Number(data.total).toLocaleString("en-IN")}</p>
           <p style="margin:4px 0;font-size:12px;color:#BFC3C8;"><strong>Delivery Address:</strong> ${data.fullAddress}, ${data.district}, ${data.state} - ${data.pinCode}</p>
         </div>
         <p style="color:#888888;font-size:11px;line-height:1.5;">
-          Our armored courier will contact you on ${data.mobile} prior to private white-glove arrival. Payment of the exact order total will be collected at handover.
+          Our courier partner will contact you on ${data.mobile} at the time of delivery. For support, call +91 8829015069.
         </p>
       </div>
     `;

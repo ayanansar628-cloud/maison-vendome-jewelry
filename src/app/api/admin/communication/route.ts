@@ -19,21 +19,21 @@ import {
 const MESSAGE_TEMPLATES = [
   {
     id: "vip_discount",
-    name: "Private Privilege Offer",
-    subject: "Exclusive Salon Privilege for {{first_name}} · BRUIN",
-    body: "Dear {{name}},\n\nAs an esteemed BRUIN patron, you are invited to enjoy a private privilege on selected Haute Joaillerie creations. Present code {{discount_code}} during checkout before the salon window closes.\n\nWarm regards,\nBRUIN",
+    name: "Member Promo Offer",
+    subject: "Special BRUIN Offer for {{first_name}} · BRUIN",
+    body: "Hi {{name}},\n\nEnjoy an exclusive BRUIN offer on selected rings, chains, and pendants. Use code {{discount_code}} at checkout before the offer ends.\n\nWarm regards,\nBRUIN",
   },
   {
     id: "new_collection",
-    name: "New Haute Joaillerie Unveiling",
-    subject: "A Rare Creation Awaits Your Private Inspection",
-    body: "Dear {{name}},\n\nOur atelier has unveiled new numbered pieces sculpted in Platinum 950 and 18K Gold. Explore the collection today with complimentary insured Cash on Delivery nationwide.\n\nWarm regards,\nBRUIN Concierge",
+    name: "New Drop Unveiling",
+    subject: "New BRUIN Styles Just Dropped",
+    body: "Hi {{name}},\n\nBRUIN has launched fresh anti-tarnish 316L stainless steel and crystal pieces. Shop now with flat ₹99 pan-India shipping and Partial COD available.\n\nWarm regards,\nBRUIN Support",
   },
   {
     id: "reactivation",
-    name: "Collector Reunion Invitation",
-    subject: "We Miss Welcoming You to BRUIN, {{first_name}}",
-    body: "Dear {{name}},\n\nIt has been a while since your last visit to our digital salon. Discover our newly arrived solitaires, rivières, and bridal parures curated exclusively for collectors.\n\nWarm regards,\nBRUIN",
+    name: "Comeback Offer",
+    subject: "Fresh BRUIN Drops Waiting for You, {{first_name}}",
+    body: "Hi {{name}},\n\nExplore our newest Male and Female edits including layered pendant chains, heavy signet rings, and crystal necklaces.\n\nWarm regards,\nBRUIN",
   },
 ];
 

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   await syncDbFromBlob().catch(() => {});
   const catalog = getEffectiveCatalogProducts({ includeUnpublished: false, includeArchived: false });
   const product = catalog.find((p) => p.slug === slug);
-  if (!product) return { title: "Haute Joaillerie Creation | BRUIN" };
+  if (!product) return { title: "BRUIN | Product Not Found" };
 
   return {
     title: `${product.name} | BRUIN | Ice Out The Ordinary`,

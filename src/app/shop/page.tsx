@@ -15,12 +15,15 @@ import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { ProductCard } from "@/components/product/ProductCard";
 import { useCart } from "@/context/CartContext";
+import { useGender, GenderFilter } from "@/context/GenderContext";
 import { CategorySlug, GemstoneType, MetalType } from "@/types";
 
 function ShopContent() {
   const searchParams = useSearchParams();
   const catParam = searchParams.get("category");
+  const genderParam = searchParams.get("gender");
   const { liveProducts, liveCategories } = useCart();
+  const { gender, setGender } = useGender();
 
   const [selectedCategory, setSelectedCategory] = useState<string>(catParam || "all");
   const [selectedMetal, setSelectedMetal] = useState<string>("all");
@@ -34,11 +37,23 @@ function ShopContent() {
     setSelectedCategory(catParam || "all");
   }, [catParam]);
 
+  React.useEffect(() => {
+    if (genderParam === "male" || genderParam === "female" || genderParam === "all") {
+      setGender(genderParam);
+    }
+  }, [genderParam, setGender]);
+
   // Active category details
   const activeCategoryObj = liveCategories.find((c) => c.slug === selectedCategory);
 
   const filteredProducts = useMemo(() => {
     return liveProducts.filter((p) => {
+      // Gender filter
+      if (gender !== "all") {
+        const g = (p.gender || "unisex").toLowerCase();
+        if (g !== gender && g !== "unisex") return false;
+      }
+
       // Category filter
       if (selectedCategory !== "all") {
         if (selectedCategory === "pendents-chains") {
@@ -83,21 +98,22 @@ function ShopContent() {
       if (sortBy === "rating") return (b.rating || 5) - (a.rating || 5);
       return 0; // featured
     });
-  }, [liveProducts, selectedCategory, selectedMetal, selectedGemstone, sortBy, searchQuery]);
+  }, [liveProducts, gender, selectedCategory, selectedMetal, selectedGemstone, sortBy, searchQuery]);
 
   const metals: MetalType[] = [
-    "Platinum 950",
-    "18K White Gold",
-    "18K Yellow Gold",
-    "18K Rose Gold",
+    "316L Stainless Steel",
+    "Anti-Tarnish Alloy",
+    "Mirror Chrome Finish",
+    "Obsidian Gunmetal Alloy",
+    "Champagne-Tone Plated Alloy",
   ];
 
   const gemstones: GemstoneType[] = [
-    "D-Flawless Diamond",
-    "Colombian Emerald",
-    "Ceylon Royal Sapphire",
-    "Burmese Pigeon Blood Ruby",
-    "South Sea Golden Pearl",
+    "Faceted Cubic Zirconia",
+    "Crimson Crystal Stone",
+    "Deep Forest Crystal",
+    "Deep Cobalt Crystal",
+    "Sculpted Metal (Unset)",
   ];
 
   return (
@@ -119,19 +135,43 @@ function ShopContent() {
         <div className="relative z-10 max-w-2xl">
           <div className="flex items-center text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-1.5 sm:mb-2">
             <span>
-              {activeCategoryObj ? activeCategoryObj.frenchName : "BRUIN Archive"}
+              {activeCategoryObj ? activeCategoryObj.frenchName : "BRUIN Full Catalogue"}
             </span>
           </div>
 
           <h1 className="font-serif text-2xl sm:text-4xl md:text-6xl text-white">
-            {activeCategoryObj ? activeCategoryObj.name : "The High Jewellery Catalogue"}
+            {activeCategoryObj
+              ? activeCategoryObj.name
+              : gender === "male"
+                ? "BRUIN Men's Edit"
+                : gender === "female"
+                  ? "BRUIN Women's Edit"
+                  : "BRUIN Signature Catalogue"}
           </h1>
 
           <p className="text-xs sm:text-sm text-white/70 mt-2 sm:mt-3 font-sans leading-relaxed line-clamp-2 sm:line-clamp-none">
             {activeCategoryObj
               ? activeCategoryObj.description
-              : "Discover master creations set with certified D-Flawless diamonds, rare Colombian emeralds, and unheated Ceylon sapphires sculpted at 12 Place Vendôme, Paris."}
+              : "Explore anti-tarnish 316L stainless steel rings, layered pendant chains, cuffs, and everyday crystal accessories crafted by BRUIN."}
           </p>
+
+          {/* Top Male / Female Toggle */}
+          <div className="mt-4 inline-flex items-center p-1 rounded-full bg-black/70 border border-white/15 backdrop-blur-md">
+            {(["all", "male", "female"] as GenderFilter[]).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGender(g)}
+                className={`px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                  gender === g
+                    ? "bg-white text-black shadow-md"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                {g === "all" ? "All" : g === "male" ? "Male" : "Female"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -185,10 +225,10 @@ function ShopContent() {
                 onChange={(e) => setSortBy(e.target.value)}
                 className="bg-[#0e0e12] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:border-[#BFC3C8] focus:outline-none"
               >
-                <option value="featured">Featured Masterpieces</option>
+                <option value="featured">Featured Pieces</option>
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
-                <option value="newest">Latest Atelier Releases</option>
+                <option value="newest">Latest Drops</option>
                 <option value="rating">Best Rated</option>
               </select>
             </div>
@@ -197,6 +237,24 @@ function ShopContent() {
 
         {/* MOBILE CONTROLS BAR (< md) - DEDICATED, COMPACT & EASY ONE-HAND USE */}
         <div className="block md:hidden space-y-2.5">
+          {/* Mobile Male / Female Quick Toggle */}
+          <div className="flex items-center gap-1.5 px-1">
+            {(["all", "male", "female"] as GenderFilter[]).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGender(g)}
+                className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all ${
+                  gender === g
+                    ? "bg-white text-black shadow"
+                    : "bg-white/5 text-white/70 border border-white/10"
+                }`}
+              >
+                {g === "all" ? "All" : g === "male" ? "Male" : "Female"}
+              </button>
+            ))}
+          </div>
+
           {/* Swipeable Category Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none px-1">
             <button
@@ -250,14 +308,14 @@ function ShopContent() {
             {/* Metal Filter */}
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-[#BFC3C8] mb-2 font-medium">
-                Precious Metal
+                Material & Finish
               </label>
               <select
                 value={selectedMetal}
                 onChange={(e) => setSelectedMetal(e.target.value)}
                 className="w-full bg-[#121217] border border-white/15 rounded px-3 py-1.5 text-xs text-white focus:border-[#BFC3C8] focus:outline-none"
               >
-                <option value="all">All Metals</option>
+                <option value="all">All Finishes</option>
                 {metals.map((m) => (
                   <option key={m} value={m}>
                     {m}
@@ -269,14 +327,14 @@ function ShopContent() {
             {/* Gemstone Filter */}
             <div>
               <label className="block text-[10px] uppercase tracking-wider text-[#BFC3C8] mb-2 font-medium">
-                Rare Gemstone
+                Stone & Accent
               </label>
               <select
                 value={selectedGemstone}
                 onChange={(e) => setSelectedGemstone(e.target.value)}
                 className="w-full bg-[#121217] border border-white/15 rounded px-3 py-1.5 text-xs text-white focus:border-[#BFC3C8] focus:outline-none"
               >
-                <option value="all">All Gemstones</option>
+                <option value="all">All Accents</option>
                 {gemstones.map((g) => (
                   <option key={g} value={g}>
                     {g}
@@ -316,12 +374,13 @@ function ShopContent() {
       {filteredProducts.length === 0 ? (
         <div className="py-24 text-center space-y-4">
           <Gem className="w-12 h-12 text-[#BFC3C8]/50 mx-auto" />
-          <h3 className="font-serif text-2xl text-white">No creations match these criteria</h3>
+          <h3 className="font-serif text-2xl text-white">No pieces match these filters</h3>
           <p className="text-xs text-white/50 max-w-sm mx-auto">
-            Try adjusting your filters or request a bespoke commission through our Place Vendôme concierge.
+            Try switching Male / Female, clearing your filters, or exploring another BRUIN category.
           </p>
           <button
             onClick={() => {
+              setGender("all");
               setSelectedCategory("all");
               setSelectedMetal("all");
               setSelectedGemstone("all");
@@ -390,7 +449,7 @@ function ShopContent() {
             {/* 2. Metal Filter */}
             <div className="space-y-2">
               <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFC3C8]">
-                Precious Metal
+                Material & Finish
               </span>
               <div className="flex flex-wrap gap-1.5">
                 <button
@@ -401,7 +460,7 @@ function ShopContent() {
                       : "bg-white/5 text-white/70 border border-white/10"
                   }`}
                 >
-                  All Metals
+                  All Finishes
                 </button>
                 {metals.map((m) => (
                   <button
@@ -422,7 +481,7 @@ function ShopContent() {
             {/* 3. Gemstone Filter */}
             <div className="space-y-2">
               <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFC3C8]">
-                Rare Gemstone
+                Stone & Accent
               </span>
               <div className="flex flex-wrap gap-1.5">
                 <button
@@ -433,7 +492,7 @@ function ShopContent() {
                       : "bg-white/5 text-white/70 border border-white/10"
                   }`}
                 >
-                  All Stones
+                  All Accents
                 </button>
                 {gemstones.map((g) => (
                   <button

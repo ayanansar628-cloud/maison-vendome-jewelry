@@ -23,7 +23,7 @@ export function LuxuryVideo({
   webmSrc,
   poster,
   mobilePoster,
-  alt = "Haute Joaillerie Campaign",
+  alt = "BRUIN Campaign",
   className = "",
   showControls = true,
   priority = true,

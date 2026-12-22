@@ -207,7 +207,7 @@ export default function AdminOrdersPage() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8] mb-2 font-mono">
               <ShieldCheck className="w-3.5 h-3.5 text-white" />
-              <span>Place Vendôme Atelier Administration</span>
+              <span>BRUIN Store Administration</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl text-white">
               Order Fulfillment & Vault Registry
@@ -469,7 +469,7 @@ export default function AdminOrdersPage() {
                   className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:border-white focus:outline-none font-mono"
                 >
                   <option value="PENDING">PENDING (Awaiting Cash on Delivery)</option>
-                  <option value="PAID">PAID (Cash Collected by Armored Courier)</option>
+                  <option value="PAID">PAID (Collected by Courier)</option>
                   <option value="REFUNDED">REFUNDED</option>
                 </select>
               </div>
@@ -482,7 +482,7 @@ export default function AdminOrdersPage() {
                   rows={3}
                   value={statusNote}
                   onChange={(e) => setStatusNote(e.target.value)}
-                  placeholder="e.g. Master setter completed mounting. Sealed in armored transit pouch."
+                  placeholder="e.g. Dispatched via Delhivery with BRUIN protective box & pouch."
                   className="w-full bg-[#121217] border border-white/15 rounded-xl p-3 text-xs text-white placeholder-white/25 focus:border-white focus:outline-none"
                 />
               </div>

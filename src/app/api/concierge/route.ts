@@ -50,7 +50,7 @@ export async function POST(request: Request) {
       email: String(email),
       phone: String(phone),
       city: String(city),
-      interest: interest ? String(interest) : "Bespoke High Jewellery Consultation",
+      interest: interest ? String(interest) : "BRUIN Customer Inquiry",
       preferredDate: preferredDate ? String(preferredDate) : undefined,
       notes: notes ? String(notes) : undefined,
     });

@@ -4,14 +4,17 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useGender } from "@/context/GenderContext";
 import { ProductCard } from "@/components/product/ProductCard";
 
 export function BestSellersSection() {
   const { liveProducts } = useCart();
+  const { gender, matchesGender } = useGender();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const bestSellers = liveProducts.filter((p) => p.isBestseller || p.isHauteJoaillerie).slice(0, 12);
-  const displayProducts = bestSellers.length > 0 ? bestSellers : liveProducts.slice(0, 12);
+  const genderScoped = liveProducts.filter((p) => matchesGender(p.gender));
+  const bestSellers = genderScoped.filter((p) => p.isBestseller || p.isHauteJoaillerie).slice(0, 12);
+  const displayProducts = bestSellers.length > 0 ? bestSellers : genderScoped.slice(0, 12);
 
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
@@ -38,7 +41,7 @@ export function BestSellersSection() {
 
           <div className="flex items-center gap-4">
             <Link
-              href="/shop?sort=bestsellers"
+              href={gender !== "all" ? `/shop?sort=bestsellers&gender=${gender}` : "/shop?sort=bestsellers"}
               className="text-xs uppercase tracking-[0.16em] text-white/70 hover:text-white underline underline-offset-4 transition-colors font-medium hidden sm:inline-block"
             >
               Shop the favourites ↗

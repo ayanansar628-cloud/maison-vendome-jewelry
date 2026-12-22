@@ -19,17 +19,21 @@ export type CategorySlug =
   | "new-arrivals";
 
 export type MetalType =
-  | "Platinum 950"
-  | "18K White Gold"
-  | "18K Yellow Gold"
-  | "18K Rose Gold";
+  | "316L Stainless Steel"
+  | "Anti-Tarnish Alloy"
+  | "Mirror Chrome Finish"
+  | "Obsidian Gunmetal Alloy"
+  | "Champagne-Tone Plated Alloy";
 
 export type GemstoneType =
-  | "D-Flawless Diamond"
-  | "Colombian Emerald"
-  | "Ceylon Royal Sapphire"
-  | "Burmese Pigeon Blood Ruby"
-  | "South Sea Golden Pearl";
+  | "Faceted Cubic Zirconia"
+  | "Crimson Crystal Stone"
+  | "Deep Forest Crystal"
+  | "Deep Cobalt Crystal"
+  | "Lustrous Pearl-Finish Bead"
+  | "Sculpted Metal (Unset)";
+
+export type GenderTarget = "male" | "female" | "unisex";
 
 export interface Product {
   id: string;
@@ -38,6 +42,7 @@ export interface Product {
   frenchTitle: string;
   collection: string;
   category: CategorySlug | string;
+  gender?: GenderTarget;
   price: number;
   originalPrice?: number;
   rating: number;
@@ -87,6 +92,7 @@ export interface Category {
   image: string;
   itemCount: number;
   featuredBadge?: string;
+  gender?: GenderTarget;
 }
 
 export interface CartItem {

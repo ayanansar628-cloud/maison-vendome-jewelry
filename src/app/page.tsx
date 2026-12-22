@@ -1,5 +1,6 @@
 import { Header } from "@/components/navigation/Header";
 import { SpoiledHeroBanner } from "@/components/home/SpoiledHeroBanner";
+import { GenderShowcaseBar } from "@/components/home/GenderShowcaseBar";
 import { CategoryPillBar } from "@/components/home/CategoryPillBar";
 import { BestSellersSection } from "@/components/home/BestSellersSection";
 import { NewArrivalsSection } from "@/components/home/NewArrivalsSection";
@@ -16,7 +17,10 @@ export default function HomePage() {
       {/* 2. Full-Width Hero Presentation Banner */}
       <SpoiledHeroBanner />
 
-      {/* 3. Horizontal Category Navigation Pills */}
+      {/* 3. Main Top Male / Female Edit Switcher */}
+      <GenderShowcaseBar />
+
+      {/* 4. Horizontal Category Navigation Pills */}
       <CategoryPillBar />
 
       {/* 4. Best Sellers: Immediate 2-col Mobile / 4-col Desktop Product Grid */}

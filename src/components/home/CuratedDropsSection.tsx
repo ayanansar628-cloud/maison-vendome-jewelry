@@ -4,6 +4,7 @@ import React, { useRef, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useGender } from "@/context/GenderContext";
 import { ProductCard } from "@/components/product/ProductCard";
 
 function CategoryCarousel({
@@ -20,13 +21,19 @@ function CategoryCarousel({
   categorySlug: string;
 }) {
   const { liveProducts } = useCart();
+  const { gender, matchesGender } = useGender();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo(() => {
-    return liveProducts.filter((p) => p.category === categorySlug).slice(0, 12);
-  }, [liveProducts, categorySlug]);
+    return liveProducts
+      .filter((p) => p.category === categorySlug && matchesGender(p.gender))
+      .slice(0, 12);
+  }, [liveProducts, categorySlug, matchesGender]);
 
   if (items.length === 0) return null;
+
+  const targetHref =
+    gender !== "all" ? `${href}${href.includes("?") ? "&" : "?"}gender=${gender}` : href;
 
   const scrollLeft = () => {
     scrollRef.current?.scrollBy({ left: -340, behavior: "smooth" });
@@ -51,7 +58,7 @@ function CategoryCarousel({
 
           <div className="flex items-center gap-4">
             <Link
-              href={href}
+              href={targetHref}
               className="text-xs uppercase tracking-[0.16em] text-white/70 hover:text-white underline underline-offset-4 transition-colors font-medium hidden sm:inline-block"
             >
               {ctaLabel} ↗
@@ -101,14 +108,14 @@ export function CuratedDropsSection() {
     <>
       <CategoryCarousel
         title="Pendents & Chains"
-        subtitle="ICE OUT THE ORDINARY • CHAINS"
+        subtitle="BRUIN SIGNATURE • CHAINS"
         href="/shop?category=pendents-chains"
         ctaLabel="View all chains"
         categorySlug="pendents-chains"
       />
       <CategoryCarousel
         title="Signature Rings"
-        subtitle="NOIR ATELIER • HEAVY CAST"
+        subtitle="BRUIN HEAVYWEAR • RINGS"
         href="/shop?category=rings"
         ctaLabel="View all rings"
         categorySlug="rings"

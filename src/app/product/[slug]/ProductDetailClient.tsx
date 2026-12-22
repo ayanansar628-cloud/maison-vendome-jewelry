@@ -25,6 +25,7 @@ import {
   RotateCcw,
   Layers,
   Film,
+  Gift,
 } from "lucide-react";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
@@ -42,7 +43,16 @@ interface ProductDetailClientProps {
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
-  const { addToCart, resolveLiveProduct, getProductPromos, liveProducts } = useCart();
+  const {
+    addToCart,
+    resolveLiveProduct,
+    getProductPromos,
+    liveProducts,
+    isGiftWrapped,
+    setIsGiftWrapped,
+    giftMessage,
+    setGiftMessage,
+  } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const { formatPrice, formatUSD } = useCurrency();
 
@@ -84,7 +94,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
       if (res.ok && data.success) {
         setPincodeResult({
           success: true,
-          message: `Armored delivery available to ${data.district}, ${data.state} in 2-3 business days. Complimentary White-Glove Insurance included.`,
+          message: `Pan-India tracked delivery available to ${data.district}, ${data.state} in 3-5 business days. Partial COD & online checkout available.`,
         });
       } else {
         setPincodeResult({
@@ -184,7 +194,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           </Link>
           <ChevronRight className="w-3 h-3 text-white/30 shrink-0" />
           <Link href="/shop" className="hover:text-white transition-colors">
-            High Jewellery
+            Shop
           </Link>
           <ChevronRight className="w-3 h-3 text-white/30 shrink-0" />
           <Link
@@ -228,10 +238,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 </div>
               </div>
 
-              {/* Haute Joaillerie Hallmark */}
+              {/* BRUIN Hallmark */}
               {product.isHauteJoaillerie && (
                 <div className="absolute bottom-4 left-4 z-10 px-2.5 sm:px-3 py-1 rounded bg-[#BFC3C8] text-black text-[9px] sm:text-[10px] uppercase tracking-widest font-bold shadow-md">
-                  Place Vendôme Masterwork
+                  BRUIN Signature Pick
                 </div>
               )}
             </div>
@@ -395,8 +405,41 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </div>
             )}
 
+            {/* Highlighted Optional Gifting Add-On near Add to Bag */}
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-300/35 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Gift className="w-4 h-4 text-amber-300 shrink-0" />
+                  <div>
+                    <p className="text-xs font-semibold text-white">Sending as a Gift? (Optional)</p>
+                    <p className="text-[10px] text-white/65">
+                      Ships in a protective BRUIN box &amp; pouch • Add an optional gift note
+                    </p>
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={isGiftWrapped}
+                    onChange={(e) => setIsGiftWrapped(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-white/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-300"></div>
+                </label>
+              </div>
+              {isGiftWrapped && (
+                <input
+                  type="text"
+                  value={giftMessage}
+                  onChange={(e) => setGiftMessage(e.target.value)}
+                  placeholder="Write an optional gift message for the card..."
+                  className="w-full px-3 py-2 rounded-lg bg-black/60 border border-amber-300/25 text-xs text-white placeholder-white/40 focus:border-amber-200 focus:outline-none"
+                />
+              )}
+            </div>
+
             {/* Quantity Selector & Action Buttons */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-3 pt-1">
               <div className="flex gap-2 sm:gap-3">
                 {/* Quantity */}
                 <div className="flex items-center border border-white/20 rounded-full px-3 py-1 bg-white/5">
@@ -472,19 +515,19 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     : "bg-white/5 border-white/10 text-white/30 cursor-not-allowed"
                 }`}
               >
-                {isAvailable ? "Instant Private Checkout" : "Currently Unavailable"}
+                {isAvailable ? "Instant Checkout" : "Currently Unavailable"}
               </button>
             </div>
 
-            {/* Trust and White Glove Delivery Badges */}
+            {/* Honest Everyday Packaging & Delivery Badges */}
             <div className="grid grid-cols-2 gap-3 pt-4 border-t border-white/10 text-xs text-white/70">
               <div className="flex items-center gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
                 <Truck className="w-4 h-4 text-[#BFC3C8] shrink-0" />
-                <span className="text-[11px] leading-tight">Armored Courier & Insured Delivery</span>
+                <span className="text-[11px] leading-tight">Pan-India Tracked Shipping • Standard Box &amp; Pouch</span>
               </div>
               <div className="flex items-center gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
                 <ShieldCheck className="w-4 h-4 text-[#BFC3C8] shrink-0" />
-                <span className="text-[11px] leading-tight">GIA Certified & Place Vendôme Seal</span>
+                <span className="text-[11px] leading-tight">Anti-Tarnish Finish &amp; BRUIN Quality Check</span>
               </div>
             </div>
 
@@ -529,7 +572,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               )}
             </div>
 
-            {/* Desktop Informational Tabs (Specs / Heritage / Packaging) */}
+            {/* Desktop Informational Tabs (Specs / Design / Packaging) */}
             <div className="hidden lg:block pt-4 border-t border-white/10">
               <div className="flex border-b border-white/10 gap-6 text-xs font-sans pb-2">
                 <button
@@ -540,7 +583,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       : "text-white/60 hover:text-white"
                   }`}
                 >
-                  Gemological Specs
+                  Material &amp; Specs
                 </button>
                 <button
                   onClick={() => setActiveTab("heritage")}
@@ -550,7 +593,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       : "text-white/60 hover:text-white"
                   }`}
                 >
-                  Maison Story
+                  Design Story
                 </button>
                 <button
                   onClick={() => setActiveTab("packaging")}
@@ -560,7 +603,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       : "text-white/60 hover:text-white"
                   }`}
                 >
-                  Packaging & Care
+                  Box &amp; Care
                 </button>
               </div>
 
@@ -568,43 +611,43 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 {activeTab === "specifications" && (
                   <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                     <div>
-                      <span className="text-white/40 block text-[11px]">Primary Gemstone:</span>
-                      <span className="text-white font-medium">{product.gemstone}</span>
+                      <span className="text-white/40 block text-[11px]">Stone / Accent:</span>
+                      <span className="text-white font-medium">{liveProduct.gemstone}</span>
                     </div>
                     <div>
-                      <span className="text-white/40 block text-[11px]">Carat Weight:</span>
-                      <span className="text-white font-medium">{product.caratWeight}</span>
+                      <span className="text-white/40 block text-[11px]">Profile / Gauge:</span>
+                      <span className="text-white font-medium">{liveProduct.caratWeight}</span>
                     </div>
                     <div>
-                      <span className="text-white/40 block text-[11px]">Color & Clarity:</span>
+                      <span className="text-white/40 block text-[11px]">Tone &amp; Finish:</span>
                       <span className="text-white font-medium">
-                        {product.colorGrade} • {product.clarity}
+                        {liveProduct.colorGrade} • {liveProduct.clarity}
                       </span>
                     </div>
                     <div>
-                      <span className="text-white/40 block text-[11px]">Cut & Symmetry:</span>
-                      <span className="text-white font-medium">{product.cut}</span>
+                      <span className="text-white/40 block text-[11px]">Craft &amp; Cut:</span>
+                      <span className="text-white font-medium">{liveProduct.cut}</span>
                     </div>
                     <div>
-                      <span className="text-white/40 block text-[11px]">Precious Metal:</span>
-                      <span className="text-white font-medium">{product.metal}</span>
+                      <span className="text-white/40 block text-[11px]">Base Material:</span>
+                      <span className="text-white font-medium">{liveProduct.metal}</span>
                     </div>
                     <div>
-                      <span className="text-white/40 block text-[11px]">Total Net Weight:</span>
-                      <span className="text-white font-medium">{product.weight}</span>
+                      <span className="text-white/40 block text-[11px]">Weight:</span>
+                      <span className="text-white font-medium">{liveProduct.weight}</span>
                     </div>
                     <div className="col-span-2 pt-2 border-t border-white/5">
-                      <span className="text-white/40 block text-[11px]">Certificate of Origin:</span>
-                      <span className="text-[#E8E8E8] font-medium">{product.certificate}</span>
+                      <span className="text-white/40 block text-[11px]">Quality Standard:</span>
+                      <span className="text-[#E8E8E8] font-medium">{liveProduct.certificate}</span>
                     </div>
                   </div>
                 )}
 
                 {activeTab === "heritage" && (
                   <div className="space-y-3">
-                    <p>{product.story}</p>
+                    <p>{liveProduct.story}</p>
                     <p className="italic font-serif text-[#E8E8E8]">
-                      Every gemstone is hand-inspected by our Master Gemologist at Place Vendôme before being cast in noble metal.
+                      Checked by BRUIN India for clean finish, clasp strength, and comfortable daily wear.
                     </p>
                   </div>
                 )}
@@ -612,10 +655,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 {activeTab === "packaging" && (
                   <div className="space-y-2">
                     <p>
-                      Each creation arrives enclosed within a bespoke handmade green morocco leather coffret lined with French silk velvet.
+                      Every BRUIN order comes neatly packed in our standard protective box with a drawstring storage pouch for your chain, ring, or pendant.
                     </p>
                     <p>
-                      Includes the BRUIN Certificate of Authenticity, GIA Master Dossier, and an archival travel pouch.
+                      To keep the anti-tarnish shine fresh, wipe gently with a dry cloth after wear and store inside the pouch when not in use.
                     </p>
                   </div>
                 )}
@@ -624,57 +667,57 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
             {/* Mobile Expandable Accordions (< lg) */}
             <div className="block lg:hidden pt-4 border-t border-white/10 space-y-2">
-              {/* Accordion 1: Gemological Specifications */}
+              {/* Accordion 1: Material & Specifications */}
               <div className="border border-white/10 rounded-xl overflow-hidden bg-white/5">
                 <button
                   onClick={() => setIsSpecsExpanded(!isSpecsExpanded)}
                   className="w-full px-4 py-3 flex items-center justify-between text-xs font-medium text-white text-left"
                 >
-                  <span className="uppercase tracking-wider font-mono text-[11px]">Gemological Specs</span>
+                  <span className="uppercase tracking-wider font-mono text-[11px]">Material &amp; Specs</span>
                   <ChevronDown className={`w-4 h-4 text-[#BFC3C8] transition-transform duration-200 ${isSpecsExpanded ? "rotate-180" : ""}`} />
                 </button>
                 {isSpecsExpanded && (
                   <div className="px-4 pb-4 pt-1 border-t border-white/5 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-white/80">
                     <div>
-                      <span className="text-white/40 block text-[10px]">Gemstone</span>
-                      <span className="text-white font-medium text-[11px]">{product.gemstone}</span>
+                      <span className="text-white/40 block text-[10px]">Accent</span>
+                      <span className="text-white font-medium text-[11px]">{liveProduct.gemstone}</span>
                     </div>
                     <div>
-                      <span className="text-white/40 block text-[10px]">Carat Weight</span>
-                      <span className="text-white font-medium text-[11px]">{product.caratWeight}</span>
+                      <span className="text-white/40 block text-[10px]">Profile</span>
+                      <span className="text-white font-medium text-[11px]">{liveProduct.caratWeight}</span>
                     </div>
                     <div>
-                      <span className="text-white/40 block text-[10px]">Color & Clarity</span>
-                      <span className="text-white font-medium text-[11px]">{product.colorGrade} • {product.clarity}</span>
+                      <span className="text-white/40 block text-[10px]">Finish</span>
+                      <span className="text-white font-medium text-[11px]">{liveProduct.colorGrade}</span>
                     </div>
                     <div>
-                      <span className="text-white/40 block text-[10px]">Metal</span>
-                      <span className="text-white font-medium text-[11px]">{product.metal}</span>
+                      <span className="text-white/40 block text-[10px]">Base Metal</span>
+                      <span className="text-white font-medium text-[11px]">{liveProduct.metal}</span>
                     </div>
                     <div className="col-span-2 pt-1 border-t border-white/5">
-                      <span className="text-white/40 block text-[10px]">Certification</span>
-                      <span className="text-[#E8E8E8] font-medium text-[11px]">{product.certificate}</span>
+                      <span className="text-white/40 block text-[10px]">Quality Check</span>
+                      <span className="text-[#E8E8E8] font-medium text-[11px]">{liveProduct.certificate}</span>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Accordion 2: Delivery & Place Vendôme Guarantee */}
+              {/* Accordion 2: Packaging & Shipping */}
               <div className="border border-white/10 rounded-xl overflow-hidden bg-white/5">
                 <button
                   onClick={() => setIsDeliveryExpanded(!isDeliveryExpanded)}
                   className="w-full px-4 py-3 flex items-center justify-between text-xs font-medium text-white text-left"
                 >
-                  <span className="uppercase tracking-wider font-mono text-[11px]">Delivery & Guarantee</span>
+                  <span className="uppercase tracking-wider font-mono text-[11px]">Box &amp; Delivery</span>
                   <ChevronDown className={`w-4 h-4 text-[#BFC3C8] transition-transform duration-200 ${isDeliveryExpanded ? "rotate-180" : ""}`} />
                 </button>
                 {isDeliveryExpanded && (
                   <div className="px-4 pb-4 pt-1 border-t border-white/5 space-y-2 text-xs text-white/80">
                     <p className="text-[11px] leading-relaxed">
-                      Complimentary armored courier delivery with 100% full-value insurance coverage.
+                      Pan-India tracked delivery (flat ₹99 shipping; Partial COD &amp; online Razorpay checkout available).
                     </p>
                     <p className="text-[11px] leading-relaxed text-[#BFC3C8]">
-                      Delivered in handcrafted green morocco leather box with official GIA dossier.
+                      Packed securely in a standard BRUIN protective box &amp; drawstring pouch.
                     </p>
                   </div>
                 )}
@@ -683,16 +726,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           </div>
         </div>
 
-        {/* Related Masterpieces Section: 2 Columns on Mobile */}
+        {/* Related Creations Section: 2 Columns on Mobile */}
         {relatedProducts.length > 0 && (
           <div className="mt-20 sm:mt-28 pt-12 sm:pt-16 border-t border-white/10">
             <div className="flex items-center justify-between mb-8">
               <div>
                 <span className="text-[10px] uppercase tracking-[0.25em] text-[#BFC3C8]">
-                  Harmonious Pairings
+                  Style Pairings
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl text-white mt-1">
-                  Complete the Haute Parure
+                  You May Also Like
                 </h3>
               </div>
               <Link

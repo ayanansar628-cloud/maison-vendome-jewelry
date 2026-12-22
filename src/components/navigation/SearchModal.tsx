@@ -14,13 +14,13 @@ interface SearchModalProps {
 }
 
 const TRENDING_SEARCHES = [
-  "D-Flawless Diamond",
-  "Colombian Emerald",
-  "Solitaire Ring",
-  "Place Vendôme",
-  "Rivière Necklace",
-  "Tennis Bracelet",
-  "Royal Bridal Tiara",
+  "316L Stainless Steel",
+  "Cross Pendant",
+  "Signet Ring",
+  "BRUIN",
+  "Cubic Zirconia",
+  "Butterfly Necklace",
+  "Dragon Ring",
 ];
 
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {

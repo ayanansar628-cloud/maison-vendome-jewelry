@@ -234,26 +234,26 @@ export function CartDrawer() {
                   </div>
                 ))}
 
-                {/* Gift Wrapping Toggle */}
-                <div className="p-4 rounded-lg bg-white/5 border border-white/10 space-y-3">
-                  <div className="flex items-center justify-between">
+                {/* Highlighted Optional Gift Option */}
+                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-300/35 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <Gift className="w-4 h-4 text-[#BFC3C8]" />
+                      <Gift className="w-4 h-4 text-amber-300 shrink-0" />
                       <div>
-                        <p className="text-xs font-medium text-white">BRUIN Gift Packaging</p>
-                        <p className="text-[10px] text-white/50">
-                          Handmade velvet box, seal & calligraphy card
+                        <p className="text-xs font-semibold text-white">Optional Gift Pack</p>
+                        <p className="text-[10px] text-white/60">
+                          Standard BRUIN protective box &amp; pouch included • Add gift note if gifting
                         </p>
                       </div>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
                       <input
                         type="checkbox"
                         checked={isGiftWrapped}
                         onChange={(e) => setIsGiftWrapped(e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#BFC3C8]"></div>
+                      <div className="w-9 h-5 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-300"></div>
                     </label>
                   </div>
 
@@ -262,17 +262,17 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => setIsMessageOpen(!isMessageOpen)}
-                        className="text-[11px] text-[#BFC3C8] hover:underline block"
+                        className="text-[11px] text-amber-200 hover:underline block"
                       >
-                        {isMessageOpen ? "Hide Gift Inscription" : "+ Add Complimentary Hand-Written Note"}
+                        {isMessageOpen ? "Hide Gift Note" : "+ Add Gift Message Note"}
                       </button>
                       {isMessageOpen && (
                         <textarea
                           value={giftMessage}
                           onChange={(e) => setGiftMessage(e.target.value)}
-                          placeholder="Write your personal message to be inscribed in gold calligraphy..."
+                          placeholder="Write your short personal message for the gift card..."
                           rows={2}
-                          className="mt-2 w-full p-2 bg-black/60 border border-white/15 rounded text-xs text-white placeholder-white/30 focus:border-[#BFC3C8] focus:outline-none"
+                          className="mt-2 w-full p-2 bg-black/60 border border-amber-300/25 rounded text-xs text-white placeholder-white/30 focus:border-amber-200 focus:outline-none"
                         />
                       )}
                     </div>
@@ -302,7 +302,7 @@ export function CartDrawer() {
                         type="text"
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value)}
-                        placeholder="VIP Privilege Code (e.g. VENDOMEVIP)"
+                        placeholder="Promo Code (e.g. BRUINVIP)"
                         className="flex-1 bg-white/5 border border-white/15 rounded px-3 py-2 text-xs text-white placeholder-white/40 focus:border-[#BFC3C8] focus:outline-none uppercase"
                       />
                       <button
@@ -421,7 +421,7 @@ export function CartDrawer() {
                   onClick={closeCart}
                   className="w-full py-3.5 px-6 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-sans font-semibold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 transition-all duration-300 shadow-[0_4px_20px_rgba(191,195,200,0.3)] group cursor-pointer"
                 >
-                  <span>Proceed to Private Checkout</span>
+                  <span>Proceed to Checkout</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               )}

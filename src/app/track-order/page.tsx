@@ -26,32 +26,32 @@ const TIMELINE_STEPS: { status: OrderStatus; label: string; desc: string }[] = [
   {
     status: "ORDER PLACED",
     label: "Order Placed",
-    desc: "Bespoke acquisition logged in Place Vendôme registry.",
+    desc: "Order received by BRUIN India dispatch team.",
   },
   {
     status: "CONFIRMED",
     label: "Confirmed",
-    desc: "Order confirmed by BRUIN client desk.",
+    desc: "Order confirmed and queued for packing.",
   },
   {
     status: "PROCESSING",
     label: "Processing",
-    desc: "Gemologists inspecting stones and setting cathedral talons.",
+    desc: "Checking piece finish and packing in BRUIN protective box & pouch.",
   },
   {
     status: "SHIPPED",
     label: "Shipped",
-    desc: "Dispatched via armored white-glove courier.",
+    desc: "Dispatched via tracked courier across India.",
   },
   {
     status: "OUT FOR DELIVERY",
     label: "Out for Delivery",
-    desc: "Armored transport agent arriving at your residence.",
+    desc: "Courier executive arriving at your address.",
   },
   {
     status: "DELIVERED",
     label: "Delivered",
-    desc: "Handed over safely upon verification and COD settlement.",
+    desc: "Delivered safely to your doorstep.",
   },
 ];
 

@@ -239,10 +239,10 @@ export function Header() {
               Track Order
             </Link>
             <Link href="/story" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white">
-              Heritage 1894
+              Our Craft
             </Link>
             <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-white">
-              Salons Privés
+              Contact BRUIN
             </Link>
           </div>
         </div>

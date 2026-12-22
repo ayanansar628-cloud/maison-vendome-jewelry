@@ -328,7 +328,7 @@ export function VirtualTryOnModal() {
     if (!snapshotUrl) return;
     const link = document.createElement("a");
     link.href = snapshotUrl;
-    link.download = `Maison-Vendome-${product?.slug || "creation"}-tryon.jpg`;
+    link.download = `BRUIN-${product?.slug || "piece"}-tryon.jpg`;
     link.click();
   };
 

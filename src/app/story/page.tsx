@@ -11,28 +11,28 @@ import { CRAFT_STAGES } from "@/data/brandStory";
 
 const TIMELINE = [
   {
-    year: "1894",
-    title: "The Founding at 12 Place Vendôme",
+    year: "Step 01",
+    title: "Built for Everyday Style",
     description:
-      "Master goldsmith Henri de Vendôme opens the atelier doors beneath the monumental columns of the Place Vendôme, introducing stone-first architecture to the French aristocracy.",
+      "BRUIN started with a simple goal: deliver bold streetwear rings, layered chains, and statement pendants in anti-tarnish finishes anyone can wear every day.",
   },
   {
-    year: "1928",
-    title: "Exposition Internationale des Arts Décoratifs",
+    year: "Step 02",
+    title: "316L Steel & Anti-Tarnish Alloy",
     description:
-      "Awarded the Grand Prix for avant-garde platinum and baguette diamond geometry, revolutionizing high jewellery aesthetics with stepped architectural motifs.",
+      "We choose durable stainless steel, oxidized gunmetal alloys, and warm champagne finishes paired with crisp cubic zirconia and sculpted glass crystals.",
   },
   {
-    year: "1965",
-    title: "The Empress Emerald Commission",
+    year: "Step 03",
+    title: "Designed for Men & Women",
     description:
-      "Acquisition of historic Colombian Muzo emeralds for European royal parures, establishing Maison Vendôme as the guardian of unheated royal gems.",
+      "From heavy dragon & cross signets to dainty butterfly, tulip, and layered heart chains, every BRUIN release covers both masculine edge and minimal elegance.",
   },
   {
     year: "2026",
-    title: "The Next Century of Savoir-Faire",
+    title: "Pan-India Direct Studio",
     description:
-      "Combining 130 years of handcrafting heritage with cutting-edge optical light calculations, maintaining our promise: zero compromise, infinite elegance.",
+      "Every piece is inspected by hand in India and shipped nationwide in a protective BRUIN box & drawstring pouch with online payment and Partial COD options.",
   },
 ];
 
@@ -47,7 +47,7 @@ export default function StoryPage() {
           <LuxuryVideo
             desktopSrc="/videos/craftsmanship-atelier.mp4"
             poster="/videos/posters/craftsmanship-poster.jpg"
-            alt="Maison Vendôme Atelier History"
+            alt="BRUIN Design & Craftsmanship"
             showControls={false}
             overlayOpacity={0.6}
           />
@@ -55,45 +55,43 @@ export default function StoryPage() {
 
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
           <div className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8] mb-4">
-            <span>Fondée Place Vendôme Paris • 1894</span>
+            <span>BRUIN India • Anti-Tarnish Everyday Hardware</span>
           </div>
           <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl text-white">
-            A Sanctuary of
+            Sculpted Steel.
             <br />
             <span className="italic font-light silver-gradient-text">
-              French Haute Joaillerie.
+              Everyday Edge.
             </span>
           </h1>
           <p className="mt-4 text-sm sm:text-base text-white/70 max-w-xl mx-auto font-sans">
-            Where noble metals disappear to elevate the brilliance of the earth&apos;s rarest gems.
+            Heavy rings, layered chains, and statement pendants finished for all-day comfort.
           </p>
         </div>
       </section>
 
-      {/* Historical Narrative */}
+      {/* Brand Narrative */}
       <section className="py-24 max-w-5xl mx-auto px-6 md:px-12 text-center space-y-6">
         <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">
-          Philosophy & Heritage
+          Design Philosophy
         </span>
         <h2 className="font-serif text-3xl sm:text-5xl text-white">
-          &ldquo;We do not fit the stone to the jewel. We sculpt the metal to honor the stone&apos;s soul.&rdquo;
+          &ldquo;Standout hardware shouldn&apos;t wait for special occasions—it should hold up every day.&rdquo;
         </h2>
         <p className="text-sm sm:text-base text-white/70 font-sans leading-relaxed max-w-2xl mx-auto">
-          For more than a century, our Place Vendôme atelier has operated on one unchanging tenet:
-          true luxury is measured in patience. A single necklace may require three years of global
-          stone searching and a thousand hours of microscopic hand-setting.
+          From oxidized signet rings and chrome-finish pendants to delicate cubic zirconia necklaces, BRUIN brings expressive, anti-tarnish fashion jewellery straight to your wardrobe.
         </p>
       </section>
 
-      {/* Historical Timeline */}
+      {/* Brand Timeline */}
       <section className="py-20 bg-[#08080a] border-y border-white/10">
         <div className="max-w-6xl mx-auto px-6 md:px-12">
           <div className="text-center mb-16">
             <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">
-              Centuries of Elegance
+              How We Build
             </span>
             <h3 className="font-serif text-3xl sm:text-4xl text-white mt-1">
-              The Place Vendôme Timeline
+              The BRUIN Standard
             </h3>
           </div>
 
@@ -186,19 +184,17 @@ export default function StoryPage() {
 
           <div className="p-8 rounded-2xl bg-white/5 border border-white/10 space-y-3">
             <ShieldCheck className="w-8 h-8 text-[#BFC3C8]" />
-            <h4 className="font-serif text-xl text-white">Responsible Jewellery Council</h4>
+            <h4 className="font-serif text-xl text-white">Anti-Tarnish Durability</h4>
             <p className="text-xs text-white/60 leading-relaxed">
-              100% of our metals and stones comply with the highest international human rights,
-              environmental, and Kimberley Process conflict-free standards.
+              Every BRUIN ring, pendant, and chain uses 316L stainless steel or coated alloy engineered for daily Indian wear without quick fading.
             </p>
           </div>
 
           <div className="p-8 rounded-2xl bg-white/5 border border-white/10 space-y-3">
             <Award className="w-8 h-8 text-[#BFC3C8]" />
-            <h4 className="font-serif text-xl text-white">Dual Certification</h4>
+            <h4 className="font-serif text-xl text-white">Standard Box &amp; Pouch</h4>
             <p className="text-xs text-white/60 leading-relaxed">
-              Every creation exceeding 1 carat is accompanied by independent GIA, Gübelin,
-              or SSEF dossier certificates alongside the Maison Vendôme Hallmark seal.
+              Checked before dispatch and neatly packed in a protective BRUIN box with a drawstring storage pouch for safe keeping.
             </p>
           </div>
         </div>
@@ -207,13 +203,13 @@ export default function StoryPage() {
       {/* Bottom CTA */}
       <section className="py-20 text-center">
         <h3 className="font-serif text-3xl text-white mb-4">
-          Experience the Creations in Person
+          Explore Our Latest Drops
         </h3>
         <Link
-          href="/contact"
+          href="/shop"
           className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#BFC3C8] hover:bg-white text-black font-semibold text-xs uppercase tracking-wider transition-colors"
         >
-          <span>Book Private Salon Appointment</span>
+          <span>Shop BRUIN Catalogue</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </section>

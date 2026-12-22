@@ -38,11 +38,11 @@ export function AdminSettingsTab({ onToast, onRefreshParent }: AdminSettingsTabP
   const [saving, setSaving] = useState(false);
 
   const [storeName, setStoreName] = useState("BRUIN");
-  const [contactEmail, setContactEmail] = useState("concierge@maisonvendome.com");
-  const [contactPhone, setContactPhone] = useState("+33 1 42 68 55 00");
-  const [storeAddress, setStoreAddress] = useState("12 Place Vendôme, 75001 Paris");
+  const [contactEmail, setContactEmail] = useState("support@bruin.co.in");
+  const [contactPhone, setContactPhone] = useState("+91 8829015069");
+  const [storeAddress, setStoreAddress] = useState("BRUIN India • https://bruin.co.in");
   const [announcementBanner, setAnnouncementBanner] = useState("");
-  const [defaultCurrency, setDefaultCurrency] = useState<"USD" | "INR" | "EUR" | "GBP">("USD");
+  const [defaultCurrency, setDefaultCurrency] = useState<"USD" | "INR" | "EUR" | "GBP">("INR");
   const [codEnabled, setCodEnabled] = useState(true);
   const [lowStockThreshold, setLowStockThreshold] = useState("2");
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
@@ -387,7 +387,7 @@ export function AdminSettingsTab({ onToast, onRefreshParent }: AdminSettingsTabP
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[10px] uppercase tracking-wider text-white/50">Maison / Store Name</label>
+                  <label className="text-[10px] uppercase tracking-wider text-white/50">Brand / Store Name</label>
                   <input
                     value={storeName}
                     onChange={(e) => setStoreName(e.target.value)}

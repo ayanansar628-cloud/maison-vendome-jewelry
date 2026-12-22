@@ -24,72 +24,72 @@ export interface Jewellery3DCanvasProps {
 
 const GEMSTONES = {
   diamond: {
-    name: "D-Flawless Diamond",
+    name: "Clear Cubic Zirconia",
     color: 0xffffff,
     specular: 0xffffff,
     transmission: 0.95,
     roughness: 0.02,
     ior: 2.417,
     dispersion: 0.044,
-    description: "Type IIa Nitrogen-free pure carbon crystal with maximum fire",
+    description: "Precision-cut high-sparkle clear crystal facet geometry",
   },
   emerald: {
-    name: "Muzo Colombian Emerald",
+    name: "Deep Forest Crystal",
     color: 0x00a86b,
     specular: 0x80ffd0,
     transmission: 0.88,
     roughness: 0.05,
     ior: 1.58,
     dispersion: 0.014,
-    description: "Deep Jardin inclusions with supreme verdant saturation",
+    description: "Rich forest-green crystal tone with mirror table facet",
   },
   sapphire: {
-    name: "Ceylon Royal Sapphire",
+    name: "Deep Cobalt Crystal",
     color: 0x1442bb,
     specular: 0x88b5ff,
     transmission: 0.86,
     roughness: 0.04,
     ior: 1.77,
     dispersion: 0.018,
-    description: "Unheated cornflower velvet depth from Sri Lankan riverbeds",
+    description: "Deep cobalt blue crystal tone with high brilliance",
   },
   ruby: {
-    name: "Burmese Pigeon Blood Ruby",
+    name: "Crimson Crystal Stone",
     color: 0xc8102e,
     specular: 0xff8098,
     transmission: 0.85,
     roughness: 0.04,
     ior: 1.76,
     dispersion: 0.018,
-    description: "Fluorescent crimson core with legendary Mogok pedigree",
+    description: "Vivid crimson crystal stone with high-contrast polish",
   },
   champagne: {
-    name: "Argyle Champagne Diamond",
+    name: "Warm Champagne Crystal",
     color: 0xdfcca4,
     specular: 0xfff5e0,
     transmission: 0.92,
     roughness: 0.03,
     ior: 2.417,
     dispersion: 0.038,
-    description: "Warm cognac and honey overtone certified natural fancy",
+    description: "Warm amber-tinted crystal finish",
   },
 };
 
 const METALS = {
   "white-gold": {
-    name: "Platinum 950",
+    name: "316L Stainless Steel",
     color: 0xe8e8ea,
     metalness: 0.98,
     roughness: 0.12,
   },
   "yellow-gold": {
-    name: "18K Imperial Gold",
+    name: "Champagne Plated Alloy",
     color: 0xd4af37,
     metalness: 0.96,
     roughness: 0.15,
   },
   "rose-gold": {
-    name: "18K Sèvres Rose Gold",
+    name: "Warm Rose-Tone Alloy",
     color: 0xb76e79,
     metalness: 0.95,
     roughness: 0.14,
@@ -102,7 +102,7 @@ export function Jewellery3DCanvas({
   height = "h-[450px] sm:h-[550px] md:h-[620px]",
   showControls = true,
   className = "",
-  productName = "Vendôme Solitaire Masterwork",
+  productName = "BRUIN Signature Ring",
 }: Jewellery3DCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -683,7 +683,7 @@ export function Jewellery3DCanvas({
                         backgroundColor: `#${mItem.color.toString(16).padStart(6, "0")}`,
                       }}
                     />
-                    <span>{mKey === "white-gold" ? "Pt 950" : mKey === "yellow-gold" ? "18K Gold" : "Rose"}</span>
+                    <span>{mKey === "white-gold" ? "Steel" : mKey === "yellow-gold" ? "Champagne" : "Rose"}</span>
                   </button>
                 );
               })}

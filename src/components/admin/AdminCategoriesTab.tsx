@@ -197,7 +197,7 @@ export function AdminCategoriesTab({
               </div>
             )}
             <div>
-              <label className="block text-white/60 mb-1">French / Maison Subtitle</label>
+              <label className="block text-white/60 mb-1">Brand / Collection Subtitle</label>
               <input
                 type="text"
                 value={frenchName}

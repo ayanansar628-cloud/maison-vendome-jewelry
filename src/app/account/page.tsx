@@ -557,7 +557,7 @@ export default function AccountPage() {
                 <Package className="w-12 h-12 text-white/30 mx-auto" />
                 <h3 className="font-serif text-xl text-white">No orders placed yet</h3>
                 <p className="text-xs text-white/50 max-w-sm mx-auto">
-                  Acquire rare gemstones and bespoke cathedral settings with complimentary armored courier delivery.
+                  Explore anti-tarnish rings, layered chains, and statement pieces shipped nationwide in a protective BRUIN box &amp; pouch.
                 </p>
                 <Link
                   href="/shop"
@@ -637,7 +637,7 @@ export default function AccountPage() {
                             <Truck className="w-3.5 h-3.5 text-[#BFC3C8]" />
                             <span className="text-white/50">Courier:</span>
                             <span className="font-medium text-white">
-                              {o.courierPartner || "Armored Transit Partner"}
+                              {o.courierPartner || "Tracked Pan-India Courier"}
                             </span>
                           </div>
                           {o.trackingNumber && (
@@ -691,7 +691,7 @@ export default function AccountPage() {
         {/* TAB 3: TRACK ORDERS */}
         {activeTab === "tracking" && (
           <div className="space-y-6 animate-in fade-in duration-300">
-            <h2 className="font-serif text-2xl text-white">Live Armored Courier Tracking</h2>
+            <h2 className="font-serif text-2xl text-white">Live Order Tracking</h2>
 
             {orders.length === 0 ? (
               <div className="p-12 rounded-3xl bg-[#0a0a0d] border border-white/10 text-center">
@@ -778,7 +778,7 @@ export default function AccountPage() {
           <div className="max-w-2xl space-y-6 animate-in fade-in duration-300">
             <h2 className="font-serif text-2xl text-white">Saved Delivery Address</h2>
             <p className="text-xs text-white/50">
-              This address is used to deliver your Cash on Delivery jewellery via armored white-glove transport.
+              This address is used to deliver your BRUIN orders safely across India.
             </p>
 
             <form onSubmit={handleSaveProfile} className="p-6 sm:p-8 rounded-3xl bg-[#0a0a0d] border border-white/15 space-y-4">
@@ -1035,7 +1035,7 @@ export default function AccountPage() {
                   <div>
                     <span className="text-white/45 block text-[10px] uppercase">Courier / Partner</span>
                     <span className="text-white font-medium">
-                      {activeViewingOrder.courierPartner || "Armored Transit Partner"}
+                      {activeViewingOrder.courierPartner || "Tracked Pan-India Courier"}
                     </span>
                   </div>
                   <div>

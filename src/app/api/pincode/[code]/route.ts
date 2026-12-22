@@ -36,7 +36,7 @@ export async function GET(
 
     const res = await fetch(`https://api.postalpincode.in/pincode/${cleanPin}`, {
       signal: controller.signal,
-      headers: { "User-Agent": "MaisonVendome/1.0" },
+      headers: { "User-Agent": "BRUINIndia/1.0" },
     });
     clearTimeout(timeoutId);
 

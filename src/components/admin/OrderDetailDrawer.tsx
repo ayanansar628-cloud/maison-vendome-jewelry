@@ -236,17 +236,16 @@ export function OrderDetailDrawer({
                 list="maison-courier-options"
                 value={courierPartner}
                 onChange={(e) => setCourierPartner(e.target.value)}
-                placeholder="Select or type courier (e.g. BlueDart Armored)"
+                placeholder="Select or type courier (e.g. Delhivery / BlueDart)"
                 className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
               />
               <datalist id="maison-courier-options">
-                <option value="BlueDart Armored" />
-                <option value="Sequel Logistics" />
-                <option value="Brinks Global Services" />
                 <option value="Delhivery" />
+                <option value="BlueDart" />
                 <option value="DTDC Express" />
                 <option value="FedEx Priority" />
-                <option value="DHL Express" />
+                <option value="Xpressbees" />
+                <option value="India Post" />
               </datalist>
             </div>
             <div>
@@ -290,7 +289,7 @@ export function OrderDetailDrawer({
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Dispatched via insured armored courier."
+              placeholder="e.g. Dispatched via Delhivery with BRUIN box & pouch."
               className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
             />
           </div>

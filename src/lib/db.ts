@@ -6,6 +6,7 @@ import { put as putBlob, head as headBlob } from "@vercel/blob";
 import { isS3DbConfigured, headDbInS3, readDbFromS3, writeDbToS3 } from "./s3-db";
 import { PRODUCTS } from "@/data/products";
 import { CATEGORIES } from "@/data/categories";
+import bruinCatalogData from "@/data/bruinCatalog.json";
 import { INITIAL_REVIEWS, Review } from "@/data/reviews";
 import { Category, Product } from "@/types";
 
@@ -145,6 +146,7 @@ export interface ProductOverride {
   description?: string;
   story?: string;
   category?: Product["category"];
+  gender?: Product["gender"];
   sku?: string;
   customPrice?: number;
   originalPriceOverride?: number;
@@ -474,10 +476,10 @@ function getDefaultDiscounts(): DiscountCoupon[] {
   const now = new Date("2026-11-01T00:00:00Z").toISOString();
   return [
     {
-      id: "disc_vendome_vip",
-      code: "VENDOMEVIP",
-      title: "VIP Private Salon Privilege",
-      description: "10% Maison honorarium across all Haute Joaillerie collections.",
+      id: "disc_bruin_vip",
+      code: "BRUINVIP",
+      title: "BRUIN Member 10% Off",
+      description: "10% savings across all BRUIN collections.",
       type: "percentage",
       value: 10,
       minOrderValue: 0,
@@ -491,50 +493,16 @@ function getDefaultDiscounts(): DiscountCoupon[] {
       updatedAt: now,
     },
     {
-      id: "disc_etoile_10",
-      code: "ETOILE10",
-      title: "Solitaire & Étoile 10% Honorarium",
-      description: "10% welcome privilege on any signature timepiece or jewel.",
+      id: "disc_bruin_15",
+      code: "BRUIN15",
+      title: "BRUIN Bundle 15% Off",
+      description: "15% off on orders above ₹1,500.",
       type: "percentage",
-      value: 10,
-      minOrderValue: 0,
+      value: 15,
+      minOrderValue: 1500,
       maxDiscountCap: null,
       appliesTo: "all",
       usageLimit: 500,
-      usedCount: 1,
-      expiresAt: null,
-      isActive: true,
-      createdAt: now,
-      updatedAt: now,
-    },
-    {
-      id: "disc_haute_15",
-      code: "HAUTEJOAILLERIE",
-      title: "Haute Joaillerie Collector 15% Off",
-      description: "Exclusive 15% patron reduction on acquisitions above $25,000.",
-      type: "percentage",
-      value: 15,
-      minOrderValue: 25000,
-      maxDiscountCap: null,
-      appliesTo: "all",
-      usageLimit: 100,
-      usedCount: 0,
-      expiresAt: null,
-      isActive: true,
-      createdAt: now,
-      updatedAt: now,
-    },
-    {
-      id: "disc_bridal_5000",
-      code: "BRIDAL5000",
-      title: "Royal Bridal Commission Credit",
-      description: "$5,000 direct reduction on Bridal Parures & Tiara pieces.",
-      type: "fixed",
-      value: 5000,
-      minOrderValue: 30000,
-      maxDiscountCap: null,
-      appliesTo: "bridal",
-      usageLimit: 50,
       usedCount: 0,
       expiresAt: null,
       isActive: true,
@@ -616,6 +584,54 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
   const hasLegacy = (db.categories || []).some((c) => legacyCategories.includes(c.slug));
   if (!Array.isArray(db.categories) || db.categories.length === 0 || hasLegacy) {
     db.categories = getDefaultCategories();
+  } else {
+    // Keep non-custom categories synced with updated clean BRUIN descriptions & gender metadata
+    const catDefaults = new Map(CATEGORIES.map((c) => [c.slug, c]));
+    db.categories = db.categories.map((cat) => {
+      if (cat.isCustom) return cat;
+      const clean = catDefaults.get(cat.slug);
+      if (!clean) return cat;
+      return {
+        ...cat,
+        frenchName: clean.frenchName,
+        subtitle: clean.subtitle,
+        description: clean.description,
+        gender: clean.gender,
+      };
+    });
+  }
+
+  // Safe in-memory/S3 catalog cleanup migration: refresh editorial/gender/material fields on bundled BRUIN items
+  const cleanCatalogById = new Map((bruinCatalogData as unknown as Product[]).map((p) => [p.id, p]));
+  for (const prod of db.customProducts) {
+    const clean = cleanCatalogById.get(prod.id);
+    if (!clean) continue;
+    const needsClean =
+      !prod.gender ||
+      /18K|Platinum|D-Flawless|Maison|Vend[ôo]me|Atelier|Ruby|Emerald|Sapphire|Sterling/i.test(
+        `${prod.metal || ""} ${prod.gemstone || ""} ${prod.collection || ""} ${prod.frenchTitle || ""} ${prod.description || ""}`
+      );
+    if (needsClean) {
+      prod.gender = clean.gender;
+      prod.name = clean.name;
+      prod.frenchTitle = clean.frenchTitle;
+      prod.collection = clean.collection;
+      prod.shortDescription = clean.shortDescription;
+      prod.description = clean.description;
+      prod.story = clean.story;
+      prod.metal = clean.metal;
+      prod.gemstone = clean.gemstone;
+      prod.caratWeight = clean.caratWeight;
+      prod.clarity = clean.clarity;
+      prod.colorGrade = clean.colorGrade;
+      prod.cut = clean.cut;
+      prod.certificate = clean.certificate;
+    }
+  }
+
+  // Upgrade legacy Maison discounts in S3 DB to clean BRUIN codes if untouched
+  if (db.discounts.some((d) => d.code === "VENDOMEVIP" || d.code === "HAUTEJOAILLERIE")) {
+    db.discounts = getDefaultDiscounts();
   }
   if (!Array.isArray(db.communicationLogs)) db.communicationLogs = [];
   if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
@@ -801,7 +817,7 @@ export async function ensureMasterAdmin(): Promise<Customer> {
     const adminSeed = hashPassword("AdminVendome@2026");
     admin = {
       id: "cust_admin_master",
-      fullName: "Maison Vendôme Curator",
+      fullName: "BRUIN Curator",
       email: "admin@maisonvendome.com",
       mobile: "9999999999",
       passwordHash: adminSeed.hash,
@@ -1019,7 +1035,7 @@ export async function updateOrderStatus(
   orderId: string,
   newStatus: OrderStatus,
   note: string,
-  updatedBy: string = "Maison Vendôme Admin",
+  updatedBy: string = "BRUIN Admin",
   paymentStatus?: PaymentStatus,
   logistics?: {
     courierPartner?: string;
@@ -1239,6 +1255,7 @@ function mergeProductRecord(
     description: ov?.description || prod.description,
     story: ov?.story !== undefined ? ov.story : prod.story,
     category: ov?.category || prod.category,
+    gender: ov?.gender || prod.gender || "unisex",
     sku: ov?.sku || defaultSku,
     basePrice,
     price: effectivePrice,
@@ -1308,6 +1325,7 @@ export async function createCatalogProduct(data: {
   description: string;
   story?: string;
   category: Product["category"];
+  gender?: Product["gender"];
   price: number;
   originalPrice?: number;
   discountPercent?: number;
@@ -1358,6 +1376,7 @@ export async function createCatalogProduct(data: {
       frenchTitle: data.frenchTitle?.trim() || "BRUIN Exclusive",
       collection: data.collection?.trim() || "BRUIN Collection",
       category: data.category,
+      gender: data.gender || "unisex",
       price: basePrice,
       basePrice,
       originalPrice:
@@ -1373,19 +1392,19 @@ export async function createCatalogProduct(data: {
       description: data.description.trim(),
       story:
         data.story?.trim() ||
-        "Individually sculpted at our Place Vendôme atelier with certified ethically sourced precious stones.",
+        "Crafted in anti-tarnish finish for everyday durability and effortless styling.",
       primaryImage: safeImages[0],
       secondaryImage: safeImages[1] || safeImages[0],
       galleryImages: safeImages,
-      metal: data.metal?.trim() || "18K White Gold",
-      weight: data.weight?.trim() || "Custom Atelier Weight",
-      gemstone: data.gemstone?.trim() || "D-Flawless Diamond",
-      caratWeight: data.caratWeight?.trim() || "Bespoke Carat",
-      clarity: data.clarity?.trim() || "VVS1 - IF",
-      colorGrade: data.colorGrade?.trim() || "D Color",
-      cut: data.cut?.trim() || "Signature Atelier Cut",
-      dimensions: data.dimensions?.trim() || "Bespoke Proportions",
-      certificate: data.certificate?.trim() || "BRUIN Authenticity Guarantee",
+      metal: data.metal?.trim() || "316L Stainless Steel",
+      weight: data.weight?.trim() || "Balanced Everyday Weight",
+      gemstone: data.gemstone?.trim() || "Faceted Cubic Zirconia",
+      caratWeight: data.caratWeight?.trim() || "Statement Spec",
+      clarity: data.clarity?.trim() || "Mirror-Polished Finish",
+      colorGrade: data.colorGrade?.trim() || "Chrome / Anti-Tarnish",
+      cut: data.cut?.trim() || "Precision Molded",
+      dimensions: data.dimensions?.trim() || "Standard Fit",
+      certificate: data.certificate?.trim() || "BRUIN Quality & Tarnish-Resistant Promise",
       inStock,
       stockCount:
         data.stockCount !== undefined && !Number.isNaN(Number(data.stockCount))
@@ -1460,6 +1479,7 @@ export async function upsertProductOverride(
       if (patch.description !== undefined) customTarget.description = patch.description;
       if (patch.story !== undefined) customTarget.story = patch.story;
       if (patch.category !== undefined) customTarget.category = patch.category;
+      if (patch.gender !== undefined) customTarget.gender = patch.gender;
       if (patch.sku !== undefined) customTarget.sku = patch.sku;
       if (patch.customPrice !== undefined) {
         customTarget.price = patch.customPrice;
@@ -1592,10 +1612,10 @@ export async function createCategoryRecord(data: {
     slug,
     name: data.name.trim(),
     frenchName: data.frenchName?.trim() || data.name.trim(),
-    subtitle: data.subtitle?.trim() || "Curated Haute Joaillerie Collection",
+    subtitle: data.subtitle?.trim() || "Curated BRUIN Collection",
     description:
       data.description?.trim() ||
-      `Explore exquisite artisanal ${data.name.trim()} sculpted by Maison Vendôme master jewellers.`,
+      `Explore signature ${data.name.trim()} crafted in anti-tarnish finishes by BRUIN India.`,
     image: data.image?.trim() || "/images/collections/cat-rings.jpg",
     itemCount: 0,
     published: data.published !== undefined ? Boolean(data.published) : true,
@@ -2064,9 +2084,9 @@ export async function importCatalogProductsFromRows(
       const discountNum = Number(getField("discountPercent", "discount").replace(/[^0-9.]/g, "")) || 0;
       const stockNumRaw = getField("stockCount", "stock", "quantity");
       const stockNum = stockNumRaw !== "" ? Math.max(0, Math.floor(Number(stockNumRaw))) : 5;
-      const description = getField("description") || `${name} sculpted by Maison Vendôme Paris.`;
-      const metal = getField("metal") || "18K Gold / Platinum 950";
-      const gemstone = getField("gemstone") || "Natural Gemstone";
+      const description = getField("description") || `${name} crafted by BRUIN India.`;
+      const metal = getField("metal") || "316L Stainless Steel";
+      const gemstone = getField("gemstone") || "Faceted Cubic Zirconia";
       const publishedRaw = getField("published", "status").toLowerCase();
       const published = publishedRaw === "false" || publishedRaw === "draft" || publishedRaw === "unpublished" ? false : true;
       const imageUrl = getField("image", "imageUrl") || "/images/products/solitaire-ring.jpg";
@@ -2115,9 +2135,10 @@ export async function importCatalogProductsFromRows(
         id,
         slug: `${baseSlug}-${id.slice(-4)}`,
         name,
-        frenchTitle: "Haute Joaillerie Paris",
-        collection: "Maison Vendôme Bespoke",
+        frenchTitle: "BRUIN Collection",
+        collection: "BRUIN Signature",
         category,
+        gender: "unisex",
         price: Math.round(priceNum),
         basePrice: Math.round(priceNum),
         originalPrice: originalPriceNum > priceNum ? Math.round(originalPriceNum) : undefined,
@@ -2127,19 +2148,19 @@ export async function importCatalogProductsFromRows(
         shortDescription: description.slice(0, 140),
         description,
         story:
-          "Individually sculpted at our Place Vendôme atelier with certified ethically sourced precious stones.",
+          "Crafted in anti-tarnish finish for everyday durability and effortless styling.",
         primaryImage: imageUrl,
         secondaryImage: imageUrl,
         galleryImages: [imageUrl],
         metal,
-        weight: "Custom Atelier Weight",
+        weight: "Balanced Everyday Weight",
         gemstone,
-        caratWeight: "Bespoke Carat",
-        clarity: "VVS1 - IF",
-        colorGrade: "D Color",
-        cut: "Signature Atelier Cut",
-        dimensions: "Bespoke Proportions",
-        certificate: "GIA / Maison Vendôme Certified",
+        caratWeight: "Statement Spec",
+        clarity: "Mirror-Polished Finish",
+        colorGrade: "Chrome / Anti-Tarnish",
+        cut: "Precision Molded",
+        dimensions: "Standard Fit",
+        certificate: "BRUIN Quality & Tarnish-Resistant Promise",
         inStock: stockNum > 0,
         stockCount: stockNum,
         availabilityStatus: stockNum > 0 ? "available" : "out_of_stock",

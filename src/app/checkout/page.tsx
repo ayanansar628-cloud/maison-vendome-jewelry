@@ -432,7 +432,7 @@ export default function CheckoutPage() {
             <ShoppingBag className="w-12 h-12 text-white/30 mx-auto" />
             <h2 className="font-serif text-2xl text-white">Your Shopping Bag is Empty</h2>
             <p className="text-xs text-white/50">
-              Please add at least one high jewellery piece to proceed to checkout.
+              Please add at least one BRUIN piece to proceed to checkout.
             </p>
             <Link
               href="/shop"
@@ -541,7 +541,7 @@ export default function CheckoutPage() {
                       value={formData.email}
                       disabled={Boolean(currentUser)}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="client@vendome.com"
+                      placeholder="you@example.com"
                       className={`w-full bg-[#121217] border rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none ${
                         currentUser ? "opacity-60 cursor-not-allowed" : ""
                       } ${fieldErrors.email ? "border-red-500" : "border-white/15 focus:border-white"}`}

@@ -65,10 +65,10 @@ export function ProductClientResolver({ slug, initialProduct }: ProductClientRes
         <Sparkles className="w-6 h-6 text-[#BFC3C8]" />
       </div>
       <h1 className="font-serif text-3xl sm:text-4xl text-white mb-2">
-        Creation in Place Vendôme Atelier
+        Product Currently Unavailable
       </h1>
       <p className="text-xs text-white/60 max-w-md font-sans leading-relaxed mb-6">
-        This high jewellery masterpiece is currently in private atelier appraisal or reserved allocation.
+        This BRUIN piece is currently out of stock or archived. Explore our latest anti-tarnish drops in the catalogue.
       </p>
       <Link
         href="/shop"

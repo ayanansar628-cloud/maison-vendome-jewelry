@@ -6,57 +6,57 @@ import { ArrowRight } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import { useCurrency } from "@/context/CurrencyContext";
 
-// 5 Dedicated Haute Joaillerie Hero Designs highlighting fine jewellery worn by models
+// 5 Dedicated BRUIN Hero Designs
 const HERO_DESIGNS = [
   {
     id: "riviere",
-    title: "The Vendôme Royal Rivière",
-    tagline: "Graduated D-Flawless diamond cascade contouring collarbone",
-    gemstoneTag: "38.50 Carats • Platinum 950",
+    title: "BRUIN Signature Chain",
+    tagline: "Anti-tarnish 316L stainless steel layered silhouette",
+    gemstoneTag: "316L Steel • Anti-Tarnish",
     product: PRODUCTS[0],
     videoSrc: "/videos/model-necklace-riviere.mp4",
     posterSrc: "/images/campaign/model-necklace-riviere.jpg",
-    chipLabel: "01. Diamond Rivière",
+    chipLabel: "01. Layered Chain",
   },
   {
     id: "emerald",
-    title: "The Empress Emerald Cascade",
-    tagline: "Untreated royal Colombian emeralds & marquise diamonds",
-    gemstoneTag: "24.60ct Emerald • Marquise Fire",
+    title: "BRUIN Crystal Pendant",
+    tagline: "Faceted green crystal & chrome-finish box chain",
+    gemstoneTag: "Forest Crystal • Box Chain",
     product: PRODUCTS[1],
     videoSrc: "/videos/model-emerald-cascade.mp4",
     posterSrc: "/images/campaign/model-emerald-cascade.jpg",
-    chipLabel: "02. Empress Emerald",
+    chipLabel: "02. Crystal Pendant",
   },
   {
     id: "earrings",
-    title: "Imperial Chandelier Drops",
-    tagline: "Articulated light catchers framing the jawline",
-    gemstoneTag: "12.80 Carats • Platinum 950",
+    title: "BRUIN Ear Cuffs & Drops",
+    tagline: "Lightweight mirror-polish ear accessories",
+    gemstoneTag: "Anti-Tarnish Alloy • Daily Wear",
     product: PRODUCTS[5],
     videoSrc: "/videos/model-earrings-chandelier.mp4",
     posterSrc: "/images/campaign/model-earrings-chandelier.jpg",
-    chipLabel: "03. Chandelier Drops",
+    chipLabel: "03. Ear Drops",
   },
   {
     id: "solitaire",
-    title: "L'Étoile Solitaire 5.20ct Ring",
-    tagline: "Type IIa Nitrogen-free pure optical carbon brilliance",
-    gemstoneTag: "5.20ct D-FL • Cathedral Talon",
+    title: "BRUIN Statement Ring",
+    tagline: "Crisp faceted cubic zirconia with smooth comfort fit",
+    gemstoneTag: "Cubic Zirconia • Comfort Fit",
     product: PRODUCTS[2],
     videoSrc: "/videos/model-solitaire-ring.mp4",
     posterSrc: "/images/campaign/model-solitaire-ring.jpg",
-    chipLabel: "04. Solitaire Ring",
+    chipLabel: "04. Statement Ring",
   },
   {
     id: "bridal",
-    title: "The Royal Bridal Parure",
-    tagline: "Heirloom wedding tiara & graduated rivière necklace",
-    gemstoneTag: "45.00 Carats • Place Vendôme Seal",
+    title: "BRUIN Capsule Set",
+    tagline: "Match-ready chain & ring bundle in protective box",
+    gemstoneTag: "Limited Run • BRUIN Box & Pouch",
     product: PRODUCTS[10],
     videoSrc: "/videos/model-bridal-parure.mp4",
     posterSrc: "/images/campaign/model-bridal-parure.jpg",
-    chipLabel: "05. Royal Bridal",
+    chipLabel: "05. Capsule Drop",
   },
 ];
 
@@ -250,7 +250,7 @@ export function MobileHomePage() {
               {formatPrice(currentDesign.product.price)}
             </span>
             <span className="text-[10px] text-emerald-400 font-mono">
-              Armored Delivery Included
+              Box &amp; Pouch • Partial COD
             </span>
           </div>
         </div>

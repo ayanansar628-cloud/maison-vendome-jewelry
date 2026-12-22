@@ -44,7 +44,7 @@ export function ProductEditorModal({
     editingProduct?.category || categories[0]?.slug || "necklaces"
   );
   const [collection, setCollection] = useState(
-    editingProduct?.collection || "Haute Joaillerie Collection"
+    editingProduct?.collection || "BRUIN Signature"
   );
 
   // Price & Currency Toggle
@@ -71,16 +71,16 @@ export function ProductEditorModal({
   const [isFeatured, setIsFeatured] = useState(editingProduct?.isFeatured ?? true);
   const [isNew, setIsNew] = useState(editingProduct?.isNew ?? true);
 
-  const [metal, setMetal] = useState(editingProduct?.metal || "18K White Gold");
-  const [gemstone, setGemstone] = useState(editingProduct?.gemstone || "D-Flawless Diamond");
+  const [metal, setMetal] = useState(editingProduct?.metal || "316L Stainless Steel");
+  const [gemstone, setGemstone] = useState(editingProduct?.gemstone || "Faceted Cubic Zirconia");
   const [caratWeight, setCaratWeight] = useState(editingProduct?.caratWeight || "");
-  const [clarity, setClarity] = useState(editingProduct?.clarity || "VVS1 - IF");
-  const [colorGrade, setColorGrade] = useState(editingProduct?.colorGrade || "D Color");
-  const [cut, setCut] = useState(editingProduct?.cut || "Signature Atelier Cut");
+  const [clarity, setClarity] = useState(editingProduct?.clarity || "Mirror-Polished & Anti-Tarnish");
+  const [colorGrade, setColorGrade] = useState(editingProduct?.colorGrade || "Oxidized Chrome Finish");
+  const [cut, setCut] = useState(editingProduct?.cut || "Precision Molded");
   const [weight, setWeight] = useState(editingProduct?.weight || "");
   const [dimensions, setDimensions] = useState(editingProduct?.dimensions || "");
   const [certificate, setCertificate] = useState(
-    editingProduct?.certificate || "GIA / BRUIN Certified"
+    editingProduct?.certificate || "BRUIN Quality & Tarnish-Resistant Promise"
   );
   const [description, setDescription] = useState(editingProduct?.description || "");
   const [story, setStory] = useState(editingProduct?.story || "");
@@ -477,12 +477,12 @@ const compressImageToJpeg = (file: File): Promise<File> =>
             />
           </div>
           <div>
-            <label className="block text-white/70 mb-1 font-medium">French / Subtitle</label>
+            <label className="block text-white/70 mb-1 font-medium">Series / Subtitle</label>
             <input
               type="text"
               value={frenchTitle}
               onChange={(e) => setFrenchTitle(e.target.value)}
-              placeholder="e.g. Bague Solitaire Haute Joaillerie"
+              placeholder="e.g. BRUIN Heavywear • Everyday"
               className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white placeholder-white/30 focus:border-white focus:outline-none"
             />
           </div>
@@ -621,7 +621,7 @@ const compressImageToJpeg = (file: File): Promise<File> =>
               type="text"
               value={collection}
               onChange={(e) => setCollection(e.target.value)}
-              placeholder="e.g. Place Vendôme Heirloom"
+              placeholder="e.g. BRUIN Signature"
               className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white focus:border-white focus:outline-none"
             />
           </div>

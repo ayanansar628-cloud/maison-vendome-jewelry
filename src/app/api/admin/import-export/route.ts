@@ -48,17 +48,17 @@ export async function GET(request: Request) {
         ];
         const sample = [
           {
-            Name: "L'Aurore Diamond Drop Pendant",
-            SKU: "MV-NEC-901",
+            Name: "BRUIN Signature Cross Pendant",
+            SKU: "BRN-PEN-901",
             Category: "pendents-chains",
-            PriceUSD: "14500",
-            OriginalPriceUSD: "16000",
+            PriceUSD: "15",
+            OriginalPriceUSD: "20",
             DiscountPercent: "10",
-            StockCount: "4",
+            StockCount: "10",
             Published: "true",
-            Metal: "Platinum 950",
-            Gemstone: "D-Flawless Diamond",
-            Description: "Pear-cut diamond suspended in Platinum 950 gallery.",
+            Metal: "316L Stainless Steel",
+            Gemstone: "Faceted Cubic Zirconia",
+            Description: "Clean anti-tarnish cross pendant on stainless steel box chain.",
             ImageUrl: "/images/products/solitaire-ring-1.jpg",
           },
         ];

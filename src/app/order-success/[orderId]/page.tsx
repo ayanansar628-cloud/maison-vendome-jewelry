@@ -105,15 +105,14 @@ function OrderSuccessContent() {
             </div>
 
             <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-[10px] uppercase tracking-[0.28em] text-[#BFC3C8] mb-3">
-              <span>Acquisition Confirmed & Vault Secured</span>
+              <span>Order Confirmed</span>
             </div>
 
             <h1 className="font-serif text-3xl sm:text-5xl text-white">
               Thank You, {order.customerName}.
             </h1>
             <p className="text-xs sm:text-sm text-white/70 max-w-lg mx-auto mt-3 font-sans leading-relaxed">
-              Your bespoke high jewellery acquisition has been logged. Our Place Vendôme artisans
-              are preparing your creations for armored white-glove dispatch.
+              Your BRUIN order has been confirmed. Our dispatch team is inspecting and packing your pieces in a protective BRUIN box &amp; pouch.
             </p>
 
             {/* Order ID & Status Ribbon */}
@@ -177,8 +176,8 @@ function OrderSuccessContent() {
           {/* Order Items Breakdown */}
           <div className="rounded-3xl bg-[#0a0a0d] border border-white/10 p-6 sm:p-8 space-y-6">
             <h3 className="font-serif text-xl text-white flex items-center justify-between">
-              <span>Acquired Masterworks ({order.items.length})</span>
-              <span className="text-xs font-mono text-[#BFC3C8]">Place Vendôme Hallmarked</span>
+              <span>Order Items ({order.items.length})</span>
+              <span className="text-xs font-mono text-[#BFC3C8]">BRUIN Quality Checked</span>
             </h3>
 
             <div className="divide-y divide-white/10">

@@ -228,7 +228,7 @@ export function QuickViewModal() {
                 </span>
               </div>
               <div>
-                <span className="text-white/40 block">Precious Metal:</span>
+                <span className="text-white/40 block">Material &amp; Finish:</span>
                 <span className="text-white font-medium">{selectedProduct.metal}</span>
               </div>
             </div>
@@ -285,7 +285,7 @@ export function QuickViewModal() {
                 ) : (
                   <>
                     <ShoppingBag className="w-4 h-4" />
-                    <span>Acquire Creation</span>
+                    <span>Add to Bag</span>
                   </>
                 )}
               </button>
@@ -310,14 +310,14 @@ export function QuickViewModal() {
             <div className="flex items-center justify-between text-xs text-white/50 pt-1">
               <div className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#BFC3C8]" />
-                <span>Certified {selectedProduct.certificate}</span>
+                <span>{selectedProduct.certificate}</span>
               </div>
               <Link
                 href={`/product/${selectedProduct.slug}`}
                 onClick={closeQuickView}
                 className="text-[#E8E8E8] hover:underline flex items-center gap-1 text-[11px]"
               >
-                Complete Dossier <ArrowRight className="w-3 h-3" />
+                View Full Details <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
           </div>
