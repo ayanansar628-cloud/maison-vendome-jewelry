@@ -1,23 +1,29 @@
 import { Product } from "@/types";
 import { GenderFilter } from "@/context/GenderContext";
 
-const GIRLISH_PATTERN =
-  /champagne|pearl|bow|ribbon|butterfly|tulip|heart|crescent|moon|starfish|croissant|shell|pink|blush|choker|lariat|infinity|droplet|dome|wave|zigzag|hexagon|resin|cameo|wing/i;
+const GIRLISH_BRIGHT_PATTERN =
+  /bow|ribbon|butterfly|tulip|crescent|moon|starfish|croissant|shell|pearl|blush|lariat|infinity|droplet|dome|wave|zigzag|hexagon|resin|teardrop|dainty|ice-blue|pink|choker|crystal wing|halo/i;
+
+const DARK_GOTHIC_PATTERN = /crimson|blood|thorn|skull|viper|widow|spider|enamel|obsidian|dark|cameo/i;
 
 /**
  * Computes a priority rank so that when the Female edit is active,
- * warm champagne-tone & feminine pieces always surface ahead of neutral/unisex silhouettes.
+ * warm champagne-tone & bright dainty feminine pieces always surface ahead of darker or unisex pieces.
  */
 export function getFemalePriorityScore(p: Product): number {
   const g = (p.gender || "unisex").toLowerCase();
   const text = `${p.name} ${p.metal || ""} ${p.gemstone || ""} ${p.shortDescription || ""}`;
-  const isChampagne = /champagne|resin|pearl/i.test(`${p.metal || ""} ${p.gemstone || ""}`);
-  const isGirlish = GIRLISH_PATTERN.test(text);
+  const isChampagneOrPastel = /champagne|resin|pearl|blush|ice-blue/i.test(
+    `${p.name} ${p.metal || ""} ${p.gemstone || ""}`
+  );
+  const isBrightGirlish = GIRLISH_BRIGHT_PATTERN.test(text);
+  const isDarkGothic = DARK_GOTHIC_PATTERN.test(text);
 
-  if (g === "female" && isChampagne) return 5;
-  if (g === "female" && isGirlish) return 4;
+  if (g === "female" && isChampagneOrPastel && !isDarkGothic) return 7;
+  if (g === "female" && isBrightGirlish && !isDarkGothic) return 6;
+  if (g === "female" && !isDarkGothic) return 5;
   if (g === "female") return 3;
-  if (isChampagne || isGirlish) return 2;
+  if (isChampagneOrPastel || isBrightGirlish) return 2;
   return 1;
 }
 
