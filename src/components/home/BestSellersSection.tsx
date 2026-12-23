@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useGender } from "@/context/GenderContext";
+import { sortProductsForGender } from "@/lib/genderSort";
 import { ProductCard } from "@/components/product/ProductCard";
 
 export function BestSellersSection() {
@@ -12,7 +13,10 @@ export function BestSellersSection() {
   const { gender, matchesGender } = useGender();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const genderScoped = liveProducts.filter((p) => matchesGender(p.gender));
+  const genderScoped = sortProductsForGender(
+    liveProducts.filter((p) => matchesGender(p.gender)),
+    gender
+  );
   const bestSellers = genderScoped.filter((p) => p.isBestseller || p.isHauteJoaillerie).slice(0, 12);
   const displayProducts = bestSellers.length > 0 ? bestSellers : genderScoped.slice(0, 12);
 

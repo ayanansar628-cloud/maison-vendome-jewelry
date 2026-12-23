@@ -5,23 +5,28 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useGender } from "@/context/GenderContext";
+import { getFemalePriorityScore } from "@/lib/genderSort";
 import { ProductCard } from "@/components/product/ProductCard";
 
 export function NewArrivalsSection() {
   const { liveProducts } = useCart();
-  const { matchesGender } = useGender();
+  const { gender, matchesGender } = useGender();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const newProducts = useMemo(() => {
     const scoped = liveProducts.filter((p) => matchesGender(p.gender));
     const sorted = [...scoped].sort((a, b) => {
+      if (gender === "female") {
+        const gDiff = getFemalePriorityScore(b) - getFemalePriorityScore(a);
+        if (gDiff !== 0) return gDiff;
+      }
       const aDec23 = a.id.startsWith("mv-custom-bruin-") && Number(a.id.split("-").pop() || 0) >= 65 ? 1 : 0;
       const bDec23 = b.id.startsWith("mv-custom-bruin-") && Number(b.id.split("-").pop() || 0) >= 65 ? 1 : 0;
       if (aDec23 !== bDec23) return bDec23 - aDec23;
       return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
     });
     return sorted.slice(0, 16);
-  }, [liveProducts, matchesGender]);
+  }, [liveProducts, gender, matchesGender]);
 
   const scrollLeft = () => {
     if (scrollRef.current) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useGender } from "@/context/GenderContext";
+import { sortProductsForGender } from "@/lib/genderSort";
 import { ProductCard } from "@/components/product/ProductCard";
 
 function CategoryCarousel({
@@ -25,10 +26,9 @@ function CategoryCarousel({
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo(() => {
-    return liveProducts
-      .filter((p) => p.category === categorySlug && matchesGender(p.gender))
-      .slice(0, 12);
-  }, [liveProducts, categorySlug, matchesGender]);
+    const filtered = liveProducts.filter((p) => p.category === categorySlug && matchesGender(p.gender));
+    return sortProductsForGender(filtered, gender).slice(0, 14);
+  }, [liveProducts, categorySlug, gender, matchesGender]);
 
   if (items.length === 0) return null;
 
@@ -135,11 +135,25 @@ export function CuratedDropsSection() {
         categorySlug="rings"
       />
       <CategoryCarousel
-        title="Belts & Jeans Chains"
-        subtitle="DENIM HARDWARE & WALLET CHAINS"
-        href="/shop?category=belts"
-        ctaLabel="View all belts"
-        categorySlug="belts"
+        title="Exclusive Drops"
+        subtitle="EYEWEAR FRAMES & DENIM BELT CHAINS"
+        href="/shop?category=exclusive"
+        ctaLabel="View exclusive drops"
+        categorySlug="exclusive"
+      />
+      <CategoryCarousel
+        title="Keychains"
+        subtitle="CARABINERS & EVERYDAY CARRY • ₹150"
+        href="/shop?category=keychains"
+        ctaLabel="View all keychains"
+        categorySlug="keychains"
+      />
+      <CategoryCarousel
+        title="Wired Earphones"
+        subtitle="CHROME AUDIO CARRY"
+        href="/shop?category=earphones"
+        ctaLabel="View all earphones"
+        categorySlug="earphones"
       />
     </>
   );

@@ -16,7 +16,7 @@ const PILLS: CategoryPill[] = [
   { id: "all", label: "All Collections", href: "/shop", genderHint: "all" },
   { id: "rings", label: "Rings", href: "/shop?category=rings", genderHint: "all" },
   { id: "pendents-chains", label: "Pendents & Chains", href: "/shop?category=pendents-chains", genderHint: "all" },
-  { id: "earphones", label: "Earphones", href: "/shop?category=earphones", genderHint: "male" },
+  { id: "earphones", label: "Earphones", href: "/shop?category=earphones", genderHint: "all" },
   { id: "bracelet", label: "Bracelet", href: "/shop?category=bracelet", genderHint: "all" },
   { id: "ear-accessories", label: "Ear accessories", href: "/shop?category=ear-accessories", genderHint: "all" },
   { id: "caps", label: "Caps", href: "/shop?category=caps", genderHint: "male" },

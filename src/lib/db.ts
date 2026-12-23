@@ -630,8 +630,17 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
     }
   }
 
-  // Auto-seed Dec 23 catalog batch (mv-custom-bruin-065 .. 131) into S3 / local DB once
+  // Auto-seed Dec 23 catalog batch (mv-custom-bruin-065 .. 138) & sync category reassignments
+  const cleanById = new Map((bruinCatalogData as unknown as CustomProduct[]).map((p) => [p.id, p]));
   const existingCustomIds = new Set(db.customProducts.map((p) => p.id));
+  for (const existingProd of db.customProducts) {
+    const cleanMatch = cleanById.get(existingProd.id);
+    if (cleanMatch && cleanMatch.category === "exclusive" && existingProd.category === "belts") {
+      existingProd.category = "exclusive";
+      existingProd.frenchTitle = cleanMatch.frenchTitle;
+      existingProd.isFeatured = cleanMatch.isFeatured;
+    }
+  }
   for (const clean of bruinCatalogData as unknown as CustomProduct[]) {
     if (existingCustomIds.has(clean.id)) continue;
     if (db.productOverrides?.[clean.id]?.deleted) continue;

@@ -32,7 +32,8 @@ const GENDER_OPTIONS: {
       { label: "Chains & Pendants", slug: "pendents-chains" },
       { label: "Bracelets", slug: "bracelet" },
       { label: "Ear Accessories", slug: "ear-accessories" },
-      { label: "Belts & Chains", slug: "belts" },
+      { label: "Keychains", slug: "keychains" },
+      { label: "Exclusive Drops", slug: "exclusive" },
     ],
   },
   {

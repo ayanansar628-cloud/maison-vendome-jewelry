@@ -16,6 +16,7 @@ import { Footer } from "@/components/navigation/Footer";
 import { ProductCard } from "@/components/product/ProductCard";
 import { useCart } from "@/context/CartContext";
 import { useGender, GenderFilter } from "@/context/GenderContext";
+import { getFemalePriorityScore } from "@/lib/genderSort";
 import { CategorySlug, GemstoneType, MetalType } from "@/types";
 
 function ShopContent() {
@@ -42,6 +43,15 @@ function ShopContent() {
       setGender(genderParam);
     }
   }, [genderParam, setGender]);
+
+  React.useEffect(() => {
+    if (!isMobileSortSheetOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isMobileSortSheetOpen]);
 
   // Active category details
   const activeCategoryObj = liveCategories.find((c) => c.slug === selectedCategory);
@@ -96,6 +106,10 @@ function ShopContent() {
       if (sortBy === "price-high") return b.price - a.price;
       if (sortBy === "newest") return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
       if (sortBy === "rating") return (b.rating || 5) - (a.rating || 5);
+      if (gender === "female") {
+        const diff = getFemalePriorityScore(b) - getFemalePriorityScore(a);
+        if (diff !== 0) return diff;
+      }
       return 0; // featured
     });
   }, [liveProducts, gender, selectedCategory, selectedMetal, selectedGemstone, sortBy, searchQuery]);
@@ -175,8 +189,8 @@ function ShopContent() {
         </div>
       </div>
 
-      {/* Filter and Sorting Controls Bar */}
-      <div className="sticky top-16 sm:top-20 z-30 bg-[#000000]/95 backdrop-blur-xl border-y border-white/10 py-3 sm:py-4 mb-6 sm:mb-8">
+      {/* Filter and Sorting Controls Bar (Non-sticky on mobile so scrolling never traps the bar) */}
+      <div className="md:sticky md:top-20 z-30 bg-[#000000]/95 backdrop-blur-xl border-y border-white/10 py-3 sm:py-4 mb-6 sm:mb-8">
         {/* DESKTOP CONTROLS BAR (>= md) - STRICTLY UNCHANGED */}
         <div className="hidden md:flex flex-row items-center justify-between gap-4">
           {/* Category Quick Pills */}
@@ -235,26 +249,8 @@ function ShopContent() {
           </div>
         </div>
 
-        {/* MOBILE CONTROLS BAR (< md) - DEDICATED, COMPACT & EASY ONE-HAND USE */}
+        {/* MOBILE CONTROLS BAR (< md) - SINGLE CLEAN CATEGORY ROW + SORT & FILTER */}
         <div className="block md:hidden space-y-2.5">
-          {/* Mobile Male / Female Quick Toggle */}
-          <div className="flex items-center gap-1.5 px-1">
-            {(["all", "male", "female"] as GenderFilter[]).map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setGender(g)}
-                className={`flex-1 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all ${
-                  gender === g
-                    ? "bg-white text-black shadow"
-                    : "bg-white/5 text-white/70 border border-white/10"
-                }`}
-              >
-                {g === "all" ? "All" : g === "male" ? "Male" : "Female"}
-              </button>
-            ))}
-          </div>
-
           {/* Swipeable Category Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none px-1">
             <button
@@ -372,11 +368,20 @@ function ShopContent() {
 
       {/* Product Results */}
       {filteredProducts.length === 0 ? (
-        <div className="py-24 text-center space-y-4">
-          <Gem className="w-12 h-12 text-[#BFC3C8]/50 mx-auto" />
-          <h3 className="font-serif text-2xl text-white">No pieces match these filters</h3>
-          <p className="text-xs text-white/50 max-w-sm mx-auto">
-            Try switching Male / Female, clearing your filters, or exploring another BRUIN category.
+        <div className="py-20 px-4 text-center space-y-4 rounded-3xl bg-[#0a0a0e] border border-white/10">
+          <div className="w-12 h-12 rounded-full bg-white/5 border border-white/15 flex items-center justify-center mx-auto">
+            <Gem className="w-5 h-5 text-[#BFC3C8]" />
+          </div>
+          <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono uppercase tracking-[0.25em] text-[#BFC3C8]">
+            Coming Soon
+          </span>
+          <h3 className="font-serif text-2xl sm:text-3xl text-white">
+            {activeCategoryObj ? `${activeCategoryObj.name} — Coming Soon` : "New Drop Coming Soon"}
+          </h3>
+          <p className="text-xs sm:text-sm text-white/60 max-w-md mx-auto leading-relaxed">
+            {selectedMetal !== "all" || selectedGemstone !== "all" || searchQuery.trim()
+              ? "Try clearing your active filters or explore our live collections below."
+              : "Fresh BRUIN styles in this category are launching very soon. Meanwhile, explore our live rings, chains, earwear, keychains & exclusive drops."}
           </p>
           <button
             onClick={() => {
@@ -386,9 +391,9 @@ function ShopContent() {
               setSelectedGemstone("all");
               setSearchQuery("");
             }}
-            className="px-6 py-2.5 rounded-full bg-[#BFC3C8] text-black text-xs font-semibold uppercase tracking-wider hover:bg-white transition-colors"
+            className="px-6 py-2.5 rounded-full bg-white text-black text-xs font-semibold uppercase tracking-wider hover:bg-[#BFC3C8] transition-colors cursor-pointer"
           >
-            Reset Filters
+            Browse All Live Pieces
           </button>
         </div>
       ) : (
@@ -399,18 +404,42 @@ function ShopContent() {
         </div>
       )}
 
-      {/* MOBILE SORT & FILTER BOTTOM SHEET (< md) */}
+      {/* MOBILE SORT & FILTER TOP SHEET (< md) — Opens at the TOP so zero scrolling needed */}
       {isMobileSortSheetOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center md:hidden bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="w-full max-h-[85vh] overflow-y-auto bg-[#0d0d12] border-t border-white/20 rounded-t-3xl p-5 space-y-5 shadow-2xl animate-in slide-in-from-bottom duration-300">
-            {/* Sheet Handle & Header */}
-            <div className="flex flex-col items-center">
-              <div className="w-10 h-1 bg-white/20 rounded-full mb-3" />
-              <div className="flex items-center justify-between w-full">
-                <h3 className="font-serif text-lg text-white">Sort & Filter</h3>
+        <div
+          onClick={() => setIsMobileSortSheetOpen(false)}
+          className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-3 md:hidden bg-black/80 backdrop-blur-md animate-in fade-in duration-200 overscroll-none"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-h-[82vh] overflow-y-auto overscroll-contain bg-[#0d0d12] border border-white/20 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl animate-in slide-in-from-top duration-200"
+          >
+            {/* Top Header + Instant Apply / Reset */}
+            <div className="sticky top-0 z-10 -mx-4 px-4 pb-3 pt-1 bg-[#0d0d12] border-b border-white/10 flex items-center justify-between gap-2">
+              <h3 className="font-serif text-lg text-white">Sort &amp; Filter</h3>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setSortBy("featured");
+                    setSelectedMetal("all");
+                    setSelectedGemstone("all");
+                    setSelectedCategory("all");
+                    setIsMobileSortSheetOpen(false);
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-[11px] text-white/80 font-medium"
+                >
+                  Reset
+                </button>
+                <button
+                  onClick={() => setIsMobileSortSheetOpen(false)}
+                  className="px-3.5 py-1.5 rounded-full bg-white text-black text-[11px] font-semibold"
+                >
+                  Apply
+                </button>
                 <button
                   onClick={() => setIsMobileSortSheetOpen(false)}
                   className="p-1.5 rounded-full bg-white/10 text-white/70 hover:text-white"
+                  aria-label="Close Sort and Filter"
                 >
                   <X className="w-4 h-4" />
                 </button>

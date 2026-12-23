@@ -36,9 +36,9 @@ export const CATEGORIES: Category[] = [
     description:
       "Sculpted metallic sleeves and street-inspired audio accessories designed for daily carry.",
     image: "/images/collections/cat-bangles.jpg",
-    itemCount: 4,
+    itemCount: 2,
     featuredBadge: "Street Tech",
-    gender: "male",
+    gender: "unisex",
   },
   {
     id: "cat-bracelet",
@@ -88,8 +88,8 @@ export const CATEGORIES: Category[] = [
     description:
       "Street-ready waist and denim pocket belt chains finished with cross & motif alloy charms.",
     image: "/images/collections/cat-gold.jpg",
-    itemCount: 5,
-    featuredBadge: "Streetwear",
+    itemCount: 0,
+    featuredBadge: "Coming Soon",
     gender: "male",
   },
   {
@@ -101,7 +101,7 @@ export const CATEGORIES: Category[] = [
     description:
       "Quick-release stainless carabiners, bag charms, and sculpted metallic belt-loop clips.",
     image: "/images/collections/cat-new.jpg",
-    itemCount: 6,
+    itemCount: 4,
     featuredBadge: "Everyday Carry",
     gender: "unisex",
   },
@@ -110,11 +110,11 @@ export const CATEGORIES: Category[] = [
     slug: "exclusive",
     name: "Exclusive",
     frenchName: "BRUIN Drops",
-    subtitle: "Limited Capsule Releases & Collector Pieces",
+    subtitle: "Eyewear Frames, Denim Chains & Limited Drops",
     description:
-      "Small-batch statement pieces and seasonal capsule releases curated directly by BRUIN India.",
+      "Small-batch gothic eyewear frames, denim wallet belt chains, and signature BRUIN capsule drops.",
     image: "/images/collections/cat-diamonds.jpg",
-    itemCount: 3,
+    itemCount: 6,
     featuredBadge: "Limited Drop",
     gender: "unisex",
   },

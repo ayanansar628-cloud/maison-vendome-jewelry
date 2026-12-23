@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -48,6 +48,19 @@ export function CartDrawer() {
   const [isMessageOpen, setIsMessageOpen] = useState(false);
   const [isApplyingPromo, setIsApplyingPromo] = useState(false);
 
+  // Lock background page scroll cleanly while the shopping bag drawer is open
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
+    };
+  }, [isCartOpen]);
+
   // Recommendations: products not in cart
   const cartProductIds = new Set(items.map((i) => i.product.id));
   const recommendedProducts = liveProducts.filter((p) => !cartProductIds.has(p.id)).slice(0, 3);
@@ -64,16 +77,16 @@ export function CartDrawer() {
   if (!isCartOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div className="fixed inset-0 z-50 overflow-hidden overscroll-none">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300"
+        className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 touch-none"
         onClick={closeCart}
       />
 
       {/* Drawer Panel */}
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-        <div className="w-screen max-w-full sm:max-w-md bg-[#0a0a0d] border-l border-white/10 text-white flex flex-col shadow-2xl">
+        <div className="w-screen max-w-full sm:max-w-md bg-[#0a0a0d] border-l border-white/10 text-white flex flex-col shadow-2xl overscroll-contain">
           {/* Header */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center">
