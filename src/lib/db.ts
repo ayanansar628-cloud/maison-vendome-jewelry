@@ -285,6 +285,7 @@ export interface DatabaseSchema {
   settings?: StoreSettings;
   conciergeRequests?: ConciergeRequest[];
   reviews?: Review[];
+  dec23BatchSeeded?: boolean;
 }
 
 const BUNDLED_DATA_DIR = path.join(process.cwd(), "data");
@@ -629,7 +630,17 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
     }
   }
 
-  // Upgrade legacy Maison discounts in S3 DB to clean BRUIN codes if untouched
+  // Auto-seed Dec 23 catalog batch (mv-custom-bruin-065 .. 131) into S3 / local DB once
+  const existingCustomIds = new Set(db.customProducts.map((p) => p.id));
+  for (const clean of bruinCatalogData as unknown as CustomProduct[]) {
+    if (existingCustomIds.has(clean.id)) continue;
+    if (db.productOverrides?.[clean.id]?.deleted) continue;
+    db.customProducts.push({
+      ...clean,
+      isCustom: true,
+    });
+  }
+  db.dec23BatchSeeded = true;
   if (db.discounts.some((d) => d.code === "VENDOMEVIP" || d.code === "HAUTEJOAILLERIE")) {
     db.discounts = getDefaultDiscounts();
   }
@@ -1542,16 +1553,14 @@ export async function deleteOrArchiveCatalogProduct(
     if (mode === "delete") {
       if (customIdx !== -1) {
         db.customProducts!.splice(customIdx, 1);
-        delete db.productOverrides![productId];
-      } else {
-        db.productOverrides![productId] = {
-          ...(db.productOverrides![productId] || { productId, updatedAt: now }),
-          deleted: true,
-          published: false,
-          archived: true,
-          updatedAt: now,
-        };
       }
+      db.productOverrides![productId] = {
+        ...(db.productOverrides![productId] || { productId, updatedAt: now }),
+        deleted: true,
+        published: false,
+        archived: true,
+        updatedAt: now,
+      };
       return;
     }
 

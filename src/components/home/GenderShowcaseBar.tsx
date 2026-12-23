@@ -31,8 +31,8 @@ const GENDER_OPTIONS: {
       { label: "Men's Rings", slug: "rings" },
       { label: "Chains & Pendants", slug: "pendents-chains" },
       { label: "Bracelets", slug: "bracelet" },
-      { label: "Caps & Belts", slug: "caps" },
-      { label: "Earphones", slug: "earphones" },
+      { label: "Ear Accessories", slug: "ear-accessories" },
+      { label: "Belts & Chains", slug: "belts" },
     ],
   },
   {

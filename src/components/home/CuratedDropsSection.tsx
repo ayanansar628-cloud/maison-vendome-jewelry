@@ -107,6 +107,20 @@ export function CuratedDropsSection() {
   return (
     <>
       <CategoryCarousel
+        title="Ear Accessories"
+        subtitle="CUFFS, HOOPS, BOWS & DROPS"
+        href="/shop?category=ear-accessories"
+        ctaLabel="View all earwear"
+        categorySlug="ear-accessories"
+      />
+      <CategoryCarousel
+        title="Bracelets & Stacks"
+        subtitle="BRUIN WRISTWEAR • CORDS & LINKS"
+        href="/shop?category=bracelet"
+        ctaLabel="View all bracelets"
+        categorySlug="bracelet"
+      />
+      <CategoryCarousel
         title="Pendents & Chains"
         subtitle="BRUIN SIGNATURE • CHAINS"
         href="/shop?category=pendents-chains"
@@ -115,10 +129,17 @@ export function CuratedDropsSection() {
       />
       <CategoryCarousel
         title="Signature Rings"
-        subtitle="BRUIN HEAVYWEAR • RINGS"
+        subtitle="BRUIN HEAVYWEAR & MINIMAL RINGS"
         href="/shop?category=rings"
         ctaLabel="View all rings"
         categorySlug="rings"
+      />
+      <CategoryCarousel
+        title="Belts & Jeans Chains"
+        subtitle="DENIM HARDWARE & WALLET CHAINS"
+        href="/shop?category=belts"
+        ctaLabel="View all belts"
+        categorySlug="belts"
       />
     </>
   );

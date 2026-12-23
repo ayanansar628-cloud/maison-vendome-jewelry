@@ -14,9 +14,13 @@ export function NewArrivalsSection() {
 
   const newProducts = useMemo(() => {
     const scoped = liveProducts.filter((p) => matchesGender(p.gender));
-    const explicitlyNew = scoped.filter((p) => Boolean(p.isNew));
-    const others = scoped.filter((p) => !p.isNew);
-    return [...explicitlyNew, ...others].slice(0, 12);
+    const sorted = [...scoped].sort((a, b) => {
+      const aDec23 = a.id.startsWith("mv-custom-bruin-") && Number(a.id.split("-").pop() || 0) >= 65 ? 1 : 0;
+      const bDec23 = b.id.startsWith("mv-custom-bruin-") && Number(b.id.split("-").pop() || 0) >= 65 ? 1 : 0;
+      if (aDec23 !== bDec23) return bDec23 - aDec23;
+      return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+    });
+    return sorted.slice(0, 16);
   }, [liveProducts, matchesGender]);
 
   const scrollLeft = () => {
