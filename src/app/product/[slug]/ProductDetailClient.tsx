@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -736,90 +737,95 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         )}
       </div>
 
-      {/* Full-Screen High-Resolution Lightbox Modal (Explicit viewport height so never blank on mobile) */}
-      {isLightboxOpen && (
-        <div
-          onClick={() => setIsLightboxOpen(false)}
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex flex-col justify-between p-3 sm:p-8 animate-in fade-in duration-200 overscroll-none"
-        >
+      {/* Full-Screen High-Resolution Lightbox Modal (Portaled to document.body for exact viewport framing) */}
+      {isLightboxOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="flex items-center justify-between gap-3 z-20 shrink-0"
+            onClick={() => setIsLightboxOpen(false)}
+            style={{ height: "100dvh" }}
+            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl flex flex-col justify-between p-3 sm:p-8 overscroll-none"
           >
-            <div className="text-xs font-mono text-white/75 truncate">
-              Angle {activeImageIndex + 1} of {images.length} • {liveProduct.name}
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsLightboxOpen(false)}
-              aria-label="Close full-screen preview"
-              className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shrink-0"
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center justify-between gap-3 z-20 shrink-0"
             >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full h-[70dvh] sm:h-[76dvh] max-w-4xl mx-auto my-2 rounded-2xl overflow-hidden bg-[#060608] border border-white/15 flex items-center justify-center shrink-0"
-          >
-            <ZoomableImageBox
-              src={images[activeImageIndex] || liveProduct.primaryImage}
-              fallbackSrc={liveProduct.primaryImage}
-              alt={liveProduct.name}
-              resetKey={`lb-${liveProduct.id}-${activeImageIndex}`}
-              className="w-full h-full"
-              imgClassName="object-contain filter brightness-105"
-              onTouchSwipeLeft={() => setActiveImageIndex((prev) => (prev + 1) % images.length)}
-              onTouchSwipeRight={() =>
-                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length)
-              }
-            />
-
-            {/* Prev / Next Controls */}
-            {images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1))
-                  }
-                  aria-label="Previous image"
-                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveImageIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0))
-                  }
-                  aria-label="Next image"
-                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </>
-            )}
-          </div>
-
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="flex justify-center gap-2 z-20 pb-2 shrink-0"
-          >
-            {images.map((_, i) => (
+              <div className="text-xs font-mono text-white/75 truncate">
+                Angle {activeImageIndex + 1} of {images.length} • {liveProduct.name}
+              </div>
               <button
                 type="button"
-                key={i}
-                onClick={() => setActiveImageIndex(i)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  activeImageIndex === i ? "w-8 bg-[#BFC3C8]" : "w-2 bg-white/30"
-                }`}
+                onClick={() => setIsLightboxOpen(false)}
+                aria-label="Close full-screen preview"
+                className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div
+              onClick={(e) => e.stopPropagation()}
+              style={{ height: "72dvh" }}
+              className="relative w-full max-w-4xl mx-auto my-2 rounded-2xl overflow-hidden bg-[#060608] border border-white/15 flex items-center justify-center shrink-0"
+            >
+              <ZoomableImageBox
+                src={images[activeImageIndex] || liveProduct.primaryImage}
+                fallbackSrc={liveProduct.primaryImage}
+                alt={liveProduct.name}
+                resetKey={`lb-${liveProduct.id}-${activeImageIndex}`}
+                className="w-full h-full"
+                imgClassName="object-contain filter brightness-105"
+                onTouchSwipeLeft={() => setActiveImageIndex((prev) => (prev + 1) % images.length)}
+                onTouchSwipeRight={() =>
+                  setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length)
+                }
               />
-            ))}
-          </div>
-        </div>
-      )}
+
+              {/* Prev / Next Controls */}
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1))
+                    }
+                    aria-label="Previous image"
+                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0))
+                    }
+                    aria-label="Next image"
+                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex justify-center gap-2 z-20 pb-2 shrink-0"
+            >
+              {images.map((_, i) => (
+                <button
+                  type="button"
+                  key={i}
+                  onClick={() => setActiveImageIndex(i)}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    activeImageIndex === i ? "w-8 bg-[#BFC3C8]" : "w-2 bg-white/30"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>,
+          document.body
+        )}
 
       <Footer />
     </main>
