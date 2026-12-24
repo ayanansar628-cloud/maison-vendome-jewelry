@@ -64,8 +64,17 @@ const HERO_SLIDES: HeroSlide[] = [
 export function SpoiledHeroBanner() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean | null>(null);
   const desktopVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const mobileVideoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
@@ -119,53 +128,66 @@ export function SpoiledHeroBanner() {
 
   return (
     <section className="relative w-full h-[560px] sm:h-[680px] md:h-[780px] bg-black overflow-hidden pt-14 sm:pt-16 select-none">
-      {/* Background Slides */}
+      {/* Background Slides — Render instant posters first and stream ONLY the active slide's single video */}
       {HERO_SLIDES.map((item, idx) => {
         const isActive = idx === currentSlide;
         return (
           <div
             key={item.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
               isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
             }`}
           >
-            {/* Desktop View Video (16:9 Landscape Optimized) */}
-            <div className="hidden md:block w-full h-full relative">
+            {/* Fast Poster Image Fallback / First-Paint Visual */}
+            <img
+              src={item.desktopImage}
+              alt={item.headlineMain}
+              loading={idx === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className="hidden md:block w-full h-full object-cover object-center filter brightness-95"
+            />
+            <img
+              src={item.mobileImage}
+              alt={item.headlineMain}
+              loading={idx === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className="block md:hidden w-full h-full object-cover object-center filter brightness-95"
+            />
+
+            {/* Single Active Video Stream matching current viewport only (eliminates 5 competing video fetches) */}
+            {isActive && isMobileViewport === false && (
               <video
                 ref={(el) => {
                   desktopVideoRefs.current[idx] = el;
                 }}
                 src={item.desktopVideoSrc}
                 poster={item.desktopImage}
-                autoPlay={idx === 0}
+                autoPlay
                 loop
                 muted={isMuted}
                 playsInline
-                preload={idx === 0 ? "auto" : "metadata"}
-                className="w-full h-full object-cover object-center filter brightness-95"
+                preload="metadata"
+                className="hidden md:block absolute inset-0 w-full h-full object-cover object-center filter brightness-95"
               />
-            </div>
-
-            {/* Mobile / Phone View Video (9:16 Portrait Optimized) */}
-            <div className="block md:hidden w-full h-full relative">
+            )}
+            {isActive && isMobileViewport === true && (
               <video
                 ref={(el) => {
                   mobileVideoRefs.current[idx] = el;
                 }}
                 src={item.mobileVideoSrc}
                 poster={item.mobileImage}
-                autoPlay={idx === 0}
+                autoPlay
                 loop
                 muted={isMuted}
                 playsInline
-                preload={idx === 0 ? "auto" : "metadata"}
-                className="w-full h-full object-cover object-center filter brightness-95"
+                preload="metadata"
+                className="block md:hidden absolute inset-0 w-full h-full object-cover object-center filter brightness-95"
               />
-            </div>
+            )}
 
-            {/* Gritty Film Grain & Chiaroscuro Vignette for readability */}
+            {/* Vignette for readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/45 pointer-events-none" />
-            <div className="absolute inset-0 bg-radial-gradient from-transparent via-transparent to-black/60 pointer-events-none" />
           </div>
         );
       })}

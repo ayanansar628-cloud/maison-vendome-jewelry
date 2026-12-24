@@ -25,7 +25,7 @@ export function NewArrivalsSection() {
       if (aDec23 !== bDec23) return bDec23 - aDec23;
       return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
     });
-    return sorted.slice(0, 16);
+    return sorted.slice(0, 10);
   }, [liveProducts, gender, matchesGender]);
 
   const scrollLeft = () => {
@@ -41,7 +41,7 @@ export function NewArrivalsSection() {
   };
 
   return (
-    <section className="relative w-full py-12 sm:py-16 bg-[#000000] text-white border-t border-white/10 overflow-hidden select-none">
+    <section className="lazy-section relative w-full py-12 sm:py-16 bg-[#000000] text-white border-t border-white/10 overflow-hidden select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         {/* Header */}
         <div className="flex items-end justify-between mb-8 sm:mb-10">

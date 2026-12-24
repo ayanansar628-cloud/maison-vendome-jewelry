@@ -567,11 +567,28 @@ function ShopContent() {
   );
 }
 
+function ShopInstantSkeleton() {
+  return (
+    <div className="pt-28 pb-20 max-w-7xl mx-auto px-3 sm:px-6 md:px-12 space-y-8">
+      <div className="rounded-3xl bg-[#0a0a0d] border border-white/10 min-h-[180px] md:min-h-[240px] animate-pulse" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="space-y-2.5">
+            <div className="aspect-4/5 rounded-2xl bg-[#111116] animate-pulse border border-white/10" />
+            <div className="h-3 w-2/3 rounded bg-white/10 animate-pulse" />
+            <div className="h-3 w-1/3 rounded bg-white/10 animate-pulse" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ShopPage() {
   return (
-    <main className="min-h-screen bg-[#000000] text-white animate-page-enter">
+    <main className="min-h-screen bg-[#000000] text-white">
       <Header />
-      <Suspense fallback={<div className="min-h-screen pt-32 text-center text-white/50 font-serif">Loading BRUIN Catalogue...</div>}>
+      <Suspense fallback={<ShopInstantSkeleton />}>
         <ShopContent />
       </Suspense>
       <Footer />

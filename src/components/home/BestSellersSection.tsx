@@ -17,8 +17,8 @@ export function BestSellersSection() {
     liveProducts.filter((p) => matchesGender(p.gender)),
     gender
   );
-  const bestSellers = genderScoped.filter((p) => p.isBestseller || p.isHauteJoaillerie).slice(0, 12);
-  const displayProducts = bestSellers.length > 0 ? bestSellers : genderScoped.slice(0, 12);
+  const bestSellers = genderScoped.filter((p) => p.isBestseller || p.isHauteJoaillerie).slice(0, 10);
+  const displayProducts = bestSellers.length > 0 ? bestSellers : genderScoped.slice(0, 10);
 
   const scrollLeft = () => {
     if (scrollContainerRef.current) {

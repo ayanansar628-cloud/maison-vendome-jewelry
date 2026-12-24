@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Heart, Check, RotateCcw } from "lucide-react";
 import { Product } from "@/types";
@@ -97,7 +96,7 @@ export function ProductCard({
 
   return (
     <div
-      className="group relative flex flex-col bg-[#000000] rounded-2xl overflow-hidden transition-all duration-300 select-none"
+      className="lazy-section group relative flex flex-col bg-[#000000] rounded-2xl overflow-hidden select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -124,20 +123,20 @@ export function ProductCard({
         {/* Luxury Badge Top Left */}
         <div className="absolute top-2.5 left-2.5 right-14 z-20 pointer-events-none flex items-center">
           {liveProduct.isBestseller ? (
-            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[9px] font-mono uppercase tracking-wider text-white truncate">
+            <span className="px-2 py-0.5 rounded-full bg-black/80 border border-white/15 text-[9px] font-mono uppercase tracking-wider text-white truncate">
               Bestseller
             </span>
           ) : liveProduct.caratWeight ? (
-            <span className="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[9px] font-mono uppercase tracking-wider text-[#BFC3C8] truncate">
+            <span className="px-2 py-0.5 rounded-full bg-black/80 border border-white/15 text-[9px] font-mono uppercase tracking-wider text-[#BFC3C8] truncate">
               {liveProduct.caratWeight}
             </span>
           ) : null}
         </div>
 
-        {/* Photo Switcher Micro Dashes with Touch Friendly Glass Pill */}
-        {liveProduct.secondaryImage && (
+        {/* Photo Switcher Micro Dashes (only when distinct second photo exists) */}
+        {liveProduct.secondaryImage && liveProduct.secondaryImage !== liveProduct.primaryImage && (
           <div className="absolute top-2.5 right-2.5 z-20 flex items-center pointer-events-auto">
-            <div className="px-2 py-1 rounded-full bg-black/50 backdrop-blur-md flex items-center gap-1.5 border border-white/15 shadow-sm">
+            <div className="px-2 py-1 rounded-full bg-black/80 flex items-center gap-1.5 border border-white/15 shadow-sm">
               <button
                 onClick={(e) => {
                   e.preventDefault();
@@ -167,38 +166,37 @@ export function ProductCard({
         {/* Bounded In-Box Zoom Transform Layer */}
         <div
           style={{
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+            transform: isZoomed || pan.x !== 0 || pan.y !== 0 ? `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})` : undefined,
             transformOrigin: "center center",
             transition: didGestureMove.current ? "none" : "transform 160ms ease-out",
           }}
-          className="relative w-full h-full will-change-transform"
+          className={`relative w-full h-full ${isZoomed ? "will-change-transform" : ""}`}
         >
-          {/* Primary Image */}
-          <Image
+          {/* Primary Image — native lazy/async decode eliminates multi-card wrapper lag */}
+          <img
             src={liveProduct.primaryImage}
             alt={liveProduct.name}
-            fill
-            priority={priority}
-            className={`object-cover object-center transition-all duration-700 ease-out ${
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
               activePhotoIndex === 1 || (isHovered && liveProduct.secondaryImage && liveProduct.secondaryImage !== liveProduct.primaryImage)
-                ? "opacity-0 scale-105"
-                : "opacity-100 scale-100 group-hover:scale-105"
+                ? "opacity-0"
+                : "opacity-100"
             }`}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
 
-          {/* Secondary Angle / Lifestyle Image */}
+          {/* Secondary Angle Image (only rendered if distinct from primary) */}
           {liveProduct.secondaryImage && liveProduct.secondaryImage !== liveProduct.primaryImage && (
-            <Image
+            <img
               src={liveProduct.secondaryImage}
               alt={`${liveProduct.name} alternate angle`}
-              fill
-              className={`object-cover object-center transition-all duration-700 ease-out ${
+              loading="lazy"
+              decoding="async"
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300 ${
                 activePhotoIndex === 1 || isHovered
-                  ? "opacity-100 scale-105"
-                  : "opacity-0 scale-100"
+                  ? "opacity-100"
+                  : "opacity-0"
               }`}
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             />
           )}
         </div>

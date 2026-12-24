@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Product } from "@/types";
+import bruinCatalog from "@/data/bruinCatalog.json";
 import { useCart } from "@/context/CartContext";
 import { ProductDetailClient } from "./ProductDetailClient";
 import { ArrowLeft, Sparkles } from "lucide-react";
@@ -14,8 +15,15 @@ interface ProductClientResolverProps {
 
 export function ProductClientResolver({ slug, initialProduct }: ProductClientResolverProps) {
   const { liveProducts } = useCart();
-  const [resolvedProduct, setResolvedProduct] = useState<Product | null>(initialProduct);
-  const [hasChecked, setHasChecked] = useState(Boolean(initialProduct));
+
+  // Resolve immediately from server prop or bundled catalog so first frame NEVER flashes black
+  const bundledMatch =
+    initialProduct ||
+    (bruinCatalog as unknown as Product[]).find((p) => p.slug === slug || p.id === slug) ||
+    null;
+
+  const [resolvedProduct, setResolvedProduct] = useState<Product | null>(bundledMatch);
+  const [hasChecked, setHasChecked] = useState(Boolean(bundledMatch));
 
   useEffect(() => {
     if (initialProduct) {
@@ -24,7 +32,6 @@ export function ProductClientResolver({ slug, initialProduct }: ProductClientRes
       return;
     }
 
-    // Try finding in liveProducts (hydrated from /api/catalog/offers)
     const foundInLive = liveProducts.find((p) => p.slug === slug || p.id === slug);
     if (foundInLive) {
       setResolvedProduct(foundInLive);
@@ -32,7 +39,6 @@ export function ProductClientResolver({ slug, initialProduct }: ProductClientRes
       return;
     }
 
-    // Try finding in client localStorage (instant admin sync)
     try {
       const saved = localStorage.getItem("maison_custom_products");
       if (saved) {
@@ -56,7 +62,11 @@ export function ProductClientResolver({ slug, initialProduct }: ProductClientRes
   }
 
   if (!hasChecked) {
-    return <div className="min-h-screen bg-[#000000]" />;
+    return (
+      <div className="min-h-screen bg-[#0a0a0e] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+      </div>
+    );
   }
 
   return (

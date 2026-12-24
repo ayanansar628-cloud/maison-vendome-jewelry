@@ -1,24 +1,34 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 
 export function CustomCursor() {
   const [position, setPosition] = useState({ x: -100, y: -100 });
   const [trailingPos, setTrailingPos] = useState({ x: -100, y: -100 });
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(true);
+  const posRef = useRef({ x: -100, y: -100 });
+  const visibleRef = useRef(false);
 
   useEffect(() => {
-    // Disable on touch devices
-    if (window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) {
+    const isCoarse =
+      window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+    if (isCoarse) {
       setIsTouchDevice(true);
       return;
     }
+    setIsTouchDevice(false);
+
+    let animationFrameId = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-      if (!isVisible) setIsVisible(true);
+      posRef.current = { x: e.clientX, y: e.clientY };
+      setPosition(posRef.current);
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setIsVisible(true);
+      }
 
       const target = e.target as HTMLElement | null;
       if (
@@ -36,37 +46,31 @@ export function CustomCursor() {
       }
     };
 
-    const handleMouseLeave = () => setIsVisible(false);
-
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("mouseleave", handleMouseLeave);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
+    const handleMouseLeave = () => {
+      visibleRef.current = false;
+      setIsVisible(false);
     };
-  }, [isVisible]);
-
-  // Smooth trailing spring effect
-  useEffect(() => {
-    if (isTouchDevice) return;
-    let animationFrameId: number;
 
     const animateTrailing = () => {
-      setTrailingPos((prev) => {
-        const dx = position.x - prev.x;
-        const dy = position.y - prev.y;
-        return {
-          x: prev.x + dx * 0.18,
-          y: prev.y + dy * 0.18,
-        };
-      });
+      if (visibleRef.current) {
+        setTrailingPos((prev) => ({
+          x: prev.x + (posRef.current.x - prev.x) * 0.18,
+          y: prev.y + (posRef.current.y - prev.y) * 0.18,
+        }));
+      }
       animationFrameId = requestAnimationFrame(animateTrailing);
     };
 
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
     animationFrameId = requestAnimationFrame(animateTrailing);
-    return () => cancelAnimationFrame(animationFrameId);
-  }, [position, isTouchDevice]);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+    };
+  }, []);
 
   if (isTouchDevice || !isVisible) return null;
 

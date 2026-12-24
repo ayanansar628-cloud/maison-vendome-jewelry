@@ -27,7 +27,7 @@ function CategoryCarousel({
 
   const items = useMemo(() => {
     const filtered = liveProducts.filter((p) => p.category === categorySlug && matchesGender(p.gender));
-    return sortProductsForGender(filtered, gender).slice(0, 14);
+    return sortProductsForGender(filtered, gender).slice(0, 10);
   }, [liveProducts, categorySlug, gender, matchesGender]);
 
   if (items.length === 0) return null;
@@ -44,7 +44,7 @@ function CategoryCarousel({
   };
 
   return (
-    <section className="relative w-full py-12 sm:py-16 bg-[#000000] text-white border-t border-white/10 overflow-hidden select-none">
+    <section className="lazy-section relative w-full py-12 sm:py-16 bg-[#000000] text-white border-t border-white/10 overflow-hidden select-none">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="flex items-end justify-between mb-8 sm:mb-10">
           <div>

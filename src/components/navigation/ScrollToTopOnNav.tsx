@@ -7,12 +7,8 @@ export function ScrollToTopOnNav() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Smooth animated scroll to top on page change
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth",
-    });
+    // Force instant scroll jump so html{scroll-behavior:smooth} never animates a blank dark scroll on route change
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [pathname]);
 
   return null;

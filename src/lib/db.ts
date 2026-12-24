@@ -667,13 +667,19 @@ const BLOB_DB_PATH = "db/maison-vendome-db.json";
 
 let lastKnownEtag = "";
 let lastKnownS3Etag = "";
+let lastS3CheckedAt = 0;
 let blobDisabledUntil = 0;
 
 export async function syncDbFromBlob(force = false): Promise<DatabaseSchema | null> {
   // 1. PRIMARY: Permanent AWS S3 database in eu-north-1
   if (isS3DbConfigured()) {
+    // Serve warm in-memory DB for 12s between non-forced reads to prevent S3 latency on every page/API click
+    if (!force && cachedDb && Date.now() - lastS3CheckedAt < 12_000) {
+      return cachedDb;
+    }
     try {
       const remoteEtag = await headDbInS3();
+      lastS3CheckedAt = Date.now();
       if (!remoteEtag) {
         // Bucket exists but db/bruin-db.json not initialized yet — keep bundled DB
         return cachedDb;
