@@ -30,6 +30,7 @@ import {
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ZoomableImageBox } from "@/components/product/ZoomableImageBox";
 import { Jewellery3DCanvas } from "@/components/3d/Jewellery3DCanvas";
 import { Product } from "@/types";
 import { PRODUCTS } from "@/data/products";
@@ -117,36 +118,20 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [isSpecsExpanded, setIsSpecsExpanded] = useState(false);
   const [isDeliveryExpanded, setIsDeliveryExpanded] = useState(false);
 
-  // Mobile Touch Swipe Refs
-  const touchStartX = useRef<number | null>(null);
-  const touchEndX = useRef<number | null>(null);
-
   const images =
-    product.galleryImages && product.galleryImages.length > 0
-      ? product.galleryImages
-      : [product.primaryImage, product.secondaryImage].filter(Boolean);
+    liveProduct.galleryImages && liveProduct.galleryImages.length > 0
+      ? liveProduct.galleryImages
+      : [liveProduct.primaryImage, liveProduct.secondaryImage].filter(Boolean);
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    if (touchStartX.current === null || touchEndX.current === null) return;
-    const distance = touchStartX.current - touchEndX.current;
-    if (distance > 45) {
-      // Swiped Left -> Next
-      setActiveImageIndex((prev) => (prev + 1) % images.length);
-    } else if (distance < -45) {
-      // Swiped Right -> Prev
-      setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
-    }
-    touchStartX.current = null;
-    touchEndX.current = null;
-  };
+  // Lock background scroll cleanly when full-screen lightbox is open
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isLightboxOpen]);
 
   // Synchronize state and preload all product images immediately on product change
   useEffect(() => {
@@ -211,36 +196,25 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column: Media Stage & Gallery (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
-            {/* Central Media Stage (Touch Swipe enabled for Mobile) */}
-            <div
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-              className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.95)] select-none"
-            >
-              {/* Photo & Lifestyle Gallery */}
-              <div
-                className="relative w-full h-full cursor-zoom-in group"
-                onClick={() => setIsLightboxOpen(true)}
-                title="Click to inspect full-screen high resolution"
-              >
-                <Image
-                  key={`${product.id}-${activeImageIndex}`}
-                  src={images[activeImageIndex] || product.primaryImage}
-                  alt={product.name}
-                  fill
-                  priority
-                  className="object-cover object-center filter brightness-105 transition-transform duration-500 group-hover:scale-103 animate-fadeIn"
-                  sizes="(max-width: 1024px) 100vw, 700px"
-                />
-                <div className="absolute bottom-4 right-4 p-2.5 rounded-full bg-black/60 hover:bg-black text-white/90 border border-white/20 backdrop-blur-md transition-colors shadow-lg">
-                  <Maximize2 className="w-4 h-4 text-[#BFC3C8]" />
-                </div>
-              </div>
+            {/* Central Media Stage — Bounded In-Box Pinch/Button Zoom + Lightbox Expand */}
+            <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.95)] select-none">
+              <ZoomableImageBox
+                src={images[activeImageIndex] || liveProduct.primaryImage}
+                fallbackSrc={liveProduct.primaryImage}
+                alt={liveProduct.name}
+                resetKey={`${liveProduct.id}-${activeImageIndex}`}
+                className="w-full h-full cursor-zoom-in"
+                imgClassName="object-cover object-center filter brightness-105"
+                onExpandClick={() => setIsLightboxOpen(true)}
+                onTouchSwipeLeft={() => setActiveImageIndex((prev) => (prev + 1) % images.length)}
+                onTouchSwipeRight={() =>
+                  setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length)
+                }
+              />
 
               {/* BRUIN Hallmark */}
-              {product.isHauteJoaillerie && (
-                <div className="absolute bottom-4 left-4 z-10 px-2.5 sm:px-3 py-1 rounded bg-[#BFC3C8] text-black text-[9px] sm:text-[10px] uppercase tracking-widest font-bold shadow-md">
+              {liveProduct.isHauteJoaillerie && (
+                <div className="absolute bottom-3.5 left-3.5 z-10 pointer-events-none px-2.5 sm:px-3 py-1 rounded bg-[#BFC3C8] text-black text-[9px] sm:text-[10px] uppercase tracking-widest font-bold shadow-md">
                   BRUIN Signature Pick
                 </div>
               )}
@@ -762,46 +736,66 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         )}
       </div>
 
-      {/* Full-Screen High-Resolution Lightbox Modal */}
+      {/* Full-Screen High-Resolution Lightbox Modal (Explicit viewport height so never blank on mobile) */}
       {isLightboxOpen && (
-        <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex flex-col justify-between p-4 sm:p-8 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between z-10">
-            <div className="text-xs font-mono text-white/60">
-              Angle {activeImageIndex + 1} of {images.length} • {product.name}
+        <div
+          onClick={() => setIsLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex flex-col justify-between p-3 sm:p-8 animate-in fade-in duration-200 overscroll-none"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-between gap-3 z-20 shrink-0"
+          >
+            <div className="text-xs font-mono text-white/75 truncate">
+              Angle {activeImageIndex + 1} of {images.length} • {liveProduct.name}
             </div>
             <button
+              type="button"
               onClick={() => setIsLightboxOpen(false)}
-              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              aria-label="Close full-screen preview"
+              className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="relative flex-1 w-full max-w-4xl mx-auto flex items-center justify-center my-4">
-            <Image
-              src={images[activeImageIndex] || product.primaryImage}
-              alt={product.name}
-              fill
-              className="object-contain filter brightness-105"
-              sizes="100vw"
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full h-[70dvh] sm:h-[76dvh] max-w-4xl mx-auto my-2 rounded-2xl overflow-hidden bg-[#060608] border border-white/15 flex items-center justify-center shrink-0"
+          >
+            <ZoomableImageBox
+              src={images[activeImageIndex] || liveProduct.primaryImage}
+              fallbackSrc={liveProduct.primaryImage}
+              alt={liveProduct.name}
+              resetKey={`lb-${liveProduct.id}-${activeImageIndex}`}
+              className="w-full h-full"
+              imgClassName="object-contain filter brightness-105"
+              onTouchSwipeLeft={() => setActiveImageIndex((prev) => (prev + 1) % images.length)}
+              onTouchSwipeRight={() =>
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length)
+              }
             />
 
             {/* Prev / Next Controls */}
             {images.length > 1 && (
               <>
                 <button
+                  type="button"
                   onClick={() =>
                     setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1))
                   }
-                  className="absolute left-2 sm:left-4 p-3 rounded-full bg-black/60 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
+                  aria-label="Previous image"
+                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
+                  type="button"
                   onClick={() =>
                     setActiveImageIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0))
                   }
-                  className="absolute right-2 sm:right-4 p-3 rounded-full bg-black/60 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
+                  aria-label="Next image"
+                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 p-3 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 backdrop-blur-md cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -809,9 +803,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             )}
           </div>
 
-          <div className="flex justify-center gap-2 z-10 pb-2">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex justify-center gap-2 z-20 pb-2 shrink-0"
+          >
             {images.map((_, i) => (
               <button
+                type="button"
                 key={i}
                 onClick={() => setActiveImageIndex(i)}
                 className={`h-1.5 rounded-full transition-all cursor-pointer ${

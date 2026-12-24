@@ -32,6 +32,7 @@ html {
   background-color: #000000;
   color: #FFFFFF;
   scroll-behavior: smooth;
+  touch-action: pan-x pan-y;
 }
 
 body {
@@ -39,6 +40,7 @@ body {
   color: #FFFFFF;
   font-family: var(--font-sans), sans-serif;
   overflow-x: hidden;
+  touch-action: pan-x pan-y;
   selection-background-color: #FFFFFF;
   selection-color: #000000;
 }

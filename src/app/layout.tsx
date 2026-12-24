@@ -1,10 +1,11 @@
 import React, { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Cormorant_Garamond, Cinzel, Montserrat } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { TouchZoomGuard } from "@/components/ui/TouchZoomGuard";
 import { ScrollToTopOnNav } from "@/components/navigation/ScrollToTopOnNav";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { QuickViewModal } from "@/components/product/QuickViewModal";
@@ -29,6 +30,13 @@ const montserrat = Montserrat({
   weight: ["300", "400", "500", "600"],
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://bruin.co.in"),
@@ -79,6 +87,7 @@ export default function RootLayout({
           strategy="afterInteractive"
         />
         <Providers>
+          <TouchZoomGuard />
           <CustomCursor />
           <Suspense fallback={null}>
             <ScrollToTopOnNav />

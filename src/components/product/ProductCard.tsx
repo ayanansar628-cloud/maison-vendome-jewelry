@@ -3,11 +3,12 @@
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Check } from "lucide-react";
+import { Heart, Check, RotateCcw } from "lucide-react";
 import { Product } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useCurrency } from "@/context/CurrencyContext";
+import { usePinchZoom } from "@/hooks/usePinchZoom";
 
 interface ProductCardProps {
   product: Product;
@@ -24,6 +25,17 @@ export function ProductCard({
   const [isAdded, setIsAdded] = useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const {
+    containerRef,
+    scale,
+    pan,
+    isZoomed,
+    didGestureMove,
+    resetZoom,
+    handleTouchStart: handlePinchStart,
+    handleTouchMove: handlePinchMove,
+    handleTouchEnd: handlePinchEnd,
+  } = usePinchZoom(3.0);
 
   const { addToCart, resolveLiveProduct } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
@@ -49,22 +61,31 @@ export function ProductCard({
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
+    if (e.touches.length === 1 && !isZoomed) {
+      touchStartX.current = e.touches[0].clientX;
+    } else {
+      touchStartX.current = null;
+    }
+    handlePinchStart(e);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    handlePinchMove(e);
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const diff = e.changedTouches[0].clientX - touchStartX.current;
-    if (Math.abs(diff) > 30 && liveProduct.secondaryImage) {
-      if (diff < 0) {
-        // Swiped left -> show photo 2
-        setActivePhotoIndex(1);
-      } else {
-        // Swiped right -> show photo 1
-        setActivePhotoIndex(0);
+    if (touchStartX.current !== null && !isZoomed && !didGestureMove.current && e.changedTouches.length === 1) {
+      const diff = e.changedTouches[0].clientX - touchStartX.current;
+      if (Math.abs(diff) > 30 && liveProduct.secondaryImage) {
+        if (diff < 0) {
+          setActivePhotoIndex(1);
+        } else {
+          setActivePhotoIndex(0);
+        }
       }
     }
     touchStartX.current = null;
+    handlePinchEnd(e);
   };
 
   const aspectClass =
@@ -80,14 +101,26 @@ export function ProductCard({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Product Image Area with Touch Swipe Support */}
-      <Link
-        href={`/product/${liveProduct.slug}`}
-        prefetch={true}
+      {/* Product Image Area with Bounded In-Box Pinch Zoom & Swipe Support */}
+      <div
+        ref={containerRef}
+        data-zoom-box="true"
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className={`relative w-full ${aspectClass} overflow-hidden bg-[#07070a] rounded-2xl block active:scale-[0.985] transition-transform duration-150 cursor-pointer border border-white/10 hover:border-white/20`}
+        style={{ touchAction: isZoomed ? "none" : "pan-y" }}
+        className={`relative w-full ${aspectClass} overflow-hidden bg-[#07070a] rounded-2xl border border-white/10 hover:border-white/20`}
       >
+        <Link
+          href={`/product/${liveProduct.slug}`}
+          prefetch={true}
+          onClick={(e) => {
+            if (isZoomed || didGestureMove.current) {
+              e.preventDefault();
+            }
+          }}
+          className="relative w-full h-full block active:scale-[0.985] transition-transform duration-150 cursor-pointer"
+        >
         {/* Luxury Badge Top Left */}
         <div className="absolute top-2.5 left-2.5 right-14 z-20 pointer-events-none flex items-center">
           {liveProduct.isBestseller ? (
@@ -131,35 +164,62 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Primary Image */}
-        <Image
-          src={liveProduct.primaryImage}
-          alt={liveProduct.name}
-          fill
-          priority={priority}
-          className={`object-cover object-center transition-all duration-700 ease-out ${
-            activePhotoIndex === 1 || (isHovered && liveProduct.secondaryImage)
-              ? "opacity-0 scale-105"
-              : "opacity-100 scale-100 group-hover:scale-105"
-          }`}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-        />
-
-        {/* Secondary Angle / Lifestyle Image */}
-        {liveProduct.secondaryImage && (
+        {/* Bounded In-Box Zoom Transform Layer */}
+        <div
+          style={{
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+            transformOrigin: "center center",
+            transition: didGestureMove.current ? "none" : "transform 160ms ease-out",
+          }}
+          className="relative w-full h-full will-change-transform"
+        >
+          {/* Primary Image */}
           <Image
-            src={liveProduct.secondaryImage}
-            alt={`${liveProduct.name} alternate angle`}
+            src={liveProduct.primaryImage}
+            alt={liveProduct.name}
             fill
+            priority={priority}
             className={`object-cover object-center transition-all duration-700 ease-out ${
-              activePhotoIndex === 1 || (isHovered && liveProduct.secondaryImage)
-                ? "opacity-100 scale-105"
-                : "opacity-0 scale-100"
+              activePhotoIndex === 1 || (isHovered && liveProduct.secondaryImage && liveProduct.secondaryImage !== liveProduct.primaryImage)
+                ? "opacity-0 scale-105"
+                : "opacity-100 scale-100 group-hover:scale-105"
             }`}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
+
+          {/* Secondary Angle / Lifestyle Image */}
+          {liveProduct.secondaryImage && liveProduct.secondaryImage !== liveProduct.primaryImage && (
+            <Image
+              src={liveProduct.secondaryImage}
+              alt={`${liveProduct.name} alternate angle`}
+              fill
+              className={`object-cover object-center transition-all duration-700 ease-out ${
+                activePhotoIndex === 1 || isHovered
+                  ? "opacity-100 scale-105"
+                  : "opacity-0 scale-100"
+              }`}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            />
+          )}
+        </div>
+        </Link>
+
+        {/* Active In-Box Zoom Reset Badge */}
+        {isZoomed && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              resetZoom();
+            }}
+            className="absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 border border-white/25 text-[10px] font-mono text-amber-300 shadow-lg cursor-pointer"
+          >
+            <span>{scale.toFixed(1)}x</span>
+            <RotateCcw className="w-3 h-3" />
+          </button>
         )}
-      </Link>
+      </div>
 
       {/* Product Information (Spoiled Duckie Exact Typography & Actions) */}
       <div className="pt-3 pb-1 flex flex-col justify-between flex-1">
