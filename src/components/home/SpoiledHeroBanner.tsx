@@ -22,10 +22,10 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: "bruin-signature-drop",
-    badge: "BRUIN / DROP LIVE",
+    badge: "BRUIN / AFFORDABLE FASHION JEWELLERY",
     headlineMain: "BRUIN",
-    headlineSub: "engineered steel & streetwear",
-    tagline: "Sculpted 316L stainless steel rings, layered pendant chains & statement hardware built with anti-tarnish finish.",
+    headlineSub: "stylish everyday artificial jewellery",
+    tagline: "Anti-tarnish rings, layered pendant chains & everyday fashion hardware from ₹99 to ₹499 — styled for daily wear.",
     code: "BRUINVIP",
     desktopImage: "/images/campaign/grave-altar-drop-desktop-poster.jpg",
     mobileImage: "/images/campaign/grave-altar-drop-poster.jpg",
@@ -35,9 +35,9 @@ const HERO_SLIDES: HeroSlide[] = [
   },
   {
     id: "bruin-crystal-edit",
-    badge: "BRUIN HARDWARE & CUBIC ZIRCONIA",
+    badge: "ANTI-TARNISH STEEL & CUBIC ZIRCONIA",
     headlineMain: "BRUIN EDGE",
-    headlineSub: "everyday bold statement",
+    headlineSub: "budget-friendly bold style",
     tagline: "Sharp curb links, faceted cubic zirconia pendants and lightweight ear cuffs for effortless daily stacking.",
     code: "BRUIN15",
     desktopImage: "/images/campaign/grave-altar-grillz-poster.jpg",

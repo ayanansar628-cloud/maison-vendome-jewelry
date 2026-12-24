@@ -122,10 +122,10 @@ export default function StoryPage() {
       <section id="craftsmanship" className="py-28 max-w-6xl mx-auto px-6 md:px-12">
         <div className="text-center max-w-xl mx-auto mb-16">
           <span className="text-[10px] uppercase tracking-[0.3em] text-[#BFC3C8]">
-            Atelier Savoir-Faire
+            How We Build It
           </span>
           <h3 className="font-serif text-3xl sm:text-5xl text-white mt-1">
-            The Five Acts of High Craft
+            Five Steps to Everyday Wear
           </h3>
         </div>
 
@@ -175,10 +175,10 @@ export default function StoryPage() {
         <div className="max-w-6xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="p-8 rounded-2xl bg-white/5 border border-white/10 space-y-3">
             <Gem className="w-8 h-8 text-[#BFC3C8]" />
-            <h4 className="font-serif text-xl text-white">Type IIa Diamond Purity</h4>
+            <h4 className="font-serif text-xl text-white">Crisp Zirconia &amp; Polish</h4>
             <p className="text-xs text-white/60 leading-relaxed">
-              We exclusively select Type IIa diamonds—the purest chemical classification
-              containing virtually no measurable nitrogen, resulting in unmatched transparency.
+              We pair high-clarity cubic zirconia, sculpted glass crystals, and glossy
+              mirror coatings so every affordable piece catches the light like statement hardware.
             </p>
           </div>
 

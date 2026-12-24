@@ -46,7 +46,7 @@ export function AtelierCollectionBanner() {
 
                 {/* Subtext */}
                 <p className="text-xs sm:text-sm text-white/75 font-sans leading-relaxed max-w-xl line-clamp-2 sm:line-clamp-none">
-                  Anti-tarnish 316L stainless steel rings, layered pendant chains, cuffs, and everyday crystal drops built for men and women. Delivered nationwide in a protective BRUIN box &amp; pouch.
+                  Stylish, budget-friendly anti-tarnish artificial jewellery for men and women—rings, layered chains, bracelets &amp; ear accessories from ₹99 to ₹499, delivered nationwide in a BRUIN box &amp; pouch.
                 </p>
 
                 {/* Prominent White Ivory Pill Button */}

@@ -18,28 +18,28 @@ interface ReelItem {
 
 const REELS: ReelItem[] = [
   {
-    id: "solitaire-look",
-    image: "/images/products/ring-etoile-1.jpg",
+    id: "ring-look",
+    image: "/images/bruin-products/ring-01.jpg",
     videoSrc: "/videos/diamond-light.mp4",
-    product: PRODUCTS[2], // L'Étoile Solitaire 5.20ct Ring ($78,000)
+    product: PRODUCTS[0],
   },
   {
-    id: "riviere-look",
-    image: "/images/products/necklace-001-front.jpg",
+    id: "chain-look",
+    image: "/images/bruin-products/ring-02.jpg",
     videoSrc: "/videos/hero-campaign.mp4",
-    product: PRODUCTS[0], // The Vendôme Royal Rivière Necklace ($94,000)
+    product: PRODUCTS[1],
   },
   {
-    id: "emerald-look",
-    image: "/images/products/earrings-cascade-1.jpg",
+    id: "drop-look",
+    image: "/images/bruin-products/ring-03.jpg",
     videoSrc: "/videos/collection-showcase.mp4",
-    product: PRODUCTS[1], // The Empress Emerald & Diamond Cascade ($135,000)
+    product: PRODUCTS[2],
   },
   {
-    id: "sapphire-look",
-    image: "/images/products/ring-etoile-2.jpg",
+    id: "signet-look",
+    image: "/images/bruin-products/ring-04.jpg",
     videoSrc: "/videos/diamond-macro.mp4",
-    product: PRODUCTS[3], // The Ceylon Royal Sapphire Halo ($62,000)
+    product: PRODUCTS[3],
   },
 ];
 

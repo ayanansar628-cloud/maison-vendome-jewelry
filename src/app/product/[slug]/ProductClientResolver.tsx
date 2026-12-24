@@ -75,10 +75,10 @@ export function ProductClientResolver({ slug, initialProduct }: ProductClientRes
         <Sparkles className="w-6 h-6 text-[#BFC3C8]" />
       </div>
       <h1 className="font-serif text-3xl sm:text-4xl text-white mb-2">
-        Product Currently Unavailable
+        Item Out of Stock or Archived
       </h1>
       <p className="text-xs text-white/60 max-w-md font-sans leading-relaxed mb-6">
-        This BRUIN piece is currently out of stock or archived. Explore our latest anti-tarnish drops in the catalogue.
+        This affordable BRUIN fashion piece is currently sold out or archived. Browse our live anti-tarnish rings, chains, and drops in stock right now.
       </p>
       <Link
         href="/shop"

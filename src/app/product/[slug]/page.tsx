@@ -1,11 +1,33 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import bruinCatalog from "@/data/bruinCatalog.json";
 import { getEffectiveCatalogProducts, syncDbFromBlob } from "@/lib/db";
 import { Product } from "@/types";
 import { ProductClientResolver } from "./ProductClientResolver";
 import { Header } from "@/components/navigation/Header";
+
+const LEGACY_DEMO_SLUGS = new Set([
+  "vendome-royal-diamond-riviere",
+  "empress-emerald-marquise-cascade",
+  "etoile-solitaire-diamond-ring",
+  "ceylon-royal-sapphire-halo",
+  "imperial-chandelier-diamond-earrings",
+  "sovereign-diamond-tennis-bracelet",
+  "burmese-ruby-cushion-ring",
+  "royal-diamond-bridal-parure",
+  "aurora-diamond-bracelet",
+  "lumiere-drop-earrings",
+  "jardin-emerald-ring",
+  "versailles-pearl-tiara",
+  "elysian-diamond-solitaire-ring",
+  "vendome-riviere-diamond-necklace",
+  "imperial-emerald-royal-sautoir",
+  "celestial-chandelier-diamond-earrings",
+  "sovereign-ceylon-sapphire-ring",
+  "aura-diamond-pave-gold-bangle",
+]);
 
 export function generateStaticParams() {
   return (bruinCatalog as unknown as Product[]).map((product) => ({
@@ -33,13 +55,18 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     await syncDbFromBlob().catch(() => {});
   }
   const product = fastMatch || findProductFast(slug);
-  if (!product) return { title: "BRUIN | Product Not Found" };
+  if (!product) return { title: "BRUIN | Stylish Artificial Jewellery India" };
+
+  const inrPrice = Math.round(product.price * 86.5);
 
   return {
-    title: `${product.name} | BRUIN | Ice Out The Ordinary`,
-    description: product.shortDescription,
+    title: `${product.name} (₹${inrPrice}) | BRUIN Artificial Jewellery`,
+    description: `${product.shortDescription} Affordable anti-tarnish fashion jewellery starting at ₹99 on BRUIN India.`,
+    alternates: {
+      canonical: `https://bruin.co.in/product/${product.slug}`,
+    },
     openGraph: {
-      title: `${product.name} | BRUIN`,
+      title: `${product.name} — ₹${inrPrice} | BRUIN`,
       description: product.shortDescription,
       images: [{ url: product.primaryImage }],
     },
@@ -49,6 +76,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 async function DynamicProductContent({ params }: ProductPageProps) {
   await connection();
   const { slug } = await params;
+  if (LEGACY_DEMO_SLUGS.has(slug)) {
+    redirect("/shop");
+  }
   let product = findProductFast(slug);
   if (!product) {
     await syncDbFromBlob().catch(() => {});
@@ -58,7 +88,51 @@ async function DynamicProductContent({ params }: ProductPageProps) {
     void syncDbFromBlob().catch(() => {});
   }
 
-  return <ProductClientResolver slug={slug} initialProduct={product || null} />;
+  const productSchema = product
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.name,
+        image: product.galleryImages?.length
+          ? product.galleryImages.map((img) =>
+              img.startsWith("http") ? img : `https://bruin.co.in${img}`
+            )
+          : [
+              product.primaryImage.startsWith("http")
+                ? product.primaryImage
+                : `https://bruin.co.in${product.primaryImage}`,
+            ],
+        description: product.shortDescription,
+        sku: product.sku || product.id,
+        brand: {
+          "@type": "Brand",
+          name: "BRUIN",
+        },
+        material: product.metal || "Anti-Tarnish Alloy / 316L Stainless Steel",
+        offers: {
+          "@type": "Offer",
+          url: `https://bruin.co.in/product/${product.slug}`,
+          priceCurrency: "INR",
+          price: Math.round(product.price * 86.5),
+          availability: product.inStock
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition",
+        },
+      }
+    : null;
+
+  return (
+    <>
+      {productSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        />
+      )}
+      <ProductClientResolver slug={slug} initialProduct={product || null} />
+    </>
+  );
 }
 
 function ProductInstantSkeleton() {

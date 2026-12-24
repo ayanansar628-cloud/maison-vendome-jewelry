@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const {
       author,
-      location = "Paris, France",
+      location = "Mumbai, India",
       rating = 5,
       title,
       comment,

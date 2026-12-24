@@ -29,7 +29,7 @@ interface VideoReviewItem {
   rating: number;
   quote: string;
   detailReview: string;
-  category: "solitaires" | "necklaces" | "emeralds" | "earrings" | "bridal";
+  category: "rings" | "necklaces" | "chains" | "earrings" | "bracelets";
   videoSrc: string;
   posterSrc: string;
   product: (typeof PRODUCTS)[0];
@@ -42,83 +42,83 @@ const VIDEO_REVIEWS: VideoReviewItem[] = [
     location: "Mumbai, India",
     verifiedTime: "Verified 2 days ago",
     rating: 5,
-    quote: "The 58-facet scintillation under natural sunlight is unreal. 100% heirloom grade.",
+    quote: "Zero finger discoloration and crazy everyday chrome shine for the price.",
     detailReview:
-      "Ordered the 5.20ct L'Étoile Solitaire for our 10th anniversary. The armored courier delivery arrived on time in Mumbai. The sparkle is unlike any commercial diamond—pure liquid fire.",
-    category: "solitaires",
+      "Ordered a statement ring from BRUIN and wore it daily in Mumbai weather. The polish looks clean, fits comfortably, and arrived neatly packed in a box and pouch.",
+    category: "rings",
     videoSrc: "/videos/model-solitaire-ring.mp4",
-    posterSrc: "/images/products/ring-001-front.jpg",
-    product: PRODUCTS[2], // L'Étoile Solitaire 5.20ct Ring
+    posterSrc: "/images/bruin-products/ring-01.jpg",
+    product: PRODUCTS[0],
   },
   {
     id: "review-riviere",
-    author: "Camille Laurent",
-    location: "Paris, France",
+    author: "Rohan Verma",
+    location: "New Delhi, India",
     verifiedTime: "Verified 4 days ago",
     rating: 5,
-    quote: "Wore the Royal Rivière to our Parisian gala. It feels like wearing liquid diamond light.",
+    quote: "Solid everyday pendant chain that elevates simple tees immediately.",
     detailReview:
-      "The graduation of diamonds from center to clasp is mathematically perfect. It sits completely flat on the collarbone without twisting. Exceptional Place Vendôme craftsmanship.",
+      "Picked up an anti-tarnish chain and pendant under ₹499. The clasp feels sturdy and it layers super nicely without irritating the neck.",
     category: "necklaces",
     videoSrc: "/videos/model-necklace-riviere.mp4",
-    posterSrc: "/images/products/necklace-001-front.jpg",
-    product: PRODUCTS[0], // Royal Rivière Necklace
+    posterSrc: "/images/bruin-products/ring-02.jpg",
+    product: PRODUCTS[20] || PRODUCTS[0],
   },
   {
     id: "review-emerald",
-    author: "Aarav & Meera Singhania",
+    author: "Aarav & Meera",
     location: "New Delhi, India",
     verifiedTime: "Verified 1 week ago",
     rating: 5,
-    quote: "The Muzo emerald has that velvety forest hue you only read about in gemology journals.",
+    quote: "Matched couple bands and chains — stylish artificial jewellery that doesn't fade.",
     detailReview:
-      "Untreated Colombian emeralds of this saturation are virtually impossible to acquire. The marquise diamond halo gives it a monumental royal presence.",
-    category: "emeralds",
+      "Super affordable for college & everyday styling. Love that BRUIN focuses on anti-tarnish alloy and steel instead of inflated pricing.",
+    category: "chains",
     videoSrc: "/videos/model-emerald-cascade.mp4",
-    posterSrc: "/images/products/necklace-002-front.jpg",
-    product: PRODUCTS[1], // Empress Emerald Cascade
+    posterSrc: "/images/bruin-products/ring-03.jpg",
+    product: PRODUCTS[1] || PRODUCTS[0],
   },
   {
     id: "review-earrings",
-    author: "Sophia Turner",
-    location: "London, UK",
+    author: "Diya Nair",
+    location: "Bengaluru, India",
     verifiedTime: "Verified 1 week ago",
     rating: 5,
-    quote: "Incredible movement and brilliance. Surprisingly lightweight for 12 carats of diamonds.",
+    quote: "Super lightweight crystal drop earrings for everyday and night outings.",
     detailReview:
-      "The chandelier drop catches every angle of candlelight. Received continuous compliments all evening. The packaging and GIA dossier are museum-grade.",
+      "Great budget pick—catches the light cleanly and feels featherlight on the ears. Partial COD worked smoothly too.",
     category: "earrings",
     videoSrc: "/videos/model-earrings-chandelier.mp4",
-    posterSrc: "/images/products/earrings-001-front.jpg",
-    product: PRODUCTS[4], // Imperial Chandelier Earrings
+    posterSrc: "/images/bruin-products/ring-04.jpg",
+    product: PRODUCTS[4] || PRODUCTS[0],
   },
   {
     id: "review-bridal",
-    author: "Diya & Rohan Mehta",
-    location: "Dubai, UAE",
+    author: "Kabir Malhotra",
+    location: "Chandigarh, India",
     verifiedTime: "Verified 2 weeks ago",
     rating: 5,
-    quote: "Our bespoke bridal parure was the centerpiece of our wedding. Absolute perfection.",
+    quote: "Stacked bracelet and rings look sharp and clean right out of the BRUIN pouch.",
     detailReview:
-      "From private concierge consultation to armored delivery in Dubai, the experience was five-star. The Type IIa diamonds have zero tint—pure celestial white.",
-    category: "bridal",
+      "Great everyday fashion hardware with clean finishes and fast shipping across India.",
+    category: "bracelets",
     videoSrc: "/videos/model-bridal-parure.mp4",
-    posterSrc: "/images/products/bridal-001-front.jpg",
-    product: PRODUCTS[7] || PRODUCTS[0], // Royal Bridal Parure
+    posterSrc: "/images/bruin-products/ring-05.jpg",
+    product: PRODUCTS[7] || PRODUCTS[0],
   },
   {
     id: "review-bracelet",
-    author: "Elena Rostova",
-    location: "Geneva, Switzerland",
+    author: "Priya Sharma",
+    location: "Jaipur, India",
     verifiedTime: "Verified 3 weeks ago",
     rating: 5,
-    quote: "The safety clasp and seamless diamond alignment make this the ultimate everyday luxury.",
+    quote: "Smooth clasp and clean wrist stack under ₹400.",
     detailReview:
-      "I never take this 15ct tennis bracelet off. The double-safety French box clasp gives total peace of mind. Every diamond is D-Flawless grade.",
+      "Wear this layered chain bracelet almost daily—still bright and cleanly finished with the protective pouch included.",
     category: "necklaces",
     videoSrc: "/videos/lifestyle-model.mp4",
-    posterSrc: "/images/products/bracelet-002-front.jpg",
-    product: PRODUCTS[5] || PRODUCTS[2], // Tennis Bracelet
+    posterSrc: "/images/bruin-products/ring-06.jpg",
+    product: PRODUCTS[5] || PRODUCTS[2],
   },
 ];
 
@@ -149,14 +149,14 @@ export function CustomerVideoReviewsSection() {
             const categoryKey =
               r.category ||
               (matchedProduct.category === "rings"
-                ? "solitaires"
+                ? "rings"
                 : matchedProduct.category === "necklaces" || matchedProduct.category === "pendents-chains"
                 ? "necklaces"
                 : matchedProduct.category === "earrings" || matchedProduct.category === "ear-accessories"
                 ? "earrings"
-                : matchedProduct.category === "bridal" || matchedProduct.category === "exclusive"
-                ? "bridal"
-                : "solitaires");
+                : matchedProduct.category === "bracelet" || matchedProduct.category === "bracelets"
+                ? "bracelets"
+                : "chains");
 
             return {
               id: r.id,
@@ -300,11 +300,11 @@ export function CustomerVideoReviewsSection() {
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-4 mb-6">
           {[
             { id: "all", label: "All Reviews" },
-            { id: "solitaires", label: "Solitaire Rings" },
-            { id: "necklaces", label: "Royal Rivières" },
-            { id: "emeralds", label: "Colombian Emeralds" },
-            { id: "earrings", label: "Chandelier Drops" },
-            { id: "bridal", label: "Bridal Parures" },
+            { id: "rings", label: "Statement Rings" },
+            { id: "necklaces", label: "Pendant Chains" },
+            { id: "chains", label: "Everyday Links" },
+            { id: "earrings", label: "Ear Drops" },
+            { id: "bracelets", label: "Bracelets" },
           ].map((tab) => (
             <button
               key={tab.id}

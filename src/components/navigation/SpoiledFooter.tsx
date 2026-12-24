@@ -69,7 +69,7 @@ export function SpoiledFooter() {
               className="h-16 sm:h-20 w-auto object-contain rounded-xl mix-blend-lighten mb-2 group-hover:scale-105 transition-transform"
             />
             <span className="text-[9px] uppercase tracking-[0.3em] text-[#BFC3C8] mt-0.5">
-              Ice Out The Ordinary • bruin.co.in
+              Stylish &amp; Affordable Artificial Jewellery • bruin.co.in
             </span>
           </Link>
         </div>
@@ -147,7 +147,7 @@ export function SpoiledFooter() {
             </span>
           </div>
           <span className="font-mono text-[10px] text-white/30">
-            BRUIN • Ice Out The Ordinary • Pan-India Express Delivery
+            BRUIN • Budget-Friendly Fashion Jewellery (₹99–₹499) • Pan-India Delivery
           </span>
         </div>
       </div>

@@ -95,8 +95,8 @@ export default function ContactPage() {
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-white/70 mt-4 font-sans leading-relaxed">
-            Our international private salons in Paris, London, Geneva, and New York
-            welcome you for confidential viewings, bespoke commissions, and heirloom consultations.
+            Our India support desk helps daily with sizing advice, bulk gifting,
+            and live shipment tracking across all serviceable pin codes.
           </p>
         </div>
 

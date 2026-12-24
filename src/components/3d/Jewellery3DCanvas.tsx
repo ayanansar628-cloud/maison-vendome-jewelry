@@ -515,7 +515,7 @@ export function Jewellery3DCanvas({
               }}
             />
             <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.25em] text-[#E8E8E8]">
-              3D Real-Time Atelier
+              3D Real-Time Preview
             </span>
           </div>
           <h3 className="font-serif text-lg sm:text-xl md:text-2xl text-white">

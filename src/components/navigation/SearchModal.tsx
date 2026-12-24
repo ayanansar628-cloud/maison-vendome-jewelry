@@ -147,7 +147,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
               No creations found for &ldquo;{query}&rdquo;
             </p>
             <p className="text-sm text-white/40 mt-2">
-              Our master jewellers accept bespoke commissions. Contact our concierge for private inquiries.
+              Explore affordable rings, layered chains, pendants, bracelets, and ear drops starting at ₹99.
             </p>
           </div>
         ) : (

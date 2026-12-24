@@ -40,30 +40,47 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://bruin.co.in"),
-  title: "BRUIN | Ice Out The Ordinary — Streetwear & Luxury Jewellery",
+  title: "BRUIN | Stylish & Affordable Artificial Jewellery India (₹99–₹499)",
   description:
-    "Discover BRUIN — Ice Out The Ordinary. Shop gothic rings, iced-out pendants & chains, bracelets, ear accessories, caps, belts, and exclusive drops across India.",
+    "Shop BRUIN — India's stylish, budget-friendly artificial & fashion jewellery store. Anti-tarnish rings, layered chains, pendants, bracelets, ear accessories, keychains, and eyewear from ₹99 to ₹499 with nationwide shipping & Partial COD.",
   keywords: [
     "BRUIN",
-    "Ice Out The Ordinary",
-    "Gothic Rings India",
-    "Silver Pendant Chains",
-    "Streetwear Jewellery",
-    "Bracelets",
-    "Ear Accessories",
-    "Bruin Jewellery",
+    "BRUIN Jewellery",
+    "Artificial Jewellery India",
+    "Affordable Fashion Jewellery",
+    "Anti Tarnish Rings India",
+    "Fashion Pendant Chains",
+    "Streetwear Jewellery India",
+    "Budget Friendly Bracelets and Earrings",
   ],
   verification: {
     google: "ZVbd_K4K1u9DABy2n9uQ4P6vIV-EKDvtd-PVl_JXvFY",
   },
   openGraph: {
-    title: "BRUIN | Ice Out The Ordinary",
-    description: "Ice Out The Ordinary. Bold rings, pendants, chains, and luxury streetwear accessories.",
+    title: "BRUIN | Stylish & Affordable Artificial Jewellery India",
+    description:
+      "Affordable everyday anti-tarnish fashion jewellery from ₹99 to ₹499 — rings, pendant chains, bracelets, ear drops & eyewear delivered across India.",
     url: "https://bruin.co.in",
     siteName: "BRUIN",
     type: "website",
     locale: "en_IN",
   },
+};
+
+const STORE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  name: "BRUIN",
+  alternateName: "BRUIN Artificial Jewellery",
+  url: "https://bruin.co.in",
+  logo: "https://bruin.co.in/images/bruin-logo.png",
+  description:
+    "BRUIN is an Indian affordable artificial and fashion jewellery brand offering stylish anti-tarnish 316L stainless steel rings, pendant chains, bracelets, ear accessories, keychains, and eyewear from ₹99 to ₹499.",
+  priceRange: "₹99 - ₹499",
+  currenciesAccepted: "INR",
+  areaServed: "IN",
+  telephone: "+91-8829015069",
+  sameAs: ["https://bruin.co.in"],
 };
 
 export default function RootLayout({
@@ -80,6 +97,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://checkout.razorpay.com" />
         <link rel="preconnect" href="https://api.razorpay.com" />
         <link rel="dns-prefetch" href="https://checkout.razorpay.com" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STORE_JSON_LD) }}
+        />
       </head>
       <body className="min-h-screen bg-[#000000] text-white font-sans antialiased selection:bg-[#BFC3C8] selection:text-black">
         <Script

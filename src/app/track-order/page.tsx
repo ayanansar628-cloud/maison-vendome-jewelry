@@ -303,7 +303,7 @@ function TrackOrderContent() {
 
           {/* 6-Step Visual Timeline (Without Fake GPS) */}
           <div className="space-y-4">
-            <h3 className="font-serif text-lg text-white">Official Atelier Timeline</h3>
+            <h3 className="font-serif text-lg text-white">Order Tracking Timeline</h3>
 
             <div className="relative">
               <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
@@ -343,7 +343,7 @@ function TrackOrderContent() {
           {/* Status Timeline History Events */}
           <div className="space-y-4">
             <h4 className="text-xs font-mono uppercase tracking-wider text-[#BFC3C8]">
-              Atelier Log Entries ({order.statusTimeline.length})
+              Tracking Updates ({order.statusTimeline.length})
             </h4>
             <div className="space-y-3">
               {order.statusTimeline.map((ev, i) => (
