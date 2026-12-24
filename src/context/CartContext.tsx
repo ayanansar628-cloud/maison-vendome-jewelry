@@ -39,6 +39,7 @@ interface CartContextType {
   clearCart: () => void;
   subtotal: number;
   discount: number;
+  giftWrapFee: number;
   shipping: number;
   total: number;
   promoCode: string;
@@ -407,7 +408,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const appliedDiscount = promoCode ? Math.min(subtotal, Math.max(0, discount)) : 0;
-  const shipping = 0; // Always complimentary white glove insured courier
+  const giftWrapFee = isGiftWrapped ? Number((99 / 86.5).toFixed(4)) : 0;
+  const shipping = 0; // Delivery calculated cleanly in CartDrawer & Checkout (₹99)
   const total = Math.max(0, subtotal - appliedDiscount + shipping);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -456,6 +458,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         subtotal,
         discount: appliedDiscount,
+        giftWrapFee,
         shipping,
         total,
         promoCode,

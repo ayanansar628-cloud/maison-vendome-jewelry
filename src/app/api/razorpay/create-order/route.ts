@@ -10,6 +10,7 @@ import {
   isRazorpayConfigured,
   usdToINR,
   DELIVERY_FEE_INR,
+  GIFT_WRAP_FEE_INR,
   MIN_ORDER_VALUE_INR,
   PARTIAL_COD_ADVANCE_INR,
 } from "@/lib/razorpay-server";
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
     const {
       items,
       promoCode = "",
+      giftWrap = false,
       paymentOption = "RAZORPAY",
       fullName = "",
       email = "",
@@ -170,7 +172,8 @@ export async function POST(request: Request) {
     }
 
     const discountINR = usdToINR(discountUSD);
-    const totalINR = Math.max(0, subtotalINR - discountINR) + DELIVERY_FEE_INR;
+    const giftWrapINR = Boolean(giftWrap) ? GIFT_WRAP_FEE_INR : 0;
+    const totalINR = Math.max(0, subtotalINR - discountINR) + DELIVERY_FEE_INR + giftWrapINR;
     const chargeINR =
       paymentOption === "PARTIAL_COD" ? PARTIAL_COD_ADVANCE_INR : totalINR;
     const balanceDueINR = Math.max(0, totalINR - chargeINR);
@@ -185,6 +188,7 @@ export async function POST(request: Request) {
         brand: "BRUIN",
         payment_mode: paymentOption === "PARTIAL_COD" ? "PARTIAL_COD_ADVANCE" : "FULL_PREPAID",
         items: itemSummary,
+        gift_wrap_inr: String(giftWrapINR),
         total_inr: String(totalINR),
         charge_inr: String(chargeINR),
         balance_due_inr: String(balanceDueINR),

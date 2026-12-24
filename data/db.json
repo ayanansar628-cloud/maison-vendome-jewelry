@@ -472,7 +472,7 @@
       "description": "15% off on orders above ₹1,500.",
       "type": "percentage",
       "value": 15,
-      "minOrderValue": 1500,
+      "minOrderValue": 17.341,
       "maxDiscountCap": null,
       "appliesTo": "all",
       "usageLimit": 500,

@@ -500,7 +500,7 @@ function getDefaultDiscounts(): DiscountCoupon[] {
       description: "15% off on orders above ₹1,500.",
       type: "percentage",
       value: 15,
-      minOrderValue: 1500,
+      minOrderValue: 17.341,
       maxDiscountCap: null,
       appliesTo: "all",
       usageLimit: 500,
@@ -652,6 +652,12 @@ function ensureSchemaDefaults(db: DatabaseSchema): DatabaseSchema {
   db.dec23BatchSeeded = true;
   if (db.discounts.some((d) => d.code === "VENDOMEVIP" || d.code === "HAUTEJOAILLERIE")) {
     db.discounts = getDefaultDiscounts();
+  } else {
+    for (const d of db.discounts) {
+      if (d.id === "disc_bruin_15" && d.minOrderValue === 1500) {
+        d.minOrderValue = 17.341;
+      }
+    }
   }
   if (!Array.isArray(db.communicationLogs)) db.communicationLogs = [];
   if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
@@ -1880,28 +1886,37 @@ export function validateDiscountCode(params: {
     }
   }
 
-  if (coupon.minOrderValue > 0 && eligibleSubtotal < coupon.minOrderValue) {
+  const INR_PER_USD = 86.5;
+  const eligibleINR = Math.round(eligibleSubtotal * INR_PER_USD);
+  const minOrderINR = coupon.minOrderValue > 0 ? Math.round(coupon.minOrderValue * INR_PER_USD) : 0;
+
+  if (coupon.minOrderValue > 0 && eligibleINR < minOrderINR) {
     return {
       valid: false,
-      message: `Minimum eligible order value of $${coupon.minOrderValue.toLocaleString()} required for ${coupon.code}.`,
+      message: `Minimum eligible order value of ₹${minOrderINR.toLocaleString("en-IN")} required for ${coupon.code}.`,
       discountAmount: 0,
     };
   }
 
-  let discountAmount =
+  let discountINR =
     coupon.type === "percentage"
-      ? Math.round(eligibleSubtotal * (coupon.value / 100))
-      : Math.round(coupon.value);
+      ? Math.round((eligibleINR * coupon.value) / 100)
+      : Math.round(coupon.value * INR_PER_USD);
 
-  if (coupon.type === "percentage" && coupon.maxDiscountCap && coupon.maxDiscountCap > 0) {
-    discountAmount = Math.min(discountAmount, coupon.maxDiscountCap);
+  if (coupon.type === "percentage" && eligibleINR > 0 && coupon.value > 0 && discountINR === 0) {
+    discountINR = 1;
   }
 
-  discountAmount = Math.max(0, Math.min(eligibleSubtotal, discountAmount));
+  if (coupon.type === "percentage" && coupon.maxDiscountCap && coupon.maxDiscountCap > 0) {
+    discountINR = Math.min(discountINR, Math.round(coupon.maxDiscountCap * INR_PER_USD));
+  }
+
+  discountINR = Math.max(0, Math.min(eligibleINR, discountINR));
+  const discountAmount = Number((discountINR / INR_PER_USD).toFixed(4));
 
   return {
     valid: true,
-    message: `${coupon.title} (${coupon.type === "percentage" ? `${coupon.value}%` : `$${coupon.value.toLocaleString()}`} off) applied.`,
+    message: `${coupon.title} (${coupon.type === "percentage" ? `${coupon.value}%` : `₹${Math.round(coupon.value * INR_PER_USD).toLocaleString("en-IN")}`} off — Save ₹${discountINR.toLocaleString("en-IN")}) applied.`,
     coupon,
     discountAmount,
   };

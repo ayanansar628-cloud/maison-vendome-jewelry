@@ -389,9 +389,14 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 <div className="flex items-center gap-2.5">
                   <Gift className="w-4 h-4 text-amber-300 shrink-0" />
                   <div>
-                    <p className="text-xs font-semibold text-white">Sending as a Gift? (Optional)</p>
-                    <p className="text-[10px] text-white/65">
-                      Ships in a protective BRUIN box &amp; pouch • Add an optional gift note
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs font-semibold text-white">Optional Gift Packaging</p>
+                      <span className="px-1.5 py-0.5 rounded bg-amber-300 text-black font-mono text-[10px] font-bold">
+                        ₹99
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-white/65 mt-0.5">
+                      Signature gift wrap &amp; personal note card (+₹99 extra) • Standard box &amp; pouch included
                     </p>
                   </div>
                 </div>

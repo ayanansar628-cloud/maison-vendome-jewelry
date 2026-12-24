@@ -78,11 +78,12 @@ export async function POST(request: Request) {
       title,
       description: typeof body.description === "string" ? body.description : undefined,
       type,
-      value: Math.round(value),
-      minOrderValue: Number(body.minOrderValue) > 0 ? Math.round(Number(body.minOrderValue)) : 0,
+      value: type === "percentage" ? Math.round(value) : Number(value.toFixed(4)),
+      minOrderValue:
+        Number(body.minOrderValue) > 0 ? Number(Number(body.minOrderValue).toFixed(4)) : 0,
       maxDiscountCap:
         body.maxDiscountCap && Number(body.maxDiscountCap) > 0
-          ? Math.round(Number(body.maxDiscountCap))
+          ? Number(Number(body.maxDiscountCap).toFixed(4))
           : null,
       appliesTo: typeof body.appliesTo === "string" && body.appliesTo.trim() ? body.appliesTo.trim() : "all",
       productIds: Array.isArray(body.productIds)
@@ -178,17 +179,17 @@ export async function PATCH(request: Request) {
       if (effectiveType === "percentage" && val > 90) {
         return NextResponse.json({ error: "Percentage discounts cannot exceed 90%." }, { status: 400 });
       }
-      patch.value = Math.round(val);
+      patch.value = effectiveType === "percentage" ? Math.round(val) : Number(val.toFixed(4));
     }
 
     if (body.minOrderValue !== undefined) {
-      patch.minOrderValue = Math.max(0, Math.round(Number(body.minOrderValue) || 0));
+      patch.minOrderValue = Math.max(0, Number(Number(body.minOrderValue || 0).toFixed(4)));
     }
 
     if (body.maxDiscountCap !== undefined) {
       patch.maxDiscountCap =
         body.maxDiscountCap && Number(body.maxDiscountCap) > 0
-          ? Math.round(Number(body.maxDiscountCap))
+          ? Number(Number(body.maxDiscountCap).toFixed(4))
           : null;
     }
 

@@ -25,6 +25,8 @@ import {
   usdToINR,
   DELIVERY_FEE_INR,
   DELIVERY_FEE_USD,
+  GIFT_WRAP_FEE_INR,
+  GIFT_WRAP_FEE_USD,
   MIN_ORDER_VALUE_INR,
   PARTIAL_COD_ADVANCE_INR,
 } from "@/lib/razorpay-server";
@@ -41,7 +43,7 @@ export async function POST(request: NextRequest) {
       district,
       state,
       pinCode,
-      giftWrap = true,
+      giftWrap = false,
       giftMessage = "",
       promoCode = "",
       paymentMethod = "",
@@ -177,8 +179,10 @@ export async function POST(request: NextRequest) {
     }
 
     const serverDiscountINR = usdToINR(serverDiscount);
-    const serverTotalINR = Math.max(0, serverSubtotalINR - serverDiscountINR) + DELIVERY_FEE_INR;
-    const serverTotal = Math.max(0, serverSubtotal - serverDiscount) + DELIVERY_FEE_USD; // ₹99 delivery charge
+    const serverGiftWrapINR = Boolean(giftWrap) ? GIFT_WRAP_FEE_INR : 0;
+    const serverGiftWrapUSD = Boolean(giftWrap) ? GIFT_WRAP_FEE_USD : 0;
+    const serverTotalINR = Math.max(0, serverSubtotalINR - serverDiscountINR) + DELIVERY_FEE_INR + serverGiftWrapINR;
+    const serverTotal = Math.max(0, serverSubtotal - serverDiscount) + DELIVERY_FEE_USD + serverGiftWrapUSD; // ₹99 delivery + optional ₹99 gift packaging
 
     // 2B. VERIFY RAZORPAY PAYMENT SIGNATURE & AMOUNT FOR ONLINE / PARTIAL COD
     let resolvedPaymentStatus: "PENDING" | "PARTIAL" | "PAID" = "PENDING";

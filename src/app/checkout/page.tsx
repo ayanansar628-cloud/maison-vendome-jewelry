@@ -19,6 +19,7 @@ import {
   ShoppingBag,
   AlertCircle,
   Zap,
+  Gift,
 } from "lucide-react";
 import { Header } from "@/components/navigation/Header";
 import { Footer } from "@/components/navigation/Footer";
@@ -40,7 +41,9 @@ export default function CheckoutPage() {
     removePromoCode,
     clearCart,
     isGiftWrapped,
+    setIsGiftWrapped,
     giftMessage,
+    setGiftMessage,
     publicPromos,
   } = useCart();
   const [checkoutPromoInput, setCheckoutPromoInput] = useState("");
@@ -84,10 +87,11 @@ export default function CheckoutPage() {
   // Exact INR calculations (matches server /api/razorpay/create-order & /api/orders)
   const DELIVERY_FEE_INR = 99;
   const DELIVERY_FEE_USD = Number((DELIVERY_FEE_INR / 86.5).toFixed(4));
+  const GIFT_WRAP_FEE_INR = isGiftWrapped ? 99 : 0;
   const subtotalINR = Math.round(subtotal * 86.5);
   const discountINR = Math.round(discount * 86.5);
   const afterDiscountINR = Math.max(0, subtotalINR - discountINR);
-  const totalINR = afterDiscountINR + DELIVERY_FEE_INR;
+  const totalINR = afterDiscountINR + DELIVERY_FEE_INR + GIFT_WRAP_FEE_INR;
   const partialBalanceINR = Math.max(0, totalINR - 99);
 
   // Preload Razorpay Checkout SDK instantly on mount for zero-delay opening
@@ -892,16 +896,66 @@ export default function CheckoutPage() {
                   )}
                 </div>
 
+                {/* Optional Gift Packaging (₹99 Extra) */}
+                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-300/30 space-y-2.5">
+                  <div
+                    onClick={() => setIsGiftWrapped(!isGiftWrapped)}
+                    className="flex items-center justify-between gap-2 cursor-pointer select-none"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Gift className="w-4 h-4 text-amber-300 shrink-0" />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-white">Optional Gift Packaging</span>
+                          <span className="px-1.5 py-0.5 rounded bg-amber-300 text-black font-mono text-[10px] font-bold">
+                            ₹99
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-white/60">
+                          Signature gift wrap &amp; personal note card (+₹99 extra)
+                        </p>
+                      </div>
+                    </div>
+                    <label
+                      onClick={(e) => e.stopPropagation()}
+                      className="relative inline-flex items-center cursor-pointer shrink-0"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isGiftWrapped}
+                        onChange={(e) => setIsGiftWrapped(e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-white/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-300" />
+                    </label>
+                  </div>
+                  {isGiftWrapped && (
+                    <input
+                      type="text"
+                      value={giftMessage}
+                      onChange={(e) => setGiftMessage(e.target.value)}
+                      placeholder="Write optional gift note..."
+                      className="w-full px-3 py-2 rounded-xl bg-black/60 border border-amber-300/25 text-xs text-white placeholder-white/40 focus:border-amber-200 focus:outline-none"
+                    />
+                  )}
+                </div>
+
                 {/* Pricing Breakdown */}
                 <div className="space-y-2 pt-4 border-t border-white/10 text-xs">
                   <div className="flex justify-between text-white/60">
                     <span>Subtotal</span>
-                    <span className="font-mono text-white">{formatPrice(subtotal)}</span>
+                    <span className="font-mono text-white">₹{subtotalINR.toLocaleString("en-IN")}</span>
                   </div>
-                  {discount > 0 && (
+                  {discountINR > 0 && (
                     <div className="flex justify-between text-emerald-400">
-                      <span>Privilege Discount ({promoCode})</span>
-                      <span className="font-mono">-{formatPrice(discount)}</span>
+                      <span>Discount ({promoCode})</span>
+                      <span className="font-mono">-₹{discountINR.toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
+                  {isGiftWrapped && (
+                    <div className="flex justify-between text-amber-200">
+                      <span>Optional Gift Packaging</span>
+                      <span className="font-mono">₹99</span>
                     </div>
                   )}
                   <div className="flex justify-between text-white/60">
@@ -936,10 +990,10 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* PLACE ORDER BUTTON (Min Order ₹199 Guard) */}
-                {afterDiscountINR < 199 ? (
+                {subtotalINR < 199 ? (
                   <div className="space-y-3">
                     <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs text-center">
-                      Minimum order value is <strong>₹199</strong> (Current: ₹{afterDiscountINR}). Please add items worth ₹{199 - afterDiscountINR} more.
+                      Minimum order value is <strong>₹199</strong> (Current: ₹{subtotalINR}). Please add items worth ₹{199 - subtotalINR} more.
                     </div>
                     <Link
                       href="/shop"

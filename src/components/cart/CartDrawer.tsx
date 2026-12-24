@@ -253,9 +253,14 @@ export function CartDrawer() {
                     <div className="flex items-center gap-2.5">
                       <Gift className="w-4 h-4 text-amber-300 shrink-0" />
                       <div>
-                        <p className="text-xs font-semibold text-white">Optional Gift Pack</p>
-                        <p className="text-[10px] text-white/60">
-                          Standard BRUIN protective box &amp; pouch included • Add gift note if gifting
+                        <div className="flex items-center gap-2">
+                          <p className="text-xs font-semibold text-white">Optional Gift Packaging</p>
+                          <span className="px-1.5 py-0.5 rounded bg-amber-300 text-black font-mono text-[10px] font-bold">
+                            ₹99
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-white/60 mt-0.5">
+                          Gift wrap &amp; personal note card (+₹99 extra) • Standard box &amp; pouch included
                         </p>
                       </div>
                     </div>
@@ -394,8 +399,14 @@ export function CartDrawer() {
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-emerald-400">
-                    <span>VIP Privilege</span>
-                    <span>-{formatPrice(discount)}</span>
+                    <span>Promo Discount ({promoCode})</span>
+                    <span className="font-mono">-{formatPrice(discount)}</span>
+                  </div>
+                )}
+                {isGiftWrapped && (
+                  <div className="flex justify-between text-amber-200">
+                    <span>Optional Gift Packaging</span>
+                    <span className="font-mono">₹99</span>
                   </div>
                 )}
                 <div className="flex justify-between text-white/60">
@@ -409,16 +420,21 @@ export function CartDrawer() {
                 <div className="flex justify-between text-base font-serif text-white pt-2 border-t border-white/10">
                   <span>Total</span>
                   <span className="text-[#E8E8E8] font-medium">
-                    {formatPrice(total + Number((99 / 86.5).toFixed(4)))}
+                    ₹
+                    {(
+                      Math.max(0, Math.round(subtotal * 86.5) - Math.round(discount * 86.5)) +
+                      99 +
+                      (isGiftWrapped ? 99 : 0)
+                    ).toLocaleString("en-IN")}
                   </span>
                 </div>
               </div>
 
-              {Math.round(total * 86.5) < 199 ? (
+              {Math.round(subtotal * 86.5) < 199 ? (
                 <div className="space-y-2.5">
                   <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-[11px] text-center font-sans">
                     Minimum order value is <strong className="font-mono">₹199</strong>. Add{" "}
-                    <strong className="font-mono">₹{199 - Math.round(total * 86.5)}</strong> more to checkout.
+                    <strong className="font-mono">₹{199 - Math.round(subtotal * 86.5)}</strong> more to checkout.
                   </div>
                   <button
                     type="button"

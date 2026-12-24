@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { getEffectiveCatalogProducts, validateDiscountCode } from "@/lib/db";
+import { getEffectiveCatalogProducts, validateDiscountCode, syncDbFromBlob } from "@/lib/db";
 
 export async function POST(request: Request) {
   try {
+    await syncDbFromBlob().catch(() => {});
+
     const body = await request.json();
     const { code, items, subtotal } = body;
 

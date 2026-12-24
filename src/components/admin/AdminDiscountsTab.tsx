@@ -74,9 +74,13 @@ export function AdminDiscountsTab({
     setTitle(d.title);
     setDescription(d.description || "");
     setType(d.type);
-    setValue(String(d.value));
-    setMinOrderValue(String(d.minOrderValue || 0));
-    setMaxDiscountCap(d.maxDiscountCap ? String(d.maxDiscountCap) : "");
+    setValue(d.type === "fixed" ? String(Math.round(d.value * 86.5)) : String(d.value));
+    setMinOrderValue(d.minOrderValue > 0 ? String(Math.round(d.minOrderValue * 86.5)) : "0");
+    setMaxDiscountCap(
+      d.maxDiscountCap && d.maxDiscountCap > 0
+        ? String(Math.round(d.maxDiscountCap * 86.5))
+        : ""
+    );
     if (d.productIds && d.productIds.length > 0) {
       setScopeMode("products");
       setAppliesTo("all");
@@ -112,15 +116,26 @@ export function AdminDiscountsTab({
 
     setSaving(true);
     try {
+      const INR_PER_USD = 86.5;
+      const numericValue = Number(value);
+      const storedValue =
+        type === "fixed"
+          ? Number((numericValue / INR_PER_USD).toFixed(4))
+          : numericValue;
+      const numericMin = Number(minOrderValue) || 0;
+      const storedMin = numericMin > 0 ? Number((numericMin / INR_PER_USD).toFixed(4)) : 0;
+      const numericCap = maxDiscountCap ? Number(maxDiscountCap) : 0;
+      const storedCap = numericCap > 0 ? Number((numericCap / INR_PER_USD).toFixed(4)) : null;
+
       const payload = {
         ...(editing ? { id: editing.id } : {}),
         code: code.trim().toUpperCase(),
         title: title.trim(),
         description: description.trim() || undefined,
         type,
-        value: Number(value),
-        minOrderValue: Number(minOrderValue) || 0,
-        maxDiscountCap: maxDiscountCap ? Number(maxDiscountCap) : null,
+        value: storedValue,
+        minOrderValue: storedMin,
+        maxDiscountCap: storedCap,
         appliesTo: scopeMode === "category" ? appliesTo : "all",
         productIds: scopeMode === "products" ? selectedProductIds : [],
         usageLimit: usageLimit ? Number(usageLimit) : null,
@@ -245,7 +260,7 @@ export function AdminDiscountsTab({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Festive Atelier Privilege 15% Off"
+                placeholder="BRUIN Festive 15% Off"
                 className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
               />
             </div>
@@ -257,12 +272,12 @@ export function AdminDiscountsTab({
                 className="w-full bg-black border border-white/15 rounded-lg px-3 py-2 text-white"
               >
                 <option value="percentage">Percentage (%)</option>
-                <option value="fixed">Fixed USD Reduction ($)</option>
+                <option value="fixed">Fixed INR Reduction (₹)</option>
               </select>
             </div>
             <div>
               <label className="block text-white/60 mb-1">
-                Discount Value ({type === "percentage" ? "1–90%" : "USD"}) *
+                Discount Value ({type === "percentage" ? "1–90%" : "₹ INR"}) *
               </label>
               <input
                 type="number"
@@ -275,7 +290,7 @@ export function AdminDiscountsTab({
               />
             </div>
             <div>
-              <label className="block text-white/60 mb-1">Min Order Amount (USD Base)</label>
+              <label className="block text-white/60 mb-1">Min Order Amount (₹ INR)</label>
               <input
                 type="number"
                 min={0}
@@ -285,7 +300,7 @@ export function AdminDiscountsTab({
               />
             </div>
             <div>
-              <label className="block text-white/60 mb-1">Max Discount Cap (Optional USD)</label>
+              <label className="block text-white/60 mb-1">Max Discount Cap (Optional ₹ INR)</label>
               <input
                 type="number"
                 min={0}

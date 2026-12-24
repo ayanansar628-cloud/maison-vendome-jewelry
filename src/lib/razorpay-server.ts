@@ -3,6 +3,8 @@ import crypto from "crypto";
 export const USD_TO_INR = 86.5;
 export const DELIVERY_FEE_INR = 99;
 export const DELIVERY_FEE_USD = Number((DELIVERY_FEE_INR / USD_TO_INR).toFixed(4));
+export const GIFT_WRAP_FEE_INR = 99;
+export const GIFT_WRAP_FEE_USD = Number((GIFT_WRAP_FEE_INR / USD_TO_INR).toFixed(4));
 export const MIN_ORDER_VALUE_INR = 199;
 export const PARTIAL_COD_ADVANCE_INR = 99;
 
