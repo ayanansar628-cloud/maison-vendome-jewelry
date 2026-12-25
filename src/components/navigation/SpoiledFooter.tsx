@@ -15,6 +15,7 @@ const SECTIONS: FooterSection[] = [
     links: [
       { label: "Help & Support: +91 8829015069", href: "tel:+918829015069" },
       { label: "WhatsApp Support (8829015069)", href: "https://wa.me/918829015069" },
+      { label: "Instagram (@bruin.co.in)", href: "https://www.instagram.com/bruin.co.in?dmpr=amh4ZDlmb3VrdG91" },
       { label: "Public Contact Details", href: "/contact" },
       { label: "support@bruin.co.in", href: "/contact" },
     ],
@@ -89,16 +90,30 @@ export function SpoiledFooter() {
                 </button>
                 {isOpen && (
                   <ul className="mt-3 space-y-2 pl-1">
-                    {sec.links.map((link) => (
-                      <li key={link.label}>
-                        <Link
-                          href={link.href}
-                          className="text-xs text-white/60 hover:text-white transition-colors"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
+                    {sec.links.map((link) => {
+                      const isExternal = link.href.startsWith("http");
+                      return (
+                        <li key={link.label}>
+                          {isExternal ? (
+                            <a
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-white/60 hover:text-white transition-colors"
+                            >
+                              {link.label}
+                            </a>
+                          ) : (
+                            <Link
+                              href={link.href}
+                              className="text-xs text-white/60 hover:text-white transition-colors"
+                            >
+                              {link.label}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
@@ -114,16 +129,30 @@ export function SpoiledFooter() {
                 {sec.title}
               </h4>
               <ul className="space-y-2.5">
-                {sec.links.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-xs text-white/60 hover:text-white transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                {sec.links.map((link) => {
+                  const isExternal = link.href.startsWith("http");
+                  return (
+                    <li key={link.label}>
+                      {isExternal ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-white/60 hover:text-white transition-colors"
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href}
+                          className="text-xs text-white/60 hover:text-white transition-colors"
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
