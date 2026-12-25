@@ -82,10 +82,11 @@ export function AnnouncementBar({ id = "announcement-strip" }: { id?: string }) 
     }
     if (publicPromos.length > 0) {
       const topPromo = publicPromos[0];
+      const minInr = topPromo.minOrderValue > 0 ? Math.round(topPromo.minOrderValue * 86.5) : 0;
       const offerText =
         topPromo.type === "percentage"
-          ? `SPECIAL DISCOUNT AVAILABLE · USE CODE ${topPromo.code} FOR ${topPromo.value}% OFF`
-          : `SPECIAL PRIVILEGE OFFER · USE CODE ${topPromo.code} ON ORDERS OVER $${topPromo.minOrderValue}`;
+          ? `SPECIAL DISCOUNT AVAILABLE · USE CODE ${topPromo.code} FOR ${topPromo.value}% OFF${minInr > 0 ? ` ON ORDERS OVER ₹${minInr}` : ""}`
+          : `SPECIAL OFFER · USE CODE ${topPromo.code} FOR ₹${Math.round(topPromo.value * 86.5)} OFF${minInr > 0 ? ` ON ORDERS OVER ₹${minInr}` : ""}`;
       custom.push({
         id: `promo-${topPromo.code}`,
         text: offerText,

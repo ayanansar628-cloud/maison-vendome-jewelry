@@ -78,16 +78,22 @@ export function Header() {
           </Link>
         </div>
 
-        {/* CENTER: BRUIN Official Emblem Logo (Responsive for Phone & Laptop) */}
+        {/* CENTER: BRUIN Official Cinematic Animated Logo (Dead-Center Aligned for Phone & Laptop) */}
         <Link
           href="/"
           aria-label="BRUIN — Ice Out The Ordinary"
-          className="flex items-center justify-center group cursor-pointer px-1 shrink-0"
+          className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center group cursor-pointer px-1 shrink-0"
         >
-          <img
-            src="/images/bruin-logo.png"
-            alt="BRUIN — Ice Out The Ordinary"
-            className="h-10 sm:h-12 md:h-14 w-auto object-contain rounded-lg mix-blend-lighten transition-transform duration-200 group-hover:scale-105"
+          <video
+            src="/videos/bruin-logo-cinematic.mp4"
+            poster="/images/bruin-logo-cinematic-poster.jpg"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-label="BRUIN — Ice Out The Ordinary"
+            className="h-12 sm:h-14 md:h-[58px] w-auto aspect-[480/500] object-contain rounded-lg mix-blend-lighten transition-transform duration-200 group-hover:scale-105 pointer-events-none"
           />
         </Link>
 

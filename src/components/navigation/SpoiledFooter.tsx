@@ -89,10 +89,16 @@ export function SpoiledFooter() {
         {/* Centered Brand Emblem Logo + Clickable Instagram Logo */}
         <div className="flex flex-col items-center justify-center pb-8 border-b border-white/10 text-center">
           <Link href="/" className="flex flex-col items-center group">
-            <img
-              src="/images/bruin-logo.png"
-              alt="BRUIN — Ice Out The Ordinary"
-              className="h-16 sm:h-20 w-auto object-contain rounded-xl mix-blend-lighten mb-2 group-hover:scale-105 transition-transform"
+            <video
+              src="/videos/bruin-logo-cinematic.mp4"
+              poster="/images/bruin-logo-cinematic-poster.jpg"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              aria-label="BRUIN — Ice Out The Ordinary"
+              className="h-24 sm:h-28 w-auto aspect-[480/500] object-contain rounded-xl mix-blend-lighten mb-2 group-hover:scale-105 transition-transform pointer-events-none"
             />
             <span className="text-[9px] uppercase tracking-[0.3em] text-[#BFC3C8] mt-0.5">
               Stylish &amp; Affordable Artificial Jewellery • bruin.co.in

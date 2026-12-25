@@ -41,7 +41,8 @@ export async function POST(request: Request) {
           subtotal: itemSub,
         });
       }
-    } else {
+    }
+    if (computedSubtotal === 0 && Number(subtotal) > 0) {
       computedSubtotal = Math.max(0, Number(subtotal) || 0);
     }
 
