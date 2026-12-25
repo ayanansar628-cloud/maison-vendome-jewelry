@@ -4,6 +4,31 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Plus, Minus } from "lucide-react";
 
+const INSTAGRAM_URL = "https://www.instagram.com/bruin.co.in?dmpr=amh4ZDlmb3VrdG91";
+
+function InstagramLogo({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        <linearGradient id="bruin-ig-grad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F58529" />
+          <stop offset="45%" stopColor="#DD2A7B" />
+          <stop offset="80%" stopColor="#8134AF" />
+          <stop offset="100%" stopColor="#515BD4" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#bruin-ig-grad)" />
+      <circle cx="12" cy="12" r="4.2" stroke="white" strokeWidth="1.9" />
+      <circle cx="17.3" cy="6.7" r="1.2" fill="white" />
+    </svg>
+  );
+}
+
 interface FooterSection {
   title: string;
   links: { label: string; href: string }[];
@@ -61,7 +86,7 @@ export function SpoiledFooter() {
   return (
     <footer className="w-full bg-[#000000] px-3 sm:px-6 md:px-8 pb-6 sm:pb-8 pt-8 select-none">
       <div className="max-w-7xl mx-auto rounded-3xl sm:rounded-[36px] bg-[#0e0e12] border border-white/10 p-6 sm:p-12">
-        {/* Centered Brand Emblem Logo */}
+        {/* Centered Brand Emblem Logo + Clickable Instagram Logo */}
         <div className="flex flex-col items-center justify-center pb-8 border-b border-white/10 text-center">
           <Link href="/" className="flex flex-col items-center group">
             <img
@@ -73,6 +98,19 @@ export function SpoiledFooter() {
               Stylish &amp; Affordable Artificial Jewellery • bruin.co.in
             </span>
           </Link>
+
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow BRUIN on Instagram (@bruin.co.in)"
+            className="mt-4 inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-white/30 transition-all group"
+          >
+            <InstagramLogo className="w-5 h-5 shrink-0 group-hover:scale-110 transition-transform" />
+            <span className="text-xs font-medium text-white tracking-wide">
+              @bruin.co.in
+            </span>
+          </a>
         </div>
 
         {/* Mobile Accordion View (< md) */}
@@ -99,9 +137,12 @@ export function SpoiledFooter() {
                               href={link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs text-white/60 hover:text-white transition-colors"
+                              className="inline-flex items-center gap-2 text-xs text-white/60 hover:text-white transition-colors"
                             >
-                              {link.label}
+                              {link.href.includes("instagram.com") && (
+                                <InstagramLogo className="w-3.5 h-3.5 shrink-0" />
+                              )}
+                              <span>{link.label}</span>
                             </a>
                           ) : (
                             <Link
@@ -138,9 +179,12 @@ export function SpoiledFooter() {
                           href={link.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-white/60 hover:text-white transition-colors"
+                          className="inline-flex items-center gap-2 text-xs text-white/60 hover:text-white transition-colors"
                         >
-                          {link.label}
+                          {link.href.includes("instagram.com") && (
+                            <InstagramLogo className="w-3.5 h-3.5 shrink-0" />
+                          )}
+                          <span>{link.label}</span>
                         </a>
                       ) : (
                         <Link
