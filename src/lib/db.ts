@@ -1244,7 +1244,7 @@ function mergeProductRecord(
   const discountPercent = Math.max(0, Math.min(90, Math.round(rawDiscount || 0)));
 
   const effectivePrice =
-    discountPercent > 0 ? Math.round(basePrice * (1 - discountPercent / 100)) : basePrice;
+    discountPercent > 0 ? Number((basePrice * (1 - discountPercent / 100)).toFixed(4)) : basePrice;
 
   const comparePrice =
     ov?.originalPriceOverride && ov.originalPriceOverride > effectivePrice
@@ -1413,7 +1413,7 @@ export async function createCatalogProduct(data: {
       basePrice,
       originalPrice:
         data.originalPrice && Number(data.originalPrice) > basePrice
-          ? Math.round(Number(data.originalPrice))
+          ? Number(Number(data.originalPrice).toFixed(4))
           : undefined,
       discountPercent,
       rating: 5,
@@ -2155,8 +2155,8 @@ export async function importCatalogProductsFromRows(
           ...(db.productOverrides![matchByIdOrSku.id] || { productId: matchByIdOrSku.id, updatedAt: now }),
           name,
           category,
-          customPrice: Math.round(priceNum),
-          originalPriceOverride: originalPriceNum > priceNum ? Math.round(originalPriceNum) : undefined,
+          customPrice: Number(priceNum.toFixed(4)),
+          originalPriceOverride: originalPriceNum > priceNum ? Number(originalPriceNum.toFixed(4)) : undefined,
           discountPercent: Math.max(0, Math.min(90, Math.round(discountNum))),
           stockCount: stockNum,
           inStock: stockNum > 0,
@@ -2178,9 +2178,9 @@ export async function importCatalogProductsFromRows(
         collection: "BRUIN Signature",
         category,
         gender: "unisex",
-        price: Math.round(priceNum),
-        basePrice: Math.round(priceNum),
-        originalPrice: originalPriceNum > priceNum ? Math.round(originalPriceNum) : undefined,
+        price: Number(priceNum.toFixed(4)),
+        basePrice: Number(priceNum.toFixed(4)),
+        originalPrice: originalPriceNum > priceNum ? Number(originalPriceNum.toFixed(4)) : undefined,
         discountPercent: Math.max(0, Math.min(90, Math.round(discountNum))),
         rating: 5,
         reviewsCount: 0,

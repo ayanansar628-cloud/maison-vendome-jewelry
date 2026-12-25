@@ -117,12 +117,18 @@ export async function POST(request: Request) {
     const name = String(body.name || "").trim();
     let price = Number(body.price);
 
-    // If client provided INR price explicitly, convert to base USD for uniform multi-currency calculation
-    if (body.priceCurrency === "INR" || (body.inrPrice && !body.price)) {
-      const inrAmount = Number(body.inrPrice || body.price);
-      if (Number.isFinite(inrAmount) && inrAmount > 0) {
-        price = Number((inrAmount / 86.5).toFixed(4));
-      }
+    // If client provided INR price explicitly, convert to base USD preserving exact ₹1 precision
+    if (body.priceCurrency === "INR" && Number(body.inrPrice || body.price) > 0) {
+      price = Number((Number(body.inrPrice || body.price) / 86.5).toFixed(4));
+    } else if (Number.isFinite(price) && price > 0) {
+      price = Number(price.toFixed(4));
+    }
+
+    let resolvedOriginalPrice: number | undefined = undefined;
+    if (body.priceCurrency === "INR" && Number(body.originalInrPrice) > 0) {
+      resolvedOriginalPrice = Number((Number(body.originalInrPrice) / 86.5).toFixed(4));
+    } else if (body.originalPrice && Number(body.originalPrice) > 0) {
+      resolvedOriginalPrice = Number(Number(body.originalPrice).toFixed(4));
     }
 
     if (name.length < 2) {
@@ -156,7 +162,7 @@ export async function POST(request: Request) {
       story: typeof body.story === "string" ? body.story : undefined,
       category,
       price,
-      originalPrice: body.originalPrice ? Number(body.originalPrice) : undefined,
+      originalPrice: resolvedOriginalPrice,
       discountPercent: body.discountPercent ? Number(body.discountPercent) : 0,
       sku: typeof body.sku === "string" ? body.sku : undefined,
       stockCount:
@@ -261,23 +267,27 @@ export async function PATCH(request: Request) {
       patch.discountPercent = Math.max(0, Math.min(90, Math.round(Number(body.discountPercent) || 0)));
     }
 
-    if (body.customPrice !== undefined) {
-      if (body.customPrice === null || body.customPrice === "" || Number(body.customPrice) <= 0) {
+    if (body.customPrice !== undefined || (body.priceCurrency === "INR" && body.inrPrice !== undefined)) {
+      if (body.priceCurrency === "INR" && Number(body.inrPrice) > 0) {
+        patch.customPrice = Number((Number(body.inrPrice) / 86.5).toFixed(4));
+      } else if (body.customPrice === null || body.customPrice === "" || Number(body.customPrice) <= 0) {
         patch.customPrice = undefined;
       } else {
-        patch.customPrice = Math.round(Number(body.customPrice));
+        patch.customPrice = Number(Number(body.customPrice).toFixed(4));
       }
     }
 
-    if (body.originalPriceOverride !== undefined) {
-      if (
+    if (body.originalPriceOverride !== undefined || (body.priceCurrency === "INR" && body.originalInrPrice !== undefined)) {
+      if (body.priceCurrency === "INR" && Number(body.originalInrPrice) > 0) {
+        patch.originalPriceOverride = Number((Number(body.originalInrPrice) / 86.5).toFixed(4));
+      } else if (
         body.originalPriceOverride === null ||
         body.originalPriceOverride === "" ||
         Number(body.originalPriceOverride) <= 0
       ) {
         patch.originalPriceOverride = undefined;
       } else {
-        patch.originalPriceOverride = Math.round(Number(body.originalPriceOverride));
+        patch.originalPriceOverride = Number(Number(body.originalPriceOverride).toFixed(4));
       }
     }
 
@@ -313,7 +323,12 @@ export async function PATCH(request: Request) {
       details: Object.keys(patch).join(", "),
     }).catch(console.error);
 
-    return NextResponse.json({ success: true, override: saved });
+    const updatedProduct =
+      getEffectiveCatalogProducts({ includeUnpublished: true, includeArchived: true }).find(
+        (p) => p.id === productId
+      ) || null;
+
+    return NextResponse.json({ success: true, override: saved, product: updatedProduct });
   } catch (error) {
     console.error("Admin Products PATCH Error:", error);
     return NextResponse.json({ error: "Failed to update product." }, { status: 500 });

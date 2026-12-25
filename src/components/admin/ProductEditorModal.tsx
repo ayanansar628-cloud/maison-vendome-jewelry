@@ -239,6 +239,9 @@ const compressImageToJpeg = (file: File): Promise<File> =>
             category,
             collection,
             customPrice: basePriceUSD,
+            inrPrice: priceCurrency === "INR" ? rawNum : undefined,
+            originalInrPrice: priceCurrency === "INR" && originalPrice ? Number(originalPrice) : undefined,
+            priceCurrency,
             originalPriceOverride: originalPriceUSD || null,
             discountPercent: Number(discountPercent) || 0,
             stockCount: stockCount === "" ? null : Number(stockCount),
@@ -291,6 +294,7 @@ const compressImageToJpeg = (file: File): Promise<File> =>
             collection,
             price: basePriceUSD,
             inrPrice: priceCurrency === "INR" ? rawNum : undefined,
+            originalInrPrice: priceCurrency === "INR" && originalPrice ? Number(originalPrice) : undefined,
             priceCurrency,
             originalPrice: originalPriceUSD,
             discountPercent: Number(discountPercent) || 0,
@@ -342,7 +346,7 @@ const compressImageToJpeg = (file: File): Promise<File> =>
   };
 
   const calculatedUSD =
-    priceCurrency === "INR" && Number(price) > 0 ? Math.round(Number(price) / 86.5) : Number(price);
+    priceCurrency === "INR" && Number(price) > 0 ? Number((Number(price) / 86.5).toFixed(2)) : Number(price);
   const calculatedINR =
     priceCurrency === "USD" && Number(price) > 0 ? Math.round(Number(price) * 86.5) : Number(price);
 

@@ -216,10 +216,16 @@ function OrderSuccessContent() {
               </div>
               {order.discount && order.discount > 0 ? (
                 <div className="flex justify-between text-emerald-400">
-                  <span>Privilege Applied {order.promoCode ? `(${order.promoCode})` : ""}</span>
+                  <span>Discount Applied {order.promoCode ? `(${order.promoCode})` : ""}</span>
                   <span className="font-mono">-{formatPrice(order.discount)}</span>
                 </div>
               ) : null}
+              {order.giftWrap && (
+                <div className="flex justify-between text-amber-200">
+                  <span>Optional Gift Packaging</span>
+                  <span className="font-mono">₹99</span>
+                </div>
+              )}
               <div className="flex justify-between text-white/60">
                 <span>Delivery Charge</span>
                 <span className="font-mono text-white">{formatPrice(order.shipping || 0)}</span>
