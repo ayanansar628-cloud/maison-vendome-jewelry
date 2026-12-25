@@ -43,12 +43,16 @@ export function AdminOrdersTab({
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderRow | null>(null);
   const [quickStatusOrder, setQuickStatusOrder] = useState<AdminOrderRow | null>(null);
   const [quickStatusValue, setQuickStatusValue] = useState<OrderStatus>("ORDER PLACED");
+  const [quickCourierPartner, setQuickCourierPartner] = useState("");
+  const [quickTrackingNumber, setQuickTrackingNumber] = useState("");
   const [quickStatusNote, setQuickStatusNote] = useState("");
   const [isUpdatingQuickStatus, setIsUpdatingQuickStatus] = useState(false);
 
   const openQuickStatusModal = (order: AdminOrderRow) => {
     setQuickStatusOrder(order);
     setQuickStatusValue(order.orderStatus);
+    setQuickCourierPartner(order.courierPartner || "");
+    setQuickTrackingNumber(order.trackingNumber || "");
     setQuickStatusNote("");
   };
 
@@ -64,6 +68,8 @@ export function AdminOrdersTab({
         body: JSON.stringify({
           orderId: quickStatusOrder.id,
           orderStatus: quickStatusValue,
+          courierPartner: quickCourierPartner,
+          trackingNumber: quickTrackingNumber,
           note: quickStatusNote.trim() || undefined,
         }),
       });
@@ -483,6 +489,33 @@ export function AdminOrdersTab({
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="text-[10px] uppercase tracking-wider text-white/50 block mb-1">
+                  Courier Partner
+                </label>
+                <input
+                  type="text"
+                  value={quickCourierPartner}
+                  onChange={(e) => setQuickCourierPartner(e.target.value)}
+                  placeholder="e.g. Delhivery / BlueDart"
+                  className="w-full px-3 py-2 rounded-xl bg-black border border-white/15 text-xs text-white placeholder-white/35 focus:outline-none focus:border-white/40"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase tracking-wider text-white/50 block mb-1">
+                  AWB / Tracking Number
+                </label>
+                <input
+                  type="text"
+                  value={quickTrackingNumber}
+                  onChange={(e) => setQuickTrackingNumber(e.target.value)}
+                  placeholder="e.g. AWB884920174"
+                  className="w-full px-3 py-2 rounded-xl bg-black border border-white/15 text-xs text-white font-mono placeholder-white/35 focus:outline-none focus:border-white/40"
+                />
               </div>
             </div>
 

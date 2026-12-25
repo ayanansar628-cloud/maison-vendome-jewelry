@@ -6,6 +6,7 @@ import {
   updateOrderStatus,
   recordAuditLog,
   writeDb,
+  syncDbFromBlob,
   OrderStatus,
   PaymentStatus,
   Order,
@@ -135,6 +136,7 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
+    await syncDbFromBlob(true).catch(() => {});
     const query = searchParams.get("q")?.toLowerCase().trim();
     const status = searchParams.get("status");
     const paymentStatus = searchParams.get("paymentStatus");
@@ -214,6 +216,7 @@ export async function PATCH(request: Request) {
       );
     }
 
+    await syncDbFromBlob(true).catch(() => {});
     const body = await request.json();
     const {
       orderId,

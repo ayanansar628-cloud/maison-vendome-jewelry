@@ -457,7 +457,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: Request) {
   try {
-    await syncDbFromBlob().catch(() => { });
+    await syncDbFromBlob(true).catch(() => { });
     const { searchParams } = new URL(request.url);
     const orderId = searchParams.get("orderId");
     const email = searchParams.get("email");

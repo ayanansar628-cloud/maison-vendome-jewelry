@@ -51,6 +51,9 @@ export default function AdminOrdersPage() {
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [targetStatus, setTargetStatus] = useState<OrderStatus>("CONFIRMED");
   const [targetPaymentStatus, setTargetPaymentStatus] = useState<PaymentStatus>("PENDING");
+  const [targetCourierPartner, setTargetCourierPartner] = useState("");
+  const [targetTrackingNumber, setTargetTrackingNumber] = useState("");
+  const [targetTrackingUrl, setTargetTrackingUrl] = useState("");
   const [statusNote, setStatusNote] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState("");
@@ -140,6 +143,9 @@ export default function AdminOrdersPage() {
     setSelectedOrder(order);
     setTargetStatus(order.orderStatus);
     setTargetPaymentStatus(order.paymentStatus);
+    setTargetCourierPartner(order.courierPartner || "");
+    setTargetTrackingNumber(order.trackingNumber || "");
+    setTargetTrackingUrl(order.trackingUrl || "");
     setStatusNote("");
     setFeedbackMessage("");
     setIsUpdateModalOpen(true);
@@ -159,7 +165,10 @@ export default function AdminOrdersPage() {
           orderId: selectedOrder.id,
           orderStatus: targetStatus,
           paymentStatus: targetPaymentStatus,
-          note: statusNote.trim() || `Status updated to ${targetStatus} by Administrator.`,
+          courierPartner: targetCourierPartner,
+          trackingNumber: targetTrackingNumber,
+          trackingUrl: targetTrackingUrl,
+          note: statusNote.trim() || undefined,
         }),
       });
 
@@ -346,8 +355,14 @@ export default function AdminOrdersPage() {
                               {o.items[0]?.name}
                             </span>
                             {o.items.length > 1 && (
-                              <span className="text-[10px] text-[#BFC3C8] font-mono">
+                              <span className="text-[10px] text-[#BFC3C8] font-mono block">
                                 +{o.items.length - 1} additional piece(s)
+                              </span>
+                            )}
+                            {(o.trackingNumber || o.courierPartner) && (
+                              <span className="text-[10px] text-sky-300 font-mono block mt-0.5">
+                                {o.trackingNumber ? `AWB: ${o.trackingNumber}` : "AWB pending"}
+                                {o.courierPartner ? ` · ${o.courierPartner}` : ""}
                               </span>
                             )}
                           </div>
@@ -472,6 +487,46 @@ export default function AdminOrdersPage() {
                   <option value="PAID">PAID (Collected by Courier)</option>
                   <option value="REFUNDED">REFUNDED</option>
                 </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                    Courier Partner
+                  </label>
+                  <input
+                    type="text"
+                    value={targetCourierPartner}
+                    onChange={(e) => setTargetCourierPartner(e.target.value)}
+                    placeholder="e.g. Delhivery / BlueDart"
+                    className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:border-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                    AWB / Tracking Number
+                  </label>
+                  <input
+                    type="text"
+                    value={targetTrackingNumber}
+                    onChange={(e) => setTargetTrackingNumber(e.target.value)}
+                    placeholder="e.g. AWB884920174"
+                    className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:border-white focus:outline-none font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-[#BFC3C8] mb-1.5 font-mono">
+                  Courier Tracking URL (Optional)
+                </label>
+                <input
+                  type="url"
+                  value={targetTrackingUrl}
+                  onChange={(e) => setTargetTrackingUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="w-full bg-[#121217] border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:border-white focus:outline-none font-mono"
+                />
               </div>
 
               <div>
